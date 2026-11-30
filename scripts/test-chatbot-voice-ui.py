@@ -121,12 +121,23 @@ with sync_playwright() as play:
         page.add_init_script("""window.spoken = [];
           window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
           Object.defineProperty(window, 'speechSynthesis', {value: {
-            getVoices: () => window.englishOnly ? [{lang:'en-US'}]
-              : [{lang:'en-US'}, {lang:'es-MX'}, {lang:'es_US'}],
+            getVoices: () => [{lang:'en-US'}, {lang:'es-MX'}, {lang:'es_US'}]
+              .filter(voice => !window.onlyLanguage || voice.lang.startsWith(window.onlyLanguage)),
             cancel() {},
             speak(reply) { spoken.push([reply.text, reply.lang, reply.voice.lang]); }
           }});""")
         page.goto(base)
+        announcement = page.locator('#pnec-bot-voice-status')
+        status = page.locator('#pnec-bot-status-text')
+        expect(announcement).to_have_attribute('role', 'status')
+        expect(announcement).to_have_attribute('aria-atomic', 'true')
+        expect(announcement).to_be_empty()
+        announcement.evaluate("""node => {
+            window.voiceNotices = [];
+            new MutationObserver(() => {
+                if (node.textContent) voiceNotices.push([node.lang, node.textContent]);
+            }).observe(node, {childList: true, subtree: true, characterData: true});
+        }""")
 
         def activate(locator, key='Enter'):
             if mode == 'touch':
@@ -159,6 +170,7 @@ with sync_playwright() as play:
             activate(send)
 
         activate(page.locator('#pnec-bot-fab'))
+        expect(page.locator('#pnec-bot-input')).to_be_focused()
         change_language('es')
         activate(voice, 'Space')
         expect(voice).to_be_checked()
@@ -180,12 +192,34 @@ with sync_playwright() as play:
         activate(replay)
         assert page.evaluate('spoken.slice(2)') == [spanish_reply]
 
-        page.evaluate('window.englishOnly = true')
+        assert page.evaluate('voiceNotices') == []
+        page.evaluate("window.onlyLanguage = 'en'")
         change_language('es')
         close_settings()
         submit('Hola')
-        expect(page.get_by_text('No se encontró una voz compatible', exact=False).first).to_be_visible()
+        expect(status).to_contain_text('No se encontró una voz compatible')
+        expect(announcement).to_have_text(status.inner_text())
+        expect(announcement).to_have_attribute('lang', 'es-US')
+        spanish_notice = ['es-US', status.inner_text()]
         assert page.evaluate('spoken.length') == 3
+        activate(replay)
+        assert page.evaluate('voiceNotices') == [spanish_notice]
+
+        page.evaluate("window.onlyLanguage = 'es'")
+        change_language('en')
+        close_settings()
+        submit('Hello')
+        expect(status).to_contain_text('No compatible voice was found')
+        expect(announcement).to_have_text(status.inner_text())
+        expect(announcement).to_have_attribute('lang', 'en-US')
+        english_notice = ['en-US', status.inner_text()]
+        assert page.evaluate('voiceNotices') == [spanish_notice, english_notice]
+
+        page.evaluate('window.onlyLanguage = null')
+        submit('Hello')
+        page.wait_for_function('spoken.length === 4')
+        expect(announcement).to_be_empty()
+        assert page.evaluate('voiceNotices') == [spanish_notice, english_notice]
 
         if mode == 'keyboard':
             activate(settings)
@@ -194,5 +228,5 @@ with sync_playwright() as play:
             expect(close).to_be_hidden()
 
         page.close()
-        print(f'PASS 390px {mode}: settings, English and Spanish replies, replay, and missing voice')
+        print(f'PASS 390px {mode}: settings, bilingual replies and replay, and deduplicated voice announcements')
     browser.close()
