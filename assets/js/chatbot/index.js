@@ -151,6 +151,7 @@ class HelperBot {
       title:               $('pnec-bot-title'),
       statusText:          $('pnec-bot-status-text'),
       statusEl:            document.querySelector('.pnec-bot-status'),
+      voiceStatus:         $('pnec-bot-voice-status'),
       newChatBtn:          $('pnec-bot-new-chat'),
       railSearch:          $('pnec-bot-rail-search'),
       railList:            $('pnec-bot-rail-list'),
@@ -340,6 +341,7 @@ class HelperBot {
     this.dom.panel.hidden = true;
     this.dom.fab.setAttribute('aria-expanded', 'false');
     this.dom.backdrop.hidden = true;
+    this.dom.voiceStatus.textContent = '';
     setPref('dismissedAt', Date.now());
   }
 
@@ -1015,10 +1017,20 @@ class HelperBot {
   }
 
   _speakReply(text, lang) {
-    if (!this.voice?.speak(text, lang)) {
-      const language = lang || 'en-US';
-      const message = 'No compatible voice was found ({language}). Add a voice in your device accessibility settings, then reopen the browser.';
-      this._setStatus('idle', window.PNECLocale?.t('speech.noVoice', message, {language}) || message.replace('{language}', language));
+    const announcement = this.dom.voiceStatus;
+    if (this.voice?.speak(text, lang)) {
+      announcement.textContent = '';
+      return;
+    }
+
+    const language = lang || 'en-US';
+    const locale = window.PNECLocale;
+    const fallback = 'No compatible voice was found ({language}). Add a voice in your device accessibility settings, then reopen the browser.';
+    const message = locale?.t('speech.noVoice', fallback, {language}) || fallback.replace('{language}', language);
+    this._setStatus('idle', message);
+    if (announcement.textContent !== message) {
+      announcement.lang = locale?.language === 'es' ? 'es-US' : 'en-US';
+      announcement.textContent = message;
     }
   }
 
