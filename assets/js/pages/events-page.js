@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function action(text, handler) {
-    const button = element('button', locale.t(text), 'btn btn-outline');
+    const button = element('button', locale.t(text), 'ocs__btn');
     button.type = 'button';
     button.addEventListener('click', handler);
     button.disabled = busy;
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
           location: event.location || '', ctz: 'America/Los_Angeles',
           dates: dates.map(value => value.replace(/[-:]/g, '')).join('/'),
         });
-        const link = element('a', locale.t('Add to Google Calendar'));
+        const link = element('a', locale.t('Add to Google Calendar'), 'ocs__btn');
         link.href = `https://calendar.google.com/calendar/render?${params}`;
         link.target = '_blank';
         link.rel = 'noopener';
@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (isAdmin) {
-        const controls = element('div', '', 'pnec-button-row');
+        const controls = element('div', '', 'ocs__links');
         controls.append(action(hub.dataset.editLabel, click => showEditor(event, click.currentTarget)));
         if (event.status !== 'cancelled') controls.append(action('Cancel event', () => {
           if (window.confirm(locale.t('Cancel this event?'))) {
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (let day = 1; day <= total; day++) {
       const date = makeDate(year, index, day);
       const count = eventsOn(date).length;
-      const button = element('button', String(day), 'calendar-day');
+      const button = element('button', String(day), 'ocs__btn calendar-day');
       button.type = 'button';
       button.dataset.day = day;
       if (isoDay(date) === pacificToday) button.setAttribute('aria-current', 'date');

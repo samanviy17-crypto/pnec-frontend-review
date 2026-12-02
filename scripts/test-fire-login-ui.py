@@ -23,7 +23,7 @@ with sync_playwright() as p:
   assert page.locator('.pnec-context').count()==0
   assert page.locator('body').evaluate('(e)=>getComputedStyle(e).paddingLeft')=='0px'
   assert page.locator('.pnec-hero-backgrounds img').count()==3
-  assert page.locator('.pnec-primary a').count()==5
+  assert page.locator('.pnec-primary a').all_text_contents()==['Home','Prepare','Resources','Community','Events','Profile']
   expect(page.locator('#navbar-login-item')).to_be_visible();assert page.locator('#navbar-auth-logged-in').is_hidden()
   if width>1050:
    login=page.locator('#navbar-login-item').bounding_box();last=page.locator('.pnec-primary a').last.bounding_box()

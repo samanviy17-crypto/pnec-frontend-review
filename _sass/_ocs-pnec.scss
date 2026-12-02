@@ -117,36 +117,33 @@ body.pnec-site .vol-form-shell { padding-top: 24px; padding-bottom: 24px; }
 body.pnec-site .vol-role-card, body.pnec-site .vol-why-card { border-radius: 12px; border-color: #dfe8ec; box-shadow: 0 3px 12px rgba(16,33,58,.06); }
 body.pnec-site .vol-role-card:hover, body.pnec-site .vol-why-card:hover { transform: none; }
 body.pnec-site .community-tools a { overflow-wrap: anywhere; }
-// Layout for the Events hub using the shared OCS grid and theme tokens.
+// Events composes upstream OCS Grammar with the site's shared appearance tokens.
 .pnec-events {
-  .events-columns, .events-fields {
-    @include base-grid(2, $spacing-lg);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @import "vendor/ocs/events-grammar";
+
+  --text-muted: var(--pnec-muted);
+  > header h1 { margin: 0; }
+  .ocs__split { align-items: start; }
+  .ocs__btn {
+    height: auto;
+    min-height: 44px;
+    border-radius: var(--pnec-button-radius);
+    &:hover { transform: none; }
+    &:focus-visible { outline: 3px solid var(--pref-accent-color); outline-offset: 2px; }
+    &:disabled { cursor: default; opacity: .6; }
   }
-  .events-columns { align-items: start; }
-  .events-aside-end { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-  .events-aside-start { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .ocs__btn.accent.fill,
+  .ocs__btn.accent.fill:is(:hover, :focus, :active) {
+    background: var(--pnec-action-fill);
+    color: var(--pnec-action-ink);
+  }
+  .ocs__input { min-width: 0; max-width: 100%; }
   .events-field-wide { grid-column: 1 / -1; }
   .events-filter { max-width: 22rem; margin-top: $spacing-md; }
   fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
-  .form-label { color: var(--pnec-text); }
-  :is(.form-input, .form-select, .form-textarea) {
-    max-width: 100%;
-    color: var(--pnec-text);
-    background-color: var(--pnec-surface);
-    border-color: var(--pnec-line);
-  }
-  .form-select { appearance: auto; }
-  :is(.form-input, .form-select, .form-textarea):focus-visible {
-    outline: 3px solid var(--pnec-accent);
-    outline-offset: 2px;
-  }
+  #events-form .ocs__links { margin-top: $spacing-lg; }
   .calendar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: $spacing-xs;
-    margin-bottom: $spacing-md;
+    flex-wrap: nowrap;
     h3 { margin: 0; text-align: center; font-size: $text-xxl; }
     button { min-width: 44px; min-height: 44px; padding: 0; }
   }
@@ -156,19 +153,18 @@ body.pnec-site .community-tools a { overflow-wrap: anywhere; }
     text-align: center;
   }
   .calendar-weekday { font-size: $text-sm; overflow: hidden; }
-  .calendar-day {
+  .calendar-day.ocs__btn {
     position: relative;
     min-height: 44px;
     padding: 0;
-    border: 1px solid var(--pnec-line);
-    border-radius: $radius-sm;
+    border-color: var(--pnec-line);
     background: var(--panel);
     color: var(--pref-text-color);
     font: inherit;
     cursor: pointer;
     &[aria-current="date"] { text-decoration: underline; font-weight: bold; }
     &[aria-pressed="true"] {
-      background: var(--panel-mid);
+      @include accent-tint;
       box-shadow: inset 0 0 0 2px var(--pnec-accent);
     }
   }
@@ -187,15 +183,18 @@ body.pnec-site .community-tools a { overflow-wrap: anywhere; }
     padding-bottom: $spacing-sm;
     summary { padding: $spacing-sm 0; min-height: 44px; cursor: pointer; font-weight: 700; }
     p { margin-bottom: $spacing-xs; white-space: pre-line; }
-    .pnec-button-row { margin-top: $spacing-sm; }
+    .ocs__links { margin-top: $spacing-sm; }
   }
-  .events-entry-body.ocs-card { padding: $spacing-sm; transform: none; box-shadow: none; }
+  .events-entry-body.ocs__card { padding: $spacing-sm; margin-bottom: 0; }
   .events-summary-date { display: block; font-size: $text-sm; font-weight: 400; }
   .events-cancelled { margin-inline-start: $spacing-sm; font-weight: 400; }
   #pnec-calendar { margin-bottom: $spacing-md; }
   #events-retry { margin-top: $spacing-md; }
   @media (max-width: 850px) {
-    .events-columns, .events-fields { grid-template-columns: minmax(0, 1fr); }
+    .ocs__split { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 390px) {
+    .ocs__card { padding: $spacing-sm; }
   }
 }
 // Keep the helper's own toolbar and close control below the stationary header.

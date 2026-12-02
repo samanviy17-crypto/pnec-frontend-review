@@ -10,22 +10,24 @@ permalink: /pages/events-archive.html
 {{ '@import "beasts/inline/pages/pages-events-archive-1";' | scssify }}
 </style>
 
-<main class="ev-archive-shell">
+<div class="ev-archive-shell">
   <header class="ev-archive-hero">
     <span class="ev-archive-eyebrow">Community archive</span>
     <h1>Past meetings, talks, &amp; media</h1>
     <p>Every PNEC community meeting, training presentation, and media feature is saved here. Watch the videos, download the handouts, and bring a neighbor next time.</p>
   </header>
 
-  <details class="card">
-    <summary>Recurring community activities</summary>
-    <ul>
-      <li>PNEC's Emergency &amp; Safety Fair brings preparedness organizations together at Old Poway Park.</li>
-      <li>PNEC community meetings cover emergency preparedness and fire safety. Picnic with the Chief has featured a wildfire preparedness update from the Poway Fire Chief.</li>
-      <li>Field Day is a public amateur radio exercise hosted locally by the Poway Amateur Radio Society.</li>
-      <li>National Night Out brings together residents and local law enforcement. PNEC has shared preparedness materials at the Poway event.</li>
-    </ul>
-  </details>
+  <div class="pnec-events">
+    <details class="ocs__card">
+      <summary>Recurring community activities</summary>
+      <ul>
+        <li>PNEC's Emergency &amp; Safety Fair brings preparedness organizations together at Old Poway Park.</li>
+        <li>PNEC community meetings cover emergency preparedness and fire safety. Picnic with the Chief has featured a wildfire preparedness update from the Poway Fire Chief.</li>
+        <li>Field Day is a public amateur radio exercise hosted locally by the Poway Amateur Radio Society.</li>
+        <li>National Night Out brings together residents and local law enforcement. PNEC has shared preparedness materials at the Poway event.</li>
+      </ul>
+    </details>
+  </div>
 
   <nav class="ev-archive-nav" aria-label="Jump to event">
     <a href="#twelfth-annual-fair">12th Annual Fair (May 2026)</a>
@@ -223,4 +225,4 @@ permalink: /pages/events-archive.html
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
     Back to Community Events
   </a>
-</main>
+</div>

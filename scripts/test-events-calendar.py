@@ -14,6 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--base-url', required=True)
 parser.add_argument('--admin-credentials', type=Path, required=True)
+parser.add_argument('--output-dir', type=Path, help='Write screenshots of synthetic test data')
 args = parser.parse_args()
 base = args.base_url.rstrip('/') + '/'
 credentials = json.loads(args.admin_credentials.read_text())
@@ -28,6 +29,13 @@ now = datetime.now(ZoneInfo('America/Los_Angeles'))
 year, month = (now.year + (now.month == 12), now.month % 12 + 1)
 event_day = f'{year:04d}-{month:02d}-15'
 title = f'Synthetic Events test {uuid4().hex[:8]}'
+if args.output_dir:
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+
+
+def capture(page_or_locator, name):
+    if args.output_dir:
+        page_or_locator.screenshot(path=args.output_dir / f'{name}.png', animations='disabled')
 
 
 def block_external(route):
@@ -58,11 +66,11 @@ with sync_playwright() as playwright:
         if width <= 1050:
             page.keyboard.press('Escape')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
-        columns = page.locator('.events-columns')
-        assert 'events-aside-end' in columns.get_attribute('class')
+        columns = page.locator('#pnec-community-calendar > .ocs__split')
+        assert 'ocs__split--aside-end' in columns.get_attribute('class')
         track_sizes = columns.evaluate('(el) => getComputedStyle(el).gridTemplateColumns.split(" ").map(parseFloat)')
         if width == 1280:
-            assert len(track_sizes) == 2 and abs(track_sizes[0] / track_sizes[1] - 2) < 0.02
+            assert len(track_sizes) == 2 and track_sizes[0] > track_sizes[1] and 224 <= track_sizes[1] <= 288
         else:
             assert len(track_sizes) == 1
         expect(page.locator('#events-add')).to_be_hidden()
@@ -114,7 +122,9 @@ with sync_playwright() as playwright:
     page.get_by_role('button', name='Save event').click()
     expect(page.get_by_role('alert').filter(has_text='End date and time must be after the start.')).to_be_visible()
     page.get_by_label('End date and time').fill(event_day + 'T14:30')
+    page.get_by_label('Location').fill('Synthetic training room')
     page.get_by_label('Description').fill('Synthetic <em>description</em>')
+    capture(page.locator('#events-editor'), 'creation-form')
     page.get_by_role('button', name='Save event').click()
     expect(page.locator('#events-action-status')).to_have_text('Event created.')
     page.reload()
@@ -127,11 +137,22 @@ with sync_playwright() as playwright:
     expect(page.locator('[data-day="15"] .events-day-dot')).to_be_visible()
     page.locator('[data-day="15"]').click()
     day_entry = page.locator('#calendar-event-sidebar details').filter(has_text=title)
+    if args.output_dir:
+        capture(page, 'desktop-calendar')
+        mobile = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True)
+        mobile.route('**/*', block_external)
+        mobile_page = mobile.new_page()
+        mobile_page.goto(hub)
+        mobile_page.get_by_role('button', name='Next month').click()
+        expect(mobile_page.locator('[data-day="15"] .events-day-dot')).to_be_visible()
+        capture(mobile_page, 'mobile-calendar')
+        mobile.close()
     day_entry.locator('summary').click()
     expect(day_entry.get_by_role('group', name='Event details')).to_be_visible()
     expect(day_entry.get_by_text('Synthetic <em>description</em>')).to_be_visible()
     expect(day_entry.get_by_text('1:30 PM', exact=False)).to_be_visible()
     assert day_entry.locator('em').count() == 0
+    capture(page.locator('#events-selected-day'), 'event-details')
     page.locator('#events-category-filter').select_option('drill')
     expect(page.locator('#events-upcoming-status')).to_have_text('No upcoming events.')
     expect(page.locator('[data-day="15"] .events-day-dot')).to_have_count(0)
@@ -148,6 +169,8 @@ with sync_playwright() as playwright:
     expect(entry.locator('summary')).to_contain_text('Cancelled')
     page.reload()
     expect(entry.locator('summary')).to_contain_text('Cancelled')
+    assert request.get(api + f'/api/events/{event_id}').json()['event']['status'] == 'cancelled'
+    capture(page, 'crud-persistence')
     entry.locator('summary').click()
     entry.get_by_role('button', name='Delete event').click()
     expect(page.locator('#events-action-status')).to_have_text('Event deleted.')
