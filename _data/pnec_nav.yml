@@ -33,6 +33,6 @@
   url: /pages/preparedness-resources.html
   match: /preparedness-resources,/poway-statistics-and-information
 
-- title: Community Events
+- title: Events
   url: /pages/community-events-and-activities.html
-  match: /community-events-and-activities
+  match: /community-events-and-activities,/events-archive,/manage-events

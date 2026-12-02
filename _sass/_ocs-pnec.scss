@@ -117,11 +117,83 @@ body.pnec-site .vol-form-shell { padding-top: 24px; padding-bottom: 24px; }
 body.pnec-site .vol-role-card, body.pnec-site .vol-why-card { border-radius: 12px; border-color: #dfe8ec; box-shadow: 0 3px 12px rgba(16,33,58,.06); }
 body.pnec-site .vol-role-card:hover, body.pnec-site .vol-why-card:hover { transform: none; }
 body.pnec-site .community-tools a { overflow-wrap: anywhere; }
-body.pnec-site .calendar-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-body.pnec-site .calendar-weekdays, body.pnec-site .calendar-days { @include base-grid(7, 4px); }
-body.pnec-site .calendar-day { min-height: 44px; padding: 8px; background: #fff; border: 1px solid #dfe8ec; border-radius: 6px; }
-body.pnec-site .calendar-day.selected, body.pnec-site .calendar-day.today { border-color: #087c82; background: #e4f4f4; }
-body.pnec-site .calendar-weekday { text-align: center; font-weight: 700; }
+// Layout for the Events hub using the shared OCS grid and theme tokens.
+.pnec-events {
+  .events-columns, .events-fields {
+    @include base-grid(2, $spacing-lg);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .events-columns { align-items: start; }
+  .events-filter { max-width: 22rem; margin-top: $spacing-md; }
+  fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+  .form-label { color: var(--pnec-text); }
+  :is(.form-input, .form-select, .form-textarea) {
+    max-width: 100%;
+    color: var(--pnec-text);
+    background-color: var(--pnec-surface);
+    border-color: var(--pnec-line);
+  }
+  .form-select { appearance: auto; }
+  :is(.form-input, .form-select, .form-textarea):focus-visible {
+    outline: 3px solid var(--pnec-accent);
+    outline-offset: 2px;
+  }
+  .calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: $spacing-xs;
+    margin-bottom: $spacing-md;
+    h2 { margin: 0; text-align: center; font-size: $text-xxl; }
+    button { min-width: 44px; min-height: 44px; padding: 0; }
+  }
+  .calendar-weekdays, .calendar-days {
+    @include base-grid(7, 4px);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
+  }
+  .calendar-weekday { font-size: $text-sm; overflow: hidden; }
+  .calendar-day {
+    position: relative;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--pnec-line);
+    border-radius: $radius-sm;
+    background: var(--panel);
+    color: var(--pref-text-color);
+    font: inherit;
+    cursor: pointer;
+    &[aria-current="date"] { text-decoration: underline; font-weight: bold; }
+    &[aria-pressed="true"] {
+      background: var(--panel-mid);
+      box-shadow: inset 0 0 0 2px var(--pnec-accent);
+    }
+  }
+  .events-day-dot {
+    position: absolute;
+    inset: auto 0 3px;
+    margin: 0 auto;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .events-entry {
+    border-top: 1px solid var(--pnec-line);
+    overflow-wrap: anywhere;
+    padding-bottom: $spacing-sm;
+    summary { padding: $spacing-sm 0; min-height: 44px; cursor: pointer; font-weight: 700; }
+    p { margin-bottom: $spacing-xs; white-space: pre-line; }
+    .pnec-button-row { margin-top: $spacing-sm; }
+  }
+  .events-summary-date { display: block; font-size: $text-sm; font-weight: 400; }
+  .events-cancelled { margin-inline-start: $spacing-sm; font-weight: 400; }
+  #pnec-calendar { margin-bottom: $spacing-md; }
+  #events-retry { margin-top: $spacing-md; }
+  @media (max-width: 850px) {
+    .events-columns, .events-fields { grid-template-columns: minmax(0, 1fr); }
+  }
+}
 // Keep the helper's own toolbar and close control below the stationary header.
 body.pnec-site .pnec-bot-panel { max-height: calc(100dvh - 104px); }
 body.pnec-site .pnec-bot-panel.is-modal { top: 92px; max-height: calc(100dvh - 104px); }

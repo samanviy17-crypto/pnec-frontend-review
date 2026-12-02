@@ -1,330 +1,330 @@
-// assets/js/pages/events-page.js
-// Responsibility: Events page orchestrator — manages calendar and list views,
-//                 loads events from API, shows add-event button for coordinators.
+document.addEventListener('DOMContentLoaded', () => {
+  const hub = document.getElementById('pnec-community-calendar');
+  if (!hub) return;
 
-let eventsState = {
-  viewMode: 'calendar',
-  currentYear:  new Date().getFullYear(),
-  currentMonth: new Date().getMonth() + 1,
-  calendarEvents: [],
-  selectedDay:    null,
-  currentUser:    null,
-};
+  const locale = window.PNECLocale;
+  const byId = id => document.getElementById(id);
+  const add = byId('events-add');
+  const editor = byId('events-editor');
+  const form = byId('events-form');
+  const filter = byId('events-category-filter');
+  const calendar = byId('events-days');
+  const dayPanel = byId('events-selected-day');
+  const retry = byId('events-retry');
+  const actionStatus = byId('events-action-status');
+  const formError = byId('events-form-error');
+  const pacificToday = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date());
+  const asDate = iso => new Date(iso.length === 10 ? iso + 'T00:00:00Z' : iso + 'Z');
+  // Format wall-clock values without shifting them to the visitor's timezone.
+  const format = (date, options) => new Intl.DateTimeFormat(locale.language, {
+    ...options, timeZone: 'UTC',
+  }).format(date);
+  const dayOptions = {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'};
+  const dateTimeOptions = {dateStyle: 'medium', timeStyle: 'short'};
+  const isoDay = date => date.toISOString().slice(0, 10);
+  const makeDate = (year, month, day) => {
+    const date = new Date(0);
+    date.setUTCFullYear(year, month, day);
+    return date;
+  };
 
-document.addEventListener('DOMContentLoaded', initEventsPage);
+  let month = asDate(pacificToday);
+  month.setUTCDate(1);
+  let selectedDay = null;
+  let monthEvents = [];
+  let upcomingEvents = [];
+  let monthMessage = 'Loading events…';
+  let upcomingMessage = 'Loading events…';
+  let requestId = 0;
+  let isAdmin = false;
+  let busy = false;
+  let editingId = null;
+  let editorTrigger = null;
+  const dayButtons = new Map();
 
-/**
- * Purpose: Initialize the events page — read user, bind toggle, load data.
- * @returns {void}
- * Algorithm:
- * 1. Read current user from session
- * 2. Show add-event button if coordinator+
- * 3. Bind calendar/list view toggle buttons
- * 4. Load calendar for current month
- */
-function initEventsPage() {
-  eventsState.currentUser = _readSessionUser();
-  showAddEventButtonIfAllowed(eventsState.currentUser);
-  bindViewToggle();
-  loadCalendarMonth(eventsState.currentYear, eventsState.currentMonth);
-}
-
-/**
- * Purpose: Show the Add Event button for coordinator+ users.
- * @param {Object|null} user - Current user or null
- * @returns {void}
- */
-function showAddEventButtonIfAllowed(user) {
-  const btn = document.getElementById('add-event-btn');
-  if (!btn || !user) return;
-  if (['coordinator', 'staff', 'admin'].includes(user.role)) btn.style.display = 'inline-flex';
-}
-
-/**
- * Purpose: Bind the calendar/list view toggle buttons.
- * @returns {void}
- * Algorithm:
- * 1. Find both toggle buttons
- * 2. Bind click to switchView
- */
-function bindViewToggle() {
-  const calBtn  = document.getElementById('view-calendar-btn');
-  const listBtn = document.getElementById('view-list-btn');
-
-  if (calBtn)  calBtn.addEventListener('click',  () => switchView('calendar'));
-  if (listBtn) listBtn.addEventListener('click',  () => switchView('list'));
-}
-
-/**
- * Purpose: Switch between calendar and list view modes.
- * @param {string} mode - 'calendar' or 'list'
- * @returns {void}
- * Algorithm:
- * 1. Update button pressed states
- * 2. Show/hide calendar and list sections
- * 3. If switching to list: load all events
- */
-function switchView(mode) {
-  eventsState.viewMode = mode;
-
-  const calView  = document.getElementById('calendar-view');
-  const listView = document.getElementById('list-view');
-  const calBtn   = document.getElementById('view-calendar-btn');
-  const listBtn  = document.getElementById('view-list-btn');
-
-  if (mode === 'calendar') {
-    if (calView)  calView.style.display  = '';
-    if (listView) listView.style.display = 'none';
-    if (calBtn)  { calBtn.className  = 'btn btn-secondary btn-sm'; calBtn.setAttribute('aria-pressed', 'true'); }
-    if (listBtn) { listBtn.className = 'btn btn-outline btn-sm';   listBtn.setAttribute('aria-pressed', 'false'); }
-  } else {
-    if (calView)  calView.style.display  = 'none';
-    if (listView) listView.style.display = '';
-    if (calBtn)  { calBtn.className  = 'btn btn-outline btn-sm';    calBtn.setAttribute('aria-pressed', 'false'); }
-    if (listBtn) { listBtn.className = 'btn btn-secondary btn-sm'; listBtn.setAttribute('aria-pressed', 'true'); }
-    loadAllEventsList();
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
   }
-}
 
-/**
- * Purpose: ORCHESTRATOR — fetch and render the monthly calendar.
- * @param {number} year  - 4-digit year
- * @param {number} month - Month number (1-12)
- * @returns {void}
- * Algorithm:
- * 1. Show loading in calendar container
- * 2. Fetch events for month
- * 3. Render calendar grid with event dots
- */
-function loadCalendarMonth(year, month) {
-  const container = document.getElementById('pnec-calendar');
-  if (!container) return;
-  container.innerHTML = '<div class="loading-overlay"><span class="spinner"></span></div>';
+  function action(text, handler) {
+    const button = element('button', locale.t(text), 'btn btn-outline');
+    button.type = 'button';
+    button.addEventListener('click', handler);
+    button.disabled = busy;
+    return button;
+  }
 
-  fetchEventsForMonth(month, year)
-    .then(events => {
-      eventsState.calendarEvents = events;
-      renderCalendar(container, year, month, events);
-    })
-    .catch(() => {
-      container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><h3>Unable to load calendar</h3><p>Please try again later.</p></div>';
+  function setBusy(value) {
+    busy = value;
+    add.disabled = value;
+    form.querySelector('fieldset').disabled = value;
+    hub.querySelectorAll('.events-entry button').forEach(button => { button.disabled = value; });
+  }
+
+  function showEditor(event, trigger) {
+    if (!isAdmin || busy) return;
+    editingId = event?.id ?? null;
+    editorTrigger = trigger;
+    form.reset();
+    if (event) {
+      for (const field of ['title', 'category', 'location', 'description', 'start_datetime', 'end_datetime']) {
+        form.elements[field].value = event[field] ?? (field === 'start_datetime' ? event.date : '');
+      }
+    }
+    locale.text(byId('events-editor-title'), event ? 'Edit event' : 'Create event');
+    locale.text(formError, '');
+    editor.hidden = false;
+    form.elements.title.focus();
+  }
+
+  function closeEditor() {
+    editor.hidden = true;
+    editingId = null;
+    (editorTrigger?.isConnected ? editorTrigger : add).focus();
+  }
+
+  async function save(method, id, data, message) {
+    if (busy) return;
+    setBusy(true);
+    locale.text(actionStatus, 'Saving event…');
+    locale.text(formError, '');
+    try {
+      await writeEvent(method, id, data);
+    } catch (error) {
+      setBusy(false);
+      const failure = [401, 403].includes(error.status)
+        ? 'Administrator access is required to manage events.'
+        : 'Unable to save the event. Check the dates and refresh to confirm its status.';
+      locale.text(actionStatus, failure);
+      if (!editor.hidden) locale.text(formError, failure);
+      return;
+    }
+    setBusy(false);
+    if (!editor.hidden) closeEditor();
+    locale.text(actionStatus, message);
+    add.focus();
+    await loadEvents();
+  }
+
+  function eventList(container, events) {
+    const open = new Set([...container.querySelectorAll('details[open]')].map(node => node.dataset.eventId));
+    const entries = events.map(event => {
+      const details = element('details', '', 'events-entry');
+      details.dataset.eventId = event.id;
+      details.open = open.has(String(event.id));
+      const summary = element('summary');
+      const title = element('span', event.title);
+      title.setAttribute('translate', 'no');
+      summary.append(title);
+      if (event.status === 'cancelled') summary.append(element('span', locale.t('Cancelled'), 'events-cancelled'));
+
+      const start = event.start_datetime || event.date;
+      const summaryDate = element('time', format(asDate(start), {dateStyle: 'medium'}), 'events-summary-date');
+      summaryDate.dateTime = start;
+      summary.append(summaryDate);
+      const time = element('time', format(asDate(start), dateTimeOptions));
+      time.dateTime = start;
+      const date = element('p');
+      date.append(time);
+      if (event.end_datetime) {
+        const end = element('time', format(asDate(event.end_datetime), dateTimeOptions));
+        end.dateTime = event.end_datetime;
+        date.append(' – ', end);
+      }
+      date.append(' · ', locale.t('Pacific Time'));
+      const category = [...filter.options].find(option => option.value === (event.category || 'community'));
+      details.append(summary, date);
+      if (category) details.append(element('p', category.textContent));
+      for (const content of [event.location, event.description]) {
+        if (!content) continue;
+        const paragraph = element('p', content);
+        paragraph.setAttribute('translate', 'no');
+        details.append(paragraph);
+      }
+
+      if (event.status !== 'cancelled') {
+        const dates = event.end_datetime
+          ? [start, event.end_datetime].map(value => asDate(value).toISOString().slice(0, 19))
+          : [start.slice(0, 10), isoDay(new Date(asDate(start.slice(0, 10)).getTime() + 86400000))];
+        const params = new URLSearchParams({
+          action: 'TEMPLATE', text: event.title, details: event.description || '',
+          location: event.location || '', ctz: 'America/Los_Angeles',
+          dates: dates.map(value => value.replace(/[-:]/g, '')).join('/'),
+        });
+        const link = element('a', locale.t('Add to Google Calendar'));
+        link.href = `https://calendar.google.com/calendar/render?${params}`;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        details.append(link);
+      }
+
+      if (isAdmin) {
+        const controls = element('div', '', 'pnec-button-row');
+        controls.append(action('Edit event', click => showEditor(event, click.currentTarget)));
+        if (event.status !== 'cancelled') controls.append(action('Cancel event', () => {
+          if (window.confirm(locale.t('Cancel this event?'))) {
+            save('PATCH', event.id, {status: 'cancelled'}, 'Event cancelled.');
+          }
+        }));
+        controls.append(action('Delete event', () => {
+          if (window.confirm(locale.t('Permanently delete this event?'))) {
+            save('DELETE', event.id, undefined, 'Event deleted.');
+          }
+        }));
+        details.append(controls);
+      }
+      return details;
     });
-}
+    container.replaceChildren(...entries);
+  }
 
-/**
- * Purpose: Render a full monthly calendar grid.
- * @param {HTMLElement} container - Container to render into
- * @param {number}      year      - 4-digit year
- * @param {number}      month     - Month number (1-12)
- * @param {Array}       events    - Events for this month
- * @returns {void}
- * Algorithm:
- * 1. Calculate first day and days in month
- * 2. Build header with prev/next nav
- * 3. Build day cells, marking days with events
- * 4. Bind day click to show sidebar events
- */
-function renderCalendar(container, year, month, events) {
-  const firstDay   = new Date(year, month - 1, 1).getDay();
-  const daysInMonth = new Date(year, month, 0).getDate();
-  const today       = new Date();
+  function eventsOn(date) {
+    const day = isoDay(date);
+    return monthEvents.filter(event => {
+      const start = event.start_datetime || event.date;
+      return start.slice(0, 10) === day || (
+        start < day && event.end_datetime && event.end_datetime > day + 'T00:00:00'
+      );
+    });
+  }
 
-  // Map events by day number for quick lookup
-  const eventsByDay = {};
-  events.forEach(event => {
-    const d = new Date(event.date);
-    const day = d.getDate();
-    if (!eventsByDay[day]) eventsByDay[day] = [];
-    eventsByDay[day].push(event);
+  function renderSelectedDay() {
+    dayPanel.hidden = selectedDay === null;
+    for (const [day, button] of dayButtons) button.setAttribute('aria-pressed', String(day === selectedDay));
+    if (selectedDay === null) return;
+    const date = makeDate(month.getUTCFullYear(), month.getUTCMonth(), selectedDay);
+    byId('events-day-title').textContent = format(date, dayOptions);
+    const list = byId('calendar-event-sidebar');
+    const events = eventsOn(date);
+    if (events.length) eventList(list, events);
+    else if (monthMessage === 'Loading events…' || monthMessage === 'Unable to load the calendar.') list.replaceChildren();
+    else list.replaceChildren(element('p', locale.t('No events on this day.')));
+  }
+
+  function renderCalendar() {
+    const year = month.getUTCFullYear();
+    const index = month.getUTCMonth();
+    byId('events-month').textContent = format(month, {year: 'numeric', month: 'long'});
+    byId('cal-prev-btn').disabled = year === 1 && index === 0;
+    byId('cal-next-btn').disabled = year === 9999 && index === 11;
+    byId('events-weekdays').replaceChildren(...Array.from({length: 7}, (_, day) =>
+      element('span', format(makeDate(2024, 0, day + 7), {weekday: 'short'}), 'calendar-weekday')));
+
+    const activeDay = document.activeElement?.dataset.day;
+    dayButtons.clear();
+    const cells = Array.from({length: month.getUTCDay()}, () => element('span'));
+    const total = makeDate(year, index + 1, 0).getUTCDate();
+    for (let day = 1; day <= total; day++) {
+      const date = makeDate(year, index, day);
+      const count = eventsOn(date).length;
+      const button = element('button', String(day), 'calendar-day');
+      button.type = 'button';
+      button.dataset.day = day;
+      if (isoDay(date) === pacificToday) button.setAttribute('aria-current', 'date');
+      const label = format(date, dayOptions);
+      button.setAttribute('aria-label', count ? locale.t('events.dayCount', '{date}, has events', {date: label}) : label);
+      if (count) {
+        const dot = element('span', '', 'events-day-dot');
+        dot.setAttribute('aria-hidden', 'true');
+        button.append(dot);
+      }
+      button.addEventListener('click', () => {
+        selectedDay = day;
+        renderSelectedDay();
+      });
+      dayButtons.set(day, button);
+      cells.push(button);
+    }
+    calendar.replaceChildren(...cells);
+    if (activeDay) dayButtons.get(Number(activeDay))?.focus();
+    renderSelectedDay();
+  }
+
+  function render() {
+    renderCalendar();
+    locale.text(byId('events-month-status'), monthMessage);
+    locale.text(byId('events-upcoming-status'), upcomingMessage);
+    eventList(byId('events-list-container'), upcomingEvents);
+  }
+
+  async function loadEvents() {
+    const id = ++requestId;
+    monthEvents = [];
+    upcomingEvents = [];
+    monthMessage = upcomingMessage = 'Loading events…';
+    retry.hidden = true;
+    render();
+    const category = filter.value;
+    const update = async (request, apply, failure) => {
+      try {
+        const events = await request;
+        if (id === requestId) apply(events);
+      } catch {
+        if (id === requestId) {
+          apply([], failure);
+          retry.hidden = false;
+        }
+      }
+      if (id === requestId) render();
+    };
+    await Promise.all([
+      update(fetchEventsForMonth(month.getUTCMonth() + 1, month.getUTCFullYear(), category), (events, error) => {
+        monthEvents = events;
+        monthMessage = error || (events.length ? '' : 'No events this month.');
+      }, 'Unable to load the calendar.'),
+      update(fetchEvents(category), (events, error) => {
+        upcomingEvents = events;
+        upcomingMessage = error || (events.length ? '' : 'No upcoming events.');
+      }, 'Unable to load upcoming events.'),
+    ]);
+  }
+
+  function moveMonth(offset) {
+    month.setUTCMonth(month.getUTCMonth() + offset);
+    selectedDay = null;
+    loadEvents();
+  }
+
+  byId('cal-prev-btn').addEventListener('click', () => moveMonth(-1));
+  byId('cal-next-btn').addEventListener('click', () => moveMonth(1));
+  filter.addEventListener('change', loadEvents);
+  retry.addEventListener('click', () => {
+    byId('events-month').focus();
+    loadEvents();
+  });
+  add.addEventListener('click', () => showEditor(null, add));
+  byId('events-close-editor').addEventListener('click', closeEditor);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    data.end_datetime ||= null;
+    if (data.end_datetime && asDate(data.end_datetime) <= asDate(data.start_datetime)) {
+      locale.text(formError, 'End date and time must be after the start.');
+      form.elements.end_datetime.focus();
+      return;
+    }
+    save(editingId === null ? 'POST' : 'PATCH', editingId, data, editingId === null ? 'Event created.' : 'Event updated.');
   });
 
-  const monthNames = ['January','February','March','April','May','June',
-                      'July','August','September','October','November','December'];
-  const weekdays   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-
-  const headerHtml = `
-    <div class="calendar-grid">
-      <div class="calendar-header">
-        <button id="cal-prev-btn" aria-label="Previous month">‹</button>
-        <h3>${monthNames[month - 1]} ${year}</h3>
-        <button id="cal-next-btn" aria-label="Next month">›</button>
-      </div>
-      <div class="calendar-weekdays">
-        ${weekdays.map(d => `<div class="weekday">${d}</div>`).join('')}
-      </div>
-      <div class="calendar-days">
-        ${buildCalendarDayCells(firstDay, daysInMonth, year, month, today, eventsByDay)}
-      </div>
-    </div>`;
-
-  container.innerHTML = headerHtml;
-
-  document.getElementById('cal-prev-btn').addEventListener('click', () => {
-    eventsState.currentMonth -= 1;
-    if (eventsState.currentMonth < 1) { eventsState.currentMonth = 12; eventsState.currentYear -= 1; }
-    loadCalendarMonth(eventsState.currentYear, eventsState.currentMonth);
+  window.addEventListener('pnec:language-changed', render);
+  loadEvents();
+  fetchCurrentUser({strict: true}).then(user => {
+    isAdmin = user?.role === 'admin';
+    add.hidden = !isAdmin;
+    const access = byId('events-access');
+    if (access) {
+      access.hidden = isAdmin;
+      if (isAdmin) showEditor(null, add);
+      else locale.text(access, 'Administrator access is required to manage events.');
+    }
+    render();
+  }).catch(() => {
+    const access = byId('events-access');
+    if (access) locale.text(access, 'Unable to verify administrator access.');
   });
-  document.getElementById('cal-next-btn').addEventListener('click', () => {
-    eventsState.currentMonth += 1;
-    if (eventsState.currentMonth > 12) { eventsState.currentMonth = 1; eventsState.currentYear += 1; }
-    loadCalendarMonth(eventsState.currentYear, eventsState.currentMonth);
-  });
-
-  container.querySelectorAll('.calendar-day[data-day]').forEach(cell => {
-    cell.addEventListener('click', () => {
-      const day = parseInt(cell.dataset.day, 10);
-      container.querySelectorAll('.calendar-day.selected').forEach(c => c.classList.remove('selected'));
-      cell.classList.add('selected');
-      showSidebarEvents(eventsByDay[day] || [], day, month, year);
-    });
-  });
-}
-
-/**
- * Purpose: Build the HTML string for all day cells in the calendar grid.
- * @param {number} firstDay    - Day of week for the 1st (0=Sun)
- * @param {number} daysInMonth - Total days in the month
- * @param {number} year        - 4-digit year
- * @param {number} month       - Month number 1-12
- * @param {Date}   today       - Today's date
- * @param {Object} eventsByDay - Map of day number → events array
- * @returns {string} HTML string of day cells
- */
-function buildCalendarDayCells(firstDay, daysInMonth, year, month, today, eventsByDay) {
-  let cells = '';
-
-  for (let i = 0; i < firstDay; i++) {
-    cells += '<div class="calendar-day other-month"></div>';
-  }
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    const isToday = (day === today.getDate() && month === today.getMonth() + 1 && year === today.getFullYear());
-    const hasEvents = !!eventsByDay[day];
-    const classes = ['calendar-day', isToday ? 'today' : '', hasEvents ? 'has-events' : ''].filter(Boolean).join(' ');
-    const dots = hasEvents ? eventsByDay[day].map(() => '<span class="event-dot"></span>').join('') : '';
-    cells += `<div class="${classes}" data-day="${day}" role="button" tabindex="0" aria-label="${month}/${day}/${year}${hasEvents ? ', has events' : ''}">
-      <div class="day-number">${day}</div>${dots}
-    </div>`;
-  }
-  return cells;
-}
-
-/**
- * Purpose: Render events for a selected day in the calendar sidebar.
- * @param {Array}  events - Events on the selected day
- * @param {number} day    - Day number
- * @param {number} month  - Month number
- * @param {number} year   - 4-digit year
- * @returns {void}
- */
-function showSidebarEvents(events, day, month, year) {
-  const sidebar = document.getElementById('calendar-event-sidebar');
-  if (!sidebar) return;
-
-  const dateStr = new Date(year, month - 1, day).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-
-  if (events.length === 0) {
-    sidebar.innerHTML = `<div class="card"><div class="card-header"><strong>${dateStr}</strong></div><div class="card-body" style="color:#5a5a5a;font-size:14px">No events scheduled for this day.</div></div>`;
-    return;
-  }
-
-  const eventsHtml = events.map(event => buildEventCardHtml(event)).join('');
-  sidebar.innerHTML = `<div style="margin-bottom:8px;font-size:13px;font-weight:700;color:#0a1628">${dateStr}</div>${eventsHtml}`;
-}
-
-/**
- * Purpose: Build an event card HTML string for a single event.
- * @param {Object} event - { title, description, date, location }
- * @returns {string} HTML string
- */
-function buildEventCardHtml(event) {
-  const d = new Date(event.date);
-  const month = d.toLocaleDateString('en-US', { month: 'short' });
-  const day   = d.getDate();
-
-  return `<div class="event-card" style="margin-bottom:16px">
-    <div class="event-body" style="padding:16px">
-      <div class="event-date-badge" style="display:inline-flex">
-        <span class="event-month">${month}</span>
-        <span class="event-day">${day}</span>
-      </div>
-      <h3 style="font-size:1rem;margin:8px 0 4px">${escapeHtml(event.title)}</h3>
-      ${event.location ? `<div class="event-location">📍 ${escapeHtml(event.location)}</div>` : ''}
-      ${event.description ? `<p style="margin-top:8px;font-size:13px">${escapeHtml(event.description.slice(0, 120))}${event.description.length > 120 ? '…' : ''}</p>` : ''}
-      ${buildGoogleCalendarLink(event)}
-    </div>
-  </div>`;
-}
-
-/**
- * Purpose: Build a "Add to Google Calendar" link for an event.
- * @param {Object} event - Event object with title, date, location
- * @returns {string} HTML anchor string
- */
-function buildGoogleCalendarLink(event) {
-  try {
-    const d    = new Date(event.date);
-    const pad  = n => String(n).padStart(2, '0');
-    const date = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
-    const params = new URLSearchParams({
-      action: 'TEMPLATE',
-      text:   event.title,
-      dates:  `${date}/${date}`,
-      details: event.description || '',
-      location: event.location || 'Poway, CA',
-    });
-    return `<a href="https://calendar.google.com/calendar/render?${params}" target="_blank" rel="noopener" style="font-size:12px;color:#c0392b">+ Add to Google Calendar</a>`;
-  } catch {
-    return '';
-  }
-}
-
-/**
- * Purpose: Load all events and render them as a list of cards.
- * @returns {void}
- * Algorithm:
- * 1. Show loading
- * 2. Fetch all events
- * 3. Render as grid of event cards
- */
-function loadAllEventsList() {
-  const container = document.getElementById('events-list-container');
-  if (!container) return;
-  container.innerHTML = '<div class="loading-overlay"><span class="spinner"></span> Loading events…</div>';
-
-  fetchEvents()
-    .then(events => renderEventsList(container, events))
-    .catch(() => {
-      container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><h3>Unable to load events</h3><p>Please try again later.</p></div>';
-    });
-}
-
-/**
- * Purpose: Render the list of all events as cards in a grid.
- * @param {HTMLElement} container - Container to render into
- * @param {Array}       events    - Array of event objects
- * @returns {void}
- */
-function renderEventsList(container, events) {
-  if (events.length === 0) {
-    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📅</div><h3>No upcoming events</h3><p>Check back soon — PNEC hosts training events and community meetings throughout the year.</p></div>';
-    return;
-  }
-
-  container.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px">
-    ${events.map(event => buildEventCardHtml(event)).join('')}
-  </div>`;
-}
-
-/**
- * Purpose: Read the cached user from localStorage.
- * @returns {Object|null} Parsed user or null
- */
-function _readSessionUser() {
-  try {
-    const cachedUser = localStorage.getItem('pnec_user') || sessionStorage.getItem('pnec_user');
-    return cachedUser ? JSON.parse(cachedUser) : null;
-  } catch {
-    return null;
-  }
-}
+});

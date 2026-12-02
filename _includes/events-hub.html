@@ -1,0 +1,98 @@
+<div class="pnec-events" id="pnec-community-calendar"{% if page.open_event_editor %} data-open-editor{% endif %}>
+  <h1>Events</h1>
+  <div class="pnec-button-row">
+    <a href="{{ '/pages/events-archive.html' | relative_url }}">Past Events and Articles</a>
+    <button class="ocs-button" id="events-add" type="button" hidden>Create event</button>
+  </div>
+  {% if page.open_event_editor %}
+  <p id="events-access" role="status">Checking administrator access…</p>
+  {% endif %}
+  <p id="events-action-status" role="status"></p>
+
+  <section class="card" id="events-editor" aria-labelledby="events-editor-title" hidden>
+    <h2 id="events-editor-title">Create event</h2>
+    <form id="events-form">
+      <fieldset>
+        <div class="form-group">
+          <label class="form-label" for="events-title">Event title</label>
+          <input class="form-input" id="events-title" name="title" maxlength="200" required>
+        </div>
+        <div class="events-fields">
+          <div class="form-group">
+            <label class="form-label" for="events-start">Start date and time</label>
+            <input class="form-input" id="events-start" name="start_datetime" type="datetime-local" step="1" required aria-describedby="events-timezone">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="events-end">End date and time</label>
+            <input class="form-input" id="events-end" name="end_datetime" type="datetime-local" step="1" aria-describedby="events-timezone">
+          </div>
+        </div>
+        <p id="events-timezone">All times are Pacific Time.</p>
+        <div class="events-fields">
+          <div class="form-group">
+            <label class="form-label" for="events-form-category">Category</label>
+            <select class="form-select" id="events-form-category" name="category">
+              <option value="community">Community</option>
+              <option value="training">Training</option>
+              <option value="meeting">Meeting</option>
+              <option value="drill">Drill</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="events-location">Location</label>
+            <input class="form-input" id="events-location" name="location" maxlength="200">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="events-description">Description</label>
+          <textarea class="form-textarea" id="events-description" name="description" rows="4" maxlength="10000"></textarea>
+        </div>
+        <div class="pnec-button-row">
+          <button class="ocs-button" type="submit">Save event</button>
+          <button class="btn btn-outline" id="events-close-editor" type="button">Close editor</button>
+        </div>
+      </fieldset>
+      <p id="events-form-error" role="alert"></p>
+    </form>
+  </section>
+
+  <div class="form-group events-filter">
+    <label class="form-label" for="events-category-filter">Event category</label>
+    <select class="form-select" id="events-category-filter">
+      <option value="">All categories</option>
+      <option value="community">Community</option>
+      <option value="training">Training</option>
+      <option value="meeting">Meeting</option>
+      <option value="drill">Drill</option>
+      <option value="other">Other</option>
+    </select>
+  </div>
+
+  <div class="events-columns">
+    <section class="card" aria-labelledby="events-month">
+      <div class="calendar-header">
+        <button class="btn btn-outline" id="cal-prev-btn" type="button" aria-label="Previous month"><span aria-hidden="true">‹</span></button>
+        <h2 id="events-month" aria-live="polite" tabindex="-1">Calendar</h2>
+        <button class="btn btn-outline" id="cal-next-btn" type="button" aria-label="Next month"><span aria-hidden="true">›</span></button>
+      </div>
+      <div id="pnec-calendar">
+        <div class="calendar-weekdays" id="events-weekdays" aria-hidden="true"></div>
+        <div class="calendar-days" id="events-days" aria-label="Calendar days" role="group"></div>
+      </div>
+      <p id="events-month-status" role="status">Loading events…</p>
+      <section aria-labelledby="events-day-title" id="events-selected-day" hidden>
+        <h3 id="events-day-title" aria-live="polite"></h3>
+        <div id="calendar-event-sidebar"></div>
+      </section>
+    </section>
+    <section class="card" aria-labelledby="events-upcoming-title">
+      <h2 id="events-upcoming-title">Upcoming events</h2>
+      <p id="events-upcoming-status" role="status">Loading events…</p>
+      <div id="events-list-container"></div>
+    </section>
+  </div>
+  <button class="btn btn-outline" id="events-retry" type="button" hidden>Retry loading events</button>
+</div>
+<script src="{{ '/assets/js/api/events-api.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/pages/events-page.js' | relative_url }}"></script>

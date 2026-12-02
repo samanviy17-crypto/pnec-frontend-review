@@ -119,7 +119,7 @@ function showRoleGatedNavItems(role) {
   const isAdmin           = role === 'admin';
 
   toggleNavItem('nav-media-link',     isCoordinatorPlus);
-  toggleNavItem('nav-events-link',    isCoordinatorPlus);
+  toggleNavItem('nav-events-link',    isAdmin);
   toggleNavItem('nav-dashboard-link', isStaffPlus);
   toggleNavItem('mobile-dashboard-link', isStaffPlus);
   toggleNavItem('nav-admin-link',        isAdmin);
