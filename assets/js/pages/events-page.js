@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const filter = byId('events-category-filter');
   const calendar = byId('events-days');
   const dayPanel = byId('events-selected-day');
+  const cardTemplate = byId('events-card-template');
   const retry = byId('events-retry');
   const actionStatus = byId('events-action-status');
   const formError = byId('events-form-error');
@@ -71,12 +72,13 @@ document.addEventListener('DOMContentLoaded', () => {
     editingId = event?.id ?? null;
     editorTrigger = trigger;
     form.reset();
+    form.elements.category.value = 'community';
     if (event) {
       for (const field of ['title', 'category', 'location', 'description', 'start_datetime', 'end_datetime']) {
         form.elements[field].value = event[field] ?? (field === 'start_datetime' ? event.date : '');
       }
     }
-    locale.text(byId('events-editor-title'), event ? 'Edit event' : 'Create event');
+    locale.text(byId('events-editor-title'), event ? hub.dataset.editLabel : hub.dataset.createLabel);
     locale.text(formError, '');
     editor.hidden = false;
     form.elements.title.focus();
@@ -114,10 +116,12 @@ document.addEventListener('DOMContentLoaded', () => {
   function eventList(container, events) {
     const open = new Set([...container.querySelectorAll('details[open]')].map(node => node.dataset.eventId));
     const entries = events.map(event => {
-      const details = element('details', '', 'events-entry');
+      const details = cardTemplate.content.firstElementChild.cloneNode(true);
+      const body = details.querySelector('.events-entry-body');
+      body.setAttribute('aria-label', locale.t(body.dataset.detailsLabel));
       details.dataset.eventId = event.id;
       details.open = open.has(String(event.id));
-      const summary = element('summary');
+      const summary = details.querySelector('summary');
       const title = element('span', event.title);
       title.setAttribute('translate', 'no');
       summary.append(title);
@@ -138,13 +142,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       date.append(' · ', locale.t('Pacific Time'));
       const category = [...filter.options].find(option => option.value === (event.category || 'community'));
-      details.append(summary, date);
-      if (category) details.append(element('p', category.textContent));
-      for (const content of [event.location, event.description]) {
-        if (!content) continue;
-        const paragraph = element('p', content);
-        paragraph.setAttribute('translate', 'no');
-        details.append(paragraph);
+      const fields = {
+        dates: date, category: category ? element('p', category.textContent) : null,
+        location: event.location ? element('p', event.location) : null,
+        description: event.description ? element('p', event.description) : null,
+      };
+      for (const key of body.dataset.fieldOrder.split(',')) {
+        const field = Object.hasOwn(fields, key) ? fields[key] : null;
+        if (!field) continue;
+        if (key === 'location' || key === 'description') field.setAttribute('translate', 'no');
+        body.append(field);
       }
 
       if (event.status !== 'cancelled') {
@@ -160,12 +167,12 @@ document.addEventListener('DOMContentLoaded', () => {
         link.href = `https://calendar.google.com/calendar/render?${params}`;
         link.target = '_blank';
         link.rel = 'noopener';
-        details.append(link);
+        body.append(link);
       }
 
       if (isAdmin) {
         const controls = element('div', '', 'pnec-button-row');
-        controls.append(action('Edit event', click => showEditor(event, click.currentTarget)));
+        controls.append(action(hub.dataset.editLabel, click => showEditor(event, click.currentTarget)));
         if (event.status !== 'cancelled') controls.append(action('Cancel event', () => {
           if (window.confirm(locale.t('Cancel this event?'))) {
             save('PATCH', event.id, {status: 'cancelled'}, 'Event cancelled.');
@@ -176,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
             save('DELETE', event.id, undefined, 'Event deleted.');
           }
         }));
-        details.append(controls);
+        body.append(controls);
       }
       return details;
     });

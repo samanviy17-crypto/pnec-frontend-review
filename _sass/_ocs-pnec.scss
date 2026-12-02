@@ -124,6 +124,9 @@ body.pnec-site .community-tools a { overflow-wrap: anywhere; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .events-columns { align-items: start; }
+  .events-aside-end { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .events-aside-start { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .events-field-wide { grid-column: 1 / -1; }
   .events-filter { max-width: 22rem; margin-top: $spacing-md; }
   fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
   .form-label { color: var(--pnec-text); }
@@ -144,7 +147,7 @@ body.pnec-site .community-tools a { overflow-wrap: anywhere; }
     align-items: center;
     gap: $spacing-xs;
     margin-bottom: $spacing-md;
-    h2 { margin: 0; text-align: center; font-size: $text-xxl; }
+    h3 { margin: 0; text-align: center; font-size: $text-xxl; }
     button { min-width: 44px; min-height: 44px; padding: 0; }
   }
   .calendar-weekdays, .calendar-days {
@@ -186,6 +189,7 @@ body.pnec-site .community-tools a { overflow-wrap: anywhere; }
     p { margin-bottom: $spacing-xs; white-space: pre-line; }
     .pnec-button-row { margin-top: $spacing-sm; }
   }
+  .events-entry-body.ocs-card { padding: $spacing-sm; transform: none; box-shadow: none; }
   .events-summary-date { display: block; font-size: $text-sm; font-weight: 400; }
   .events-cancelled { margin-inline-start: $spacing-sm; font-weight: 400; }
   #pnec-calendar { margin-bottom: $spacing-md; }

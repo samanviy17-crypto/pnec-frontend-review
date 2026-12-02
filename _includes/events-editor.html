@@ -1,0 +1,42 @@
+{% assign save = include.buttons | where: 'url', 'https://powaynec.opencodingsociety.com/pages/manage-events.html#events-form' | first %}
+{% assign close = include.buttons | where: 'url', 'https://powaynec.opencodingsociety.com/pages/manage-events.html#events-add' | first %}
+<section class="card" id="events-editor" aria-labelledby="events-editor-title" hidden>
+  <h2 id="events-editor-title">{{ include.create_heading.text | escape }}</h2>
+  <form id="events-form">
+    <fieldset>
+      <p id="events-timezone">{{ include.create_heading.subtitle | escape }}</p>
+      <div class="events-fields">
+        {% for field in include.fields %}
+          {% assign id = field.url | remove_first: 'https://powaynec.opencodingsociety.com/pages/manage-events.html#' %}
+          {% case id %}
+            {% when 'events-title', 'events-start', 'events-end', 'events-form-category', 'events-location', 'events-description' %}
+            <div class="form-group{% if id == 'events-title' or id == 'events-description' %} events-field-wide{% endif %}">
+              <label class="form-label" for="{{ id }}">{{ field.title | escape }}</label>
+              {% case id %}
+                {% when 'events-title' %}
+                  <input class="form-input" id="events-title" name="title" maxlength="200" required>
+                {% when 'events-start' %}
+                  <input class="form-input" id="events-start" name="start_datetime" type="datetime-local" step="1" required aria-describedby="events-timezone">
+                {% when 'events-end' %}
+                  <input class="form-input" id="events-end" name="end_datetime" type="datetime-local" step="1" aria-describedby="events-timezone">
+                {% when 'events-form-category' %}
+                  <select class="form-select" id="events-form-category" name="category">
+                    {{ include.category_options }}
+                  </select>
+                {% when 'events-location' %}
+                  <input class="form-input" id="events-location" name="location" maxlength="200">
+                {% when 'events-description' %}
+                  <textarea class="form-textarea" id="events-description" name="description" rows="4" maxlength="10000"></textarea>
+              {% endcase %}
+            </div>
+          {% endcase %}
+        {% endfor %}
+      </div>
+      <div class="pnec-button-row">
+        <button class="ocs-button" type="submit">{{ save.label | escape }}</button>
+        <button class="btn btn-outline" id="events-close-editor" type="button">{{ close.label | escape }}</button>
+      </div>
+    </fieldset>
+    <p id="events-form-error" role="alert"></p>
+  </form>
+</section>

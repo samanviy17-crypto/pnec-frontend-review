@@ -58,6 +58,13 @@ with sync_playwright() as playwright:
         if width <= 1050:
             page.keyboard.press('Escape')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        columns = page.locator('.events-columns')
+        assert 'events-aside-end' in columns.get_attribute('class')
+        track_sizes = columns.evaluate('(el) => getComputedStyle(el).gridTemplateColumns.split(" ").map(parseFloat)')
+        if width == 1280:
+            assert len(track_sizes) == 2 and abs(track_sizes[0] / track_sizes[1] - 2) < 0.02
+        else:
+            assert len(track_sizes) == 1
         expect(page.locator('#events-add')).to_be_hidden()
         page.get_by_role('button', name='Next month').click()
         expect(page.locator('#events-month')).to_contain_text(str(year))
@@ -94,6 +101,12 @@ with sync_playwright() as playwright:
     expect(page.get_by_role('button', name='Create event')).to_be_visible()
     page.get_by_role('button', name='Create event').click()
     expect(page.get_by_label('Event title')).to_be_focused()
+    assert page.locator('#events-form label').all_text_contents() == [
+        'Event title', 'Start date and time', 'End date and time', 'Category', 'Location', 'Description',
+    ]
+    assert page.locator('#events-category-filter option').all_text_contents() == [
+        'All categories', 'Community', 'Training', 'Meeting', 'Drill', 'Other',
+    ]
     page.get_by_label('Event title').fill(title)
     page.get_by_label('Start date and time').fill(event_day + 'T13:30')
     page.get_by_label('End date and time').fill(event_day + 'T13:00')
@@ -115,6 +128,7 @@ with sync_playwright() as playwright:
     page.locator('[data-day="15"]').click()
     day_entry = page.locator('#calendar-event-sidebar details').filter(has_text=title)
     day_entry.locator('summary').click()
+    expect(day_entry.get_by_role('group', name='Event details')).to_be_visible()
     expect(day_entry.get_by_text('Synthetic <em>description</em>')).to_be_visible()
     expect(day_entry.get_by_text('1:30 PM', exact=False)).to_be_visible()
     assert day_entry.locator('em').count() == 0
