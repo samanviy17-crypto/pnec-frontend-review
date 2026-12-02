@@ -145,7 +145,7 @@ body.pnec-site .community-tools a { overflow-wrap: anywhere; }
   .calendar-header {
     flex-wrap: nowrap;
     h3 { margin: 0; text-align: center; font-size: $text-xxl; }
-    button { min-width: 44px; min-height: 44px; padding: 0; }
+    button { min-width: 44px; padding: 0; }
   }
   .calendar-weekdays, .calendar-days {
     @include base-grid(7, 4px);
@@ -155,17 +155,14 @@ body.pnec-site .community-tools a { overflow-wrap: anywhere; }
   .calendar-weekday { font-size: $text-sm; overflow: hidden; }
   .calendar-day.ocs__btn {
     position: relative;
-    min-height: 44px;
     padding: 0;
-    border-color: var(--pnec-line);
+    border-color: var(--ui-border);
     background: var(--panel);
-    color: var(--pref-text-color);
     font: inherit;
-    cursor: pointer;
     &[aria-current="date"] { text-decoration: underline; font-weight: bold; }
     &[aria-pressed="true"] {
       @include accent-tint;
-      box-shadow: inset 0 0 0 2px var(--pnec-accent);
+      box-shadow: inset 0 0 0 2px var(--pref-accent-color);
     }
   }
   .events-day-dot {
@@ -178,7 +175,7 @@ body.pnec-site .community-tools a { overflow-wrap: anywhere; }
     background: currentColor;
   }
   .events-entry {
-    border-top: 1px solid var(--pnec-line);
+    border-top: 1px solid var(--ui-border);
     overflow-wrap: anywhere;
     padding-bottom: $spacing-sm;
     summary { padding: $spacing-sm 0; min-height: 44px; cursor: pointer; font-weight: 700; }

@@ -25,13 +25,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const dayOptions = {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'};
   const dateTimeOptions = {dateStyle: 'medium', timeStyle: 'short'};
   const isoDay = date => date.toISOString().slice(0, 10);
+  const eventStart = event => event.start_datetime || event.date;
   const makeDate = (year, month, day) => {
     const date = new Date(0);
     date.setUTCFullYear(year, month, day);
     return date;
   };
 
-  let month = asDate(pacificToday);
+  const month = asDate(pacificToday);
   month.setUTCDate(1);
   let selectedDay = null;
   let monthEvents = [];
@@ -84,10 +85,10 @@ document.addEventListener('DOMContentLoaded', () => {
     form.elements.title.focus();
   }
 
-  function closeEditor() {
+  function closeEditor(focusTarget) {
     editor.hidden = true;
     editingId = null;
-    (editorTrigger?.isConnected ? editorTrigger : add).focus();
+    focusTarget.focus();
   }
 
   async function save(method, id, data, message) {
@@ -107,9 +108,9 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     setBusy(false);
-    if (!editor.hidden) closeEditor();
+    if (editor.hidden) add.focus();
+    else closeEditor(add);
     locale.text(actionStatus, message);
-    add.focus();
     await loadEvents();
   }
 
@@ -127,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
       summary.append(title);
       if (event.status === 'cancelled') summary.append(element('span', locale.t('Cancelled'), 'events-cancelled'));
 
-      const start = event.start_datetime || event.date;
+      const start = eventStart(event);
       const summaryDate = element('time', format(asDate(start), {dateStyle: 'medium'}), 'events-summary-date');
       summaryDate.dateTime = start;
       summary.append(summaryDate);
@@ -190,14 +191,11 @@ document.addEventListener('DOMContentLoaded', () => {
     container.replaceChildren(...entries);
   }
 
-  function eventsOn(date) {
-    const day = isoDay(date);
-    return monthEvents.filter(event => {
-      const start = event.start_datetime || event.date;
-      return start.slice(0, 10) === day || (
-        start < day && event.end_datetime && event.end_datetime > day + 'T00:00:00'
-      );
-    });
+  function occursOn(event, day) {
+    const start = eventStart(event);
+    return start.slice(0, 10) === day || (
+      start < day && event.end_datetime && event.end_datetime > day + 'T00:00:00'
+    );
   }
 
   function renderSelectedDay() {
@@ -207,7 +205,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const date = makeDate(month.getUTCFullYear(), month.getUTCMonth(), selectedDay);
     byId('events-day-title').textContent = format(date, dayOptions);
     const list = byId('calendar-event-sidebar');
-    const events = eventsOn(date);
+    const day = isoDay(date);
+    const events = monthEvents.filter(event => occursOn(event, day));
     if (events.length) eventList(list, events);
     else if (monthMessage === 'Loading events…' || monthMessage === 'Unable to load the calendar.') list.replaceChildren();
     else list.replaceChildren(element('p', locale.t('No events on this day.')));
@@ -228,14 +227,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const total = makeDate(year, index + 1, 0).getUTCDate();
     for (let day = 1; day <= total; day++) {
       const date = makeDate(year, index, day);
-      const count = eventsOn(date).length;
+      const calendarDate = isoDay(date);
+      const hasEvents = monthEvents.some(event => occursOn(event, calendarDate));
       const button = element('button', String(day), 'ocs__btn calendar-day');
       button.type = 'button';
       button.dataset.day = day;
-      if (isoDay(date) === pacificToday) button.setAttribute('aria-current', 'date');
+      if (calendarDate === pacificToday) button.setAttribute('aria-current', 'date');
       const label = format(date, dayOptions);
-      button.setAttribute('aria-label', count ? locale.t('events.dayCount', '{date}, has events', {date: label}) : label);
-      if (count) {
+      button.setAttribute('aria-label', hasEvents ? locale.t('events.dayCount', '{date}, has events', {date: label}) : label);
+      if (hasEvents) {
         const dot = element('span', '', 'events-day-dot');
         dot.setAttribute('aria-hidden', 'true');
         button.append(dot);
@@ -252,11 +252,19 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSelectedDay();
   }
 
-  function render() {
+  function renderMonth() {
     renderCalendar();
     locale.text(byId('events-month-status'), monthMessage);
+  }
+
+  function renderUpcoming() {
     locale.text(byId('events-upcoming-status'), upcomingMessage);
     eventList(byId('events-list-container'), upcomingEvents);
+  }
+
+  function render() {
+    renderMonth();
+    renderUpcoming();
   }
 
   async function loadEvents() {
@@ -267,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
     retry.hidden = true;
     render();
     const category = filter.value;
-    const update = async (request, apply, failure) => {
+    const update = async (request, apply, renderSection, failure) => {
       try {
         const events = await request;
         if (id === requestId) apply(events);
@@ -277,17 +285,17 @@ document.addEventListener('DOMContentLoaded', () => {
           retry.hidden = false;
         }
       }
-      if (id === requestId) render();
+      if (id === requestId) renderSection();
     };
     await Promise.all([
       update(fetchEventsForMonth(month.getUTCMonth() + 1, month.getUTCFullYear(), category), (events, error) => {
         monthEvents = events;
         monthMessage = error || (events.length ? '' : 'No events this month.');
-      }, 'Unable to load the calendar.'),
+      }, renderMonth, 'Unable to load the calendar.'),
       update(fetchEvents(category), (events, error) => {
         upcomingEvents = events;
         upcomingMessage = error || (events.length ? '' : 'No upcoming events.');
-      }, 'Unable to load upcoming events.'),
+      }, renderUpcoming, 'Unable to load upcoming events.'),
     ]);
   }
 
@@ -305,7 +313,9 @@ document.addEventListener('DOMContentLoaded', () => {
     loadEvents();
   });
   add.addEventListener('click', () => showEditor(null, add));
-  byId('events-close-editor').addEventListener('click', closeEditor);
+  byId('events-close-editor').addEventListener('click', () => {
+    closeEditor(editorTrigger?.isConnected ? editorTrigger : add);
+  });
   form.addEventListener('submit', event => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form));

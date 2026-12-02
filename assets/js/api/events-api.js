@@ -1,7 +1,8 @@
 // Event and media API requests.
 
 async function fetchEventList(path, filters) {
-  const data = await pnecJsonRequest(`${API_BASE}/api/events${path}?${new URLSearchParams(filters)}`);
+  const query = new URLSearchParams(filters).toString();
+  const data = await pnecJsonRequest(`${API_BASE}/api/events${path}${query ? '?' + query : ''}`);
   if (!Array.isArray(data?.events)) throw new Error('Invalid Events API response');
   return data.events;
 }

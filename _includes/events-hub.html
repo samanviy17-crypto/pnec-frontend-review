@@ -17,7 +17,7 @@
 {% endcase %}{% endfor %}{% endcapture %}
 {% assign all_categories = options | where: 'text', 'all' | first %}
 
-<div class="pnec-events" id="pnec-community-calendar" data-create-label="{{ create_heading.settings.text | escape }}" data-edit-label="{{ edit_heading.settings.text | escape }}"{% if page.open_event_editor %} data-open-editor{% endif %}>
+<div class="pnec-events" id="pnec-community-calendar" data-create-label="{{ create_heading.settings.text | escape }}" data-edit-label="{{ edit_heading.settings.text | escape }}">
   <header class="ocs__stack">
     <h1>{{ hero.settings.title | escape }}</h1>
     <div class="ocs__links">
