@@ -13,6 +13,22 @@ Local PNEC preview: [http://localhost:8794/pnec-frontend-review/](http://localho
 
 The live form grouping continues to use the vendored OCS `form-group`, `base-grid` and `text-button` patterns with the site's appearance tokens. Builder examples are excluded from the HTML data bridge. The hosted registry has no native form block. Link cards hand off to PNEC rather than displaying a public input form or sending resident information to Builder. The integration does not change APIs, scoring, authorization, account storage, or resident data handling.
 
+## Events hub
+
+[The Events document](../_data/pnec_events.json) is a native version 1 `ocs-ui-page` export downloaded from the [hosted OCS UI Builder](https://pages.opencodingsociety.com/ui-builder/). The [Events adapter](../_includes/events-hub.html) imports the same JSON through Jekyll’s `site.data`, like the Preparedness Journey, Assessment, and Household Plan adapters.
+
+| Builder content | What changes in the PNEC site |
+| --- | --- |
+| Page header | Events heading and archive link label. The destination must stay on the canonical PNEC archive route. |
+| Columns and headings | Calendar and upcoming panel placement, order, width ratio, headings, and calendar instruction. `halves`, `sidebar_left`, and `sidebar_right` map to the responsive OCS grid. |
+| Card and Key points | The shared OCS card template is cloned for each API event. The Card title names the detail group for assistive technology. The Key points order controls where dates, category, location, and description appear. Builder preview copy stays in the Builder document. |
+| Category heading and Key points | The filter label and the order and labels of both category selects. Each point’s text is an existing PNEC category key, or `all` for the public filter. |
+| Editor headings, Link cards, and Buttons | Create and edit labels, time-zone guidance, form label text and field order, and save and close labels. Each field card’s URL fragment identifies a PNEC field. |
+
+The hosted registry provides a Class Calendar tied to OCS course data. The PNEC monthly calendar, category filter, and administrator CRUD form use PNEC controls inside the exported presentation. The Liquid adapter renders the PNEC controls into those presentation slots. Keep the exported section and block IDs, field fragments, and category and card field keys when editing. Edit wording, field order, category order, or the two-column layout in the Builder, then export the visible blocks as JSON. Update the Spanish catalog for new wording. PNEC owns input types, validation, role checks, CRUD, live event content, and persistence. The Builder document carries presentation data only.
+
+The Events document passed import, Phone and Desktop preview, and native JSON download in the hosted editor. A second editor session changed the layout, labels, and card field order and downloaded the edited export. An isolated Jekyll build consumed that export and reflected the edits on both Events URLs. The editor used browser-local storage with remote writes disabled during verification. The main export also passed the [calendar browser test](../scripts/test-events-calendar.py) against a disposable PNEC backend.
+
 ## Edit and export
 
 1. Open **My pages → Import JSON** and select the component export. Work on a draft. Avoid using names, addresses or other real household data in the Builder.
@@ -23,7 +39,7 @@ The live form grouping continues to use the vendored OCS `form-group`, `base-gri
 
 ## What was verified
 
-All four files imported and exported in the hosted editor. Phone and Desktop previews showed the expected card order and link URLs. No external writes were permitted in the test browser. The hosted Spring-backed editor could open imported drafts but reported an unsaved draft when its remote write was blocked. Signed-in hosted saving, collaboration and publishing were not verified.
+The four original exports imported and exported in the hosted editor. Phone and Desktop previews showed the expected card order and link URLs. No external writes were permitted in the test browser. The hosted Spring-backed editor could open imported drafts but reported an unsaved draft when its remote write was blocked. Signed-in hosted saving, collaboration and publishing were not verified.
 
 The edit/save/reload/export test used the same hosted editor code with its own `LocalPageStore` selected through a browser-only config override. Each document's heading was edited in Spanish, saved only in that isolated browser, reloaded, and downloaded as JSON. The exported Spanish heading and original ordered link URLs matched. No hosted configuration or repository file was changed for that override.
 

@@ -139,9 +139,10 @@ with tempfile.TemporaryDirectory(prefix='pnec-profile-test-') as directory:
                 page.wait_for_function("typeof fetchCurrentUser === 'function'")
                 assert page.evaluate('fetchCurrentUser()')['email'] == updated_email
                 if link['label'] == 'Calendar':
-                    expect(page.locator('#pnec-calendar .calendar-grid')).to_be_visible()
-                    page.locator('#view-list-btn').click()
-                    expect(page.locator('#events-list-container')).to_contain_text('Profile browser test event')
+                    expect(page.locator('#pnec-calendar .calendar-days')).to_be_visible()
+                    upcoming = page.locator('#events-list-container')
+                    expect(upcoming).to_be_visible()
+                    expect(upcoming).to_contain_text('Profile browser test event')
                 if link['label'] == 'Risk Watch':
                     expect(page.locator('#risk-widget')).to_be_visible()
                 if link['label'] == 'Hazard Reporting':

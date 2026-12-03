@@ -1,0 +1,169 @@
+// Apache-2.0. Open Coding Society Pages at 4fac66026535c935b5c65126322639d25015ecc4.
+// Component excerpts limited to the rules used by the Events scope.
+
+// _sass/open-coding/mixins/_panel.scss
+$panel-bg: var(--panel);
+$panel-text: var(--pref-text-color);
+$panel-border: var(--ui-border);
+$panel-accent: var(--pref-accent-color);
+@mixin surface($radius: $radius-sm, $padding: null, $border: $panel-border, $background: $panel-bg, $color: $panel-text) {
+  padding: $padding;
+  @if $border { border: 1px solid $border; } // null would still leave "1px solid"
+  border-radius: $radius;
+  background: $background;
+  color: $color;
+}
+@mixin kicker($size, $tracking: 0.08em) {
+  font-size: $size;
+  font-weight: 700;
+  letter-spacing: $tracking;
+  text-transform: uppercase;
+}
+@mixin accent-tint($amount: 10%, $ring: $panel-accent) {
+  border-color: $ring;
+  background: color-mix(in srgb, $panel-accent $amount, $panel-bg);
+}
+
+// _sass/open-coding/elements/containers/common.scss
+.ocs__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+// _sass/open-coding/elements/capstone/_main.scss
+.ocs__card {
+  @include surface(1rem, 1.5rem 1.75rem);
+  margin-bottom: 1.5rem;
+}
+
+.ocs__card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.ocs__section-title {
+  @include kicker(0.875rem, 0.06em);
+  margin: 0 0 1rem;
+  color: var(--pref-text-color);
+}
+
+.ocs__card > h2.ocs__section-title {
+  font-size: 0.875rem;
+}
+
+.ocs__text {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.ocs__split {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  align-items: stretch;
+  grid-template-columns: 1fr 1fr;
+}
+
+.ocs__split--aside {
+  grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+}
+
+.ocs__split--aside-end {
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+}
+
+// _sass/open-coding/elements/buttons/_api.scss
+.ocs__links {
+    @include inline-container(flex, 0.75rem);
+    flex-wrap: wrap;
+}
+
+.ocs__btn {
+    @include text-button;
+    border-color: var(--pref-accent-color);
+    text-decoration: none;
+}
+
+.ocs__btn--icon {
+    gap: 0.5rem;
+    font-weight: 700;
+}
+
+.ocs__btn-icon {
+    width: 1rem;
+    height: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+// _sass/open-coding/elements/buttons/_utilities.scss
+.ocs__btn.accent {
+    border-color: var(--pref-accent-color);
+    color: var(--pref-accent-color);
+}
+
+.ocs__btn.accent.fill {
+    background: var(--pref-accent-color);
+    color: var(--pref-bg-color);
+
+    &:hover,
+    &:focus,
+    &:active {
+        background: var(--pref-accent-color);
+        border-color: var(--pref-accent-color);
+        color: var(--pref-bg-color);
+    }
+}
+
+// _sass/open-coding/elements/forms/fields/_main.scss
+.ocs__field {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+
+  > .ocs__label {
+    margin-bottom: 0;
+  }
+
+  > .ocs__input {
+    width: 100%;
+  }
+}
+
+// _sass/open-coding/elements/forms/labels/_main.scss
+.ocs__label {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+// _sass/open-coding/elements/text_input/styles.scss
+input.ocs__input:not(:where([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])),
+textarea.ocs__input,
+select.ocs__input {
+    box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, var(--pref-text-color) 40%, transparent);
+    border-radius: 0.5rem;
+    background-color: color-mix(in srgb, var(--pref-bg-color) 88%, var(--pref-text-color) 12%);
+    color: var(--pref-text-color);
+    font-family: var(--pref-font-family);
+    font-size: var(--pref-font-size);
+    filter: none;
+    padding: 0.5rem 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    &:focus-visible {
+        border-color: var(--pref-accent-color);
+        outline: 2px solid color-mix(in srgb, var(--pref-accent-color) 35%, transparent);
+        outline-offset: 2px;
+    }
+}

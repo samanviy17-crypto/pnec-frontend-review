@@ -1,0 +1,18 @@
+<section class="ocs__card" aria-labelledby="events-calendar-title">
+  <h2 class="ocs__section-title" id="events-calendar-title">{{ include.heading.text | escape }}</h2>
+  {% if include.heading.subtitle != empty %}<p class="ocs__text">{{ include.heading.subtitle | escape }}</p>{% endif %}
+  <div class="ocs__card-header calendar-header">
+    <button class="ocs__btn ocs__btn--icon" id="cal-prev-btn" type="button" aria-label="Previous month"><span class="ocs__btn-icon" aria-hidden="true">‹</span></button>
+    <h3 id="events-month" aria-live="polite" tabindex="-1"></h3>
+    <button class="ocs__btn ocs__btn--icon" id="cal-next-btn" type="button" aria-label="Next month"><span class="ocs__btn-icon" aria-hidden="true">›</span></button>
+  </div>
+  <div id="pnec-calendar">
+    <div class="calendar-weekdays" id="events-weekdays" aria-hidden="true"></div>
+    <div class="calendar-days" id="events-days" aria-label="Calendar days" role="group"></div>
+  </div>
+  <p id="events-month-status" role="status">Loading events…</p>
+  <section aria-labelledby="events-day-title" id="events-selected-day" hidden>
+    <h3 class="ocs__section-title" id="events-day-title" aria-live="polite"></h3>
+    <div id="calendar-event-sidebar"></div>
+  </section>
+</section>

@@ -10,12 +10,24 @@ permalink: /pages/events-archive.html
 {{ '@import "beasts/inline/pages/pages-events-archive-1";' | scssify }}
 </style>
 
-<main class="ev-archive-shell">
+<div class="ev-archive-shell">
   <header class="ev-archive-hero">
     <span class="ev-archive-eyebrow">Community archive</span>
     <h1>Past meetings, talks, &amp; media</h1>
     <p>Every PNEC community meeting, training presentation, and media feature is saved here. Watch the videos, download the handouts, and bring a neighbor next time.</p>
   </header>
+
+  <div class="pnec-events">
+    <details class="ocs__card">
+      <summary>Recurring community activities</summary>
+      <ul>
+        <li>PNEC's Emergency &amp; Safety Fair brings preparedness organizations together at Old Poway Park.</li>
+        <li>PNEC community meetings cover emergency preparedness and fire safety. Picnic with the Chief has featured a wildfire preparedness update from the Poway Fire Chief.</li>
+        <li>Field Day is a public amateur radio exercise hosted locally by the Poway Amateur Radio Society.</li>
+        <li>National Night Out brings together residents and local law enforcement. PNEC has shared preparedness materials at the Poway event.</li>
+      </ul>
+    </details>
+  </div>
 
   <nav class="ev-archive-nav" aria-label="Jump to event">
     <a href="#twelfth-annual-fair">12th Annual Fair (May 2026)</a>
@@ -27,16 +39,16 @@ permalink: /pages/events-archive.html
     <a href="#fire-smart-landscaping">Fire Smart Landscaping</a>
   </nav>
 
-  <!-- ── 12th Annual Fair (featured upcoming event) ─────────── -->
+  <!-- ── 12th Annual Fair (archive) ─────────── -->
   <article id="twelfth-annual-fair" class="ev-article ev-article--featured">
     <div class="ev-article-meta">
       <span class="ev-article-date">Saturday, May 23, 2026 · 9 AM–1 PM</span>
-      <span class="ev-article-tag ev-article-tag--featured">Upcoming</span>
+      <span class="ev-article-tag ev-article-tag--featured">Past event</span>
     </div>
     <h2>12th Annual Emergency &amp; Safety Fair</h2>
-    <p class="ev-article-lede">PNEC's biggest event of the year returns to Old Poway Park. Free, family-friendly, and stocked with the people, demos, and resources that make Poway households measurably more prepared.</p>
+    <p class="ev-article-lede">PNEC scheduled its 12th annual fair at Old Poway Park for May 2026. Free, family-friendly, and stocked with the people, demos, and resources that make Poway households measurably more prepared.</p>
     <div class="ev-article-body">
-      <p><strong>What to expect:</strong></p>
+      <p><strong>Program highlights:</strong></p>
       <ul>
         <li>CERT (Community Emergency Response Team) live demos — light search-and-rescue, fire extinguisher practice, triage stations</li>
         <li>PACT ham-radio operators showing how Poway stays connected when cell + landline fail</li>
@@ -213,4 +225,4 @@ permalink: /pages/events-archive.html
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
     Back to Community Events
   </a>
-</main>
+</div>

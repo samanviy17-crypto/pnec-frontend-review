@@ -5,5 +5,6 @@
 {% if page.url == '/pages/onboarding.html' %}{% assign active_category = 'profile' %}{% endif %}
 {% if page.url == '/pages/fire-safety.html' %}{% assign active_category = 'resources' %}{% endif %}
 {% if page.url == '/pages/checklist.html' %}{% assign active_category = 'prepare' %}{% endif %}
-{% if page.url contains '/pages/admin' or page.url == '/pages/dashboard.html' or page.url == '/pages/upload.html' or page.url == '/pages/manage-events.html' or page.url contains 'password' or page.url == '/pages/register.html' %}{% assign active_category = 'profile' %}{% endif %}
+{% if page.url contains '/pages/admin' or page.url == '/pages/dashboard.html' or page.url == '/pages/upload.html' or page.url contains 'password' or page.url == '/pages/register.html' %}{% assign active_category = 'profile' %}{% endif %}
+{% if page.url == '/pages/manage-events.html' %}{% assign active_category = 'events' %}{% endif %}
 {{- active_category -}}

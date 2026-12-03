@@ -19,6 +19,7 @@ base = args.base_url.rstrip('/') + '/'
 args.output_dir.mkdir(parents=True, exist_ok=True)
 routes = ['', 'pages/about.html', 'pages/preparedness-resources.html',
           'pages/volunteer.html', 'pages/community-events-and-activities.html',
+          'pages/events-archive.html', 'pages/manage-events.html',
           'pages/find-your-neighborhood.html', 'pages/programs-and-services.html',
           'pages/contact.html', 'pages/register.html', 'pages/checklist.html',
           'pages/kit.html', 'pages/profile.html', 'pages/gallery.html',
@@ -70,7 +71,7 @@ with sync_playwright() as play:
             if reference is None:reference=geometry
             assert geometry==reference,(width,route,'top bar shifted')
             primary=page.locator('.pnec-primary > a')
-            assert primary.all_text_contents()==['Home','Prepare','Resources','Community','Profile']
+            assert primary.all_text_contents()==['Home','Prepare','Resources','Community','Events','Profile']
             category=header.get_attribute('data-category')
             assert page.locator('[data-context]:not([hidden])').count()==(0 if category=='home' else 1)
             assert page.locator('#navbar-login-item').is_visible()
@@ -98,7 +99,7 @@ with sync_playwright() as play:
                     assert page.request.get(urljoin(base,card.get_attribute('href').split('#')[0])).status==200
             assert not errors,(width,route,errors)
         # Every primary category follows its existing landing route and shows only its sidebar.
-        for category in ['home','prepare','resources','community','profile']:
+        for category in ['home','prepare','resources','community','events','profile']:
             open_mobile(page,width)
             page.locator(f'[data-category-link="{category}"]').click()
             page.wait_for_load_state('load');close_home_welcome(page)
@@ -166,4 +167,4 @@ with sync_playwright() as play:
         context.close()
     browser.close()
 (args.output_dir/'results.json').write_text(json.dumps(report,indent=2))
-print(f'PASS: {len(routes)*len(report)} route/viewport checks, five categories/contextual links, keyboard/drawer, four roles and helper modes.')
+print(f'PASS: {len(routes)*len(report)} route/viewport checks, six categories/contextual links, keyboard/drawer, four roles and helper modes.')

@@ -1,0 +1,75 @@
+{% assign spec = site.data.pnec_events %}
+{% assign overview = spec.sections | where: 'id', 's-eventshub' | first %}
+{% assign hero = overview.cells[0].blocks | where: 'id', 'b-eventshero' | first %}
+{% assign archive_link = hero.settings.links[0] %}
+{% assign filters = spec.sections | where: 'id', 's-eventsfilter' | first %}
+{% assign filter_title = filters.cells[0].blocks | where: 'id', 'b-filtertitle' | first %}
+{% assign filter_values = filters.cells[0].blocks | where: 'id', 'b-filtervalues' | first %}
+{% assign calendar = spec.sections | where: 'id', 's-eventslayout' | first %}
+{% assign editor = spec.sections | where: 'id', 's-eventseditor' | first %}
+{% assign create_heading = editor.cells[0].blocks | where: 'id', 'b-editorcreate' | first %}
+{% assign edit_heading = editor.cells[0].blocks | where: 'id', 'b-editoredit' | first %}
+{% assign fields = editor.cells[0].blocks | where: 'id', 'b-editorfields' | first %}
+{% assign editor_buttons = editor.cells[0].blocks | where: 'id', 'b-editorbutton' | first %}
+{% assign options = filter_values.settings.items %}
+{% capture category_options %}{% for item in options %}{% case item.text %}
+  {% when 'community', 'training', 'meeting', 'drill', 'other' %}<option value="{{ item.text | escape }}">{{ item.title | escape }}</option>
+{% endcase %}{% endfor %}{% endcapture %}
+{% assign all_categories = options | where: 'text', 'all' | first %}
+
+<div class="pnec-events" id="pnec-community-calendar" data-create-label="{{ create_heading.settings.text | escape }}" data-edit-label="{{ edit_heading.settings.text | escape }}">
+  <header class="ocs__stack">
+    <h1>{{ hero.settings.title | escape }}</h1>
+    <div class="ocs__links">
+      {% if archive_link.url == 'https://powaynec.opencodingsociety.com/pages/events-archive.html' %}
+      <a class="ocs__btn" href="{{ '/pages/events-archive.html' | relative_url }}">{{ archive_link.label | escape }}</a>
+      {% endif %}
+      <button class="ocs__btn accent fill" id="events-add" type="button" hidden>{{ create_heading.settings.text | escape }}</button>
+    </div>
+  </header>
+  {% if page.open_event_editor %}
+  <p id="events-access" role="status">Checking administrator access…</p>
+  {% endif %}
+  <p id="events-action-status" role="status"></p>
+
+  {% include events-editor.html create_heading=create_heading.settings fields=fields.settings.items buttons=editor_buttons.settings.links category_options=category_options %}
+
+  <div class="ocs__field events-filter">
+    <label class="ocs__label" for="events-category-filter">{{ filter_title.settings.text | escape }}</label>
+    <select class="ocs__input" id="events-category-filter">
+      <option value="">{{ all_categories.title | escape }}</option>
+      {{ category_options }}
+    </select>
+  </div>
+
+  <div class="ocs__split{% case calendar.settings.layout %}{% when 'sidebar_right' %} ocs__split--aside-end{% when 'sidebar_left' %} ocs__split--aside{% endcase %}">
+    {% for cell in calendar.cells %}
+      {% assign month_heading = cell.blocks | where: 'id', 'b-calheading' | first %}
+      {% assign list_heading = cell.blocks | where: 'id', 'b-listheading' | first %}
+      {% assign card = cell.blocks | where: 'id', 'b-eventcard' | first %}
+      {% if month_heading %}
+        {% include events-calendar-panel.html heading=month_heading.settings %}
+      {% endif %}
+      {% if list_heading %}
+      <section class="ocs__card" aria-labelledby="events-upcoming-title">
+        <h2 class="ocs__section-title" id="events-upcoming-title">{{ list_heading.settings.text | escape }}</h2>
+        <p id="events-upcoming-status" role="status">Loading events…</p>
+        <div id="events-list-container"></div>
+      </section>
+      {% endif %}
+      {% if card %}
+      {% assign card_fields = cell.blocks | where: 'id', 'b-cardfields' | first %}
+      {% assign card_order = card_fields.settings.items | map: 'text' | join: ',' %}
+      <template id="events-card-template">
+        <details class="events-entry">
+          <summary></summary>
+          <div class="ocs__card events-entry-body" role="group" data-details-label="{{ card.settings.title | escape }}" data-field-order="{{ card_order | escape }}"></div>
+        </details>
+      </template>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <button class="ocs__btn" id="events-retry" type="button" hidden>Retry loading events</button>
+</div>
+<script src="{{ '/assets/js/api/events-api.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/pages/events-page.js' | relative_url }}"></script>

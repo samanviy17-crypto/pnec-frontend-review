@@ -1,4 +1,4 @@
-# Five primary categories; all links reuse existing PNEC routes.
+# Primary categories and their existing PNEC routes.
 - id: home
   title: Home
   url: /
@@ -29,13 +29,12 @@
     - {title: Earthquake Safety, url: '/pages/preparedness-resources.html#earthquake-safety'}
     - {title: Hazard Information, url: '/pages/preparedness-resources.html#poway-risk-context'}
     - {title: Programs and Services, url: /pages/programs-and-services.html}
-    - {title: Past Events and Articles, url: /pages/events-archive.html}
     - {title: Security and Privacy, url: /pages/security.html}
 - id: community
   title: Community
-  url: /pages/community-events-and-activities.html
+  url: /pages/volunteer.html
   links:
-    - {title: Community Events, url: /pages/community-events-and-activities.html}
+    - {title: Volunteer, url: /pages/volunteer.html}
     - {title: Volunteer Opportunities, url: '/pages/volunteer.html#volunteer-opportunities'}
     - {title: Volunteer Shifts, url: '/pages/volunteer.html#volunteer-shifts'}
     - {title: Supply Drives, url: '/donation-form/#supply-drives'}
@@ -44,6 +43,12 @@
     - {title: Community Gallery, url: /pages/gallery.html}
     - {title: News and Updates, url: /pages/blog.html}
     - {title: Support PNEC, url: /donation-form/}
+- id: events
+  title: Events
+  url: /pages/community-events-and-activities.html
+  links:
+    - {title: Calendar, url: /pages/community-events-and-activities.html}
+    - {title: Past Events and Articles, url: /pages/events-archive.html}
 - id: profile
   title: Profile
   url: /pages/profile.html

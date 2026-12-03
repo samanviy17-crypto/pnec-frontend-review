@@ -9,7 +9,7 @@ from urllib.request import Request,urlopen
 
 FRONTEND='https://powaynec.opencodingsociety.com'
 API='https://powaynec-api.opencodingsociety.com'
-SCHEMA='0002_announcements'
+SCHEMA='0003_events_calendar'
 root=Path(__file__).resolve().parents[1]
 def verify_live_api():
     # Standard TLS only; exact single CORS headers, no credentials or writes.

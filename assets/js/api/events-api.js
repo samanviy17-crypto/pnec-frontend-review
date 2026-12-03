@@ -1,57 +1,28 @@
-// assets/js/api/events-api.js
-// Responsibility: Events fetch workers — all HTTP calls for events and media features.
-// These are WORKERS: they fetch and return data, no DOM manipulation.
+// Event and media API requests.
 
-/**
- * Purpose: Fetch all events sorted by date.
- * @returns {Promise<Array>} Array of event objects
- * Algorithm:
- * 1. GET /api/events
- * 2. Validate response
- * 3. Return events array
- */
-function fetchEvents() {
-  return fetch(`${API_BASE}/api/events`, { credentials: 'include' })
-    .then(validateResponse)
-    .then(response => response.json())
-    .then(data => data.events || []);
+async function fetchEventList(path, filters) {
+  const query = new URLSearchParams(filters).toString();
+  const data = await pnecJsonRequest(`${API_BASE}/api/events${path}${query ? '?' + query : ''}`);
+  if (!Array.isArray(data?.events)) throw new Error('Invalid Events API response');
+  return data.events;
 }
 
-/**
- * Purpose: Fetch events for a specific month/year for the calendar view.
- * @param {number} month - Month number (1-12)
- * @param {number} year - 4-digit year
- * @returns {Promise<Array>} Array of event objects for the given month
- * Algorithm:
- * 1. GET /api/events/calendar?month={month}&year={year}
- * 2. Validate response
- * 3. Return events array
- */
-function fetchEventsForMonth(month, year) {
-  return fetch(`${API_BASE}/api/events/calendar?month=${month}&year=${year}`, { credentials: 'include' })
-    .then(validateResponse)
-    .then(response => response.json())
-    .then(data => data.events || []);
+function fetchEvents(category) {
+  return fetchEventList('', category ? {category} : {});
 }
 
-/**
- * Purpose: Create a new event (coordinator+ only).
- * @param {Object} eventData - { title, description, date, location, image_url }
- * @returns {Promise<Object>} Created event object
- * Algorithm:
- * 1. POST event data to /api/events
- * 2. Validate response
- * 3. Return created event
- */
-function createEvent(eventData) {
-  return fetch(`${API_BASE}/api/events`, {
-    method: 'POST',
+function fetchEventsForMonth(month, year, category) {
+  return fetchEventList('/calendar', {month, year, ...(category ? {category} : {})});
+}
+
+function writeEvent(method, id, data) {
+  const path = id == null ? '' : `/${id}`;
+  return pnecJsonRequest(`${API_BASE}/api/events${path}`, {
+    method,
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(eventData),
-  })
-    .then(validateResponse)
-    .then(response => response.json());
+    headers: _getAuthHeaders(),
+    body: data === undefined ? undefined : JSON.stringify(data),
+  });
 }
 
 /**

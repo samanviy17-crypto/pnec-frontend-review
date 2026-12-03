@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "kind": "ocs-ui-page",
+  "page": {
+    "title": "Events",
+    "description": "PNEC Events presentation. The live calendar and administrator editor run on PNEC.",
+    "byline": "",
+    "course": "csp",
+    "width": "contained",
+    "image": ""
+  },
+  "sections": [
+    {
+      "id": "s-eventshub",
+      "type": "stack",
+      "settings": {
+        "style": "plain"
+      },
+      "hidden": false,
+      "cells": [
+        {
+          "blocks": [
+            {
+              "id": "b-eventshero",
+              "type": "hero",
+              "settings": {
+                "title": "Events",
+                "badge": "",
+                "lead": "",
+                "links": [
+                  {
+                    "label": "Past Events and Articles",
+                    "url": "https://powaynec.opencodingsociety.com/pages/events-archive.html"
+                  }
+                ]
+              },
+              "hidden": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-eventsfilter",
+      "type": "stack",
+      "settings": {
+        "style": "plain"
+      },
+      "hidden": false,
+      "cells": [
+        {
+          "blocks": [
+            {
+              "id": "b-filtertitle",
+              "type": "heading",
+              "settings": {
+                "level": "2",
+                "subtitle": "",
+                "text": "Event category"
+              },
+              "hidden": false
+            },
+            {
+              "id": "b-filtervalues",
+              "type": "keypoints",
+              "settings": {
+                "items": [
+                  {
+                    "title": "All categories",
+                    "text": "all"
+                  },
+                  {
+                    "title": "Community",
+                    "text": "community"
+                  },
+                  {
+                    "title": "Training",
+                    "text": "training"
+                  },
+                  {
+                    "title": "Meeting",
+                    "text": "meeting"
+                  },
+                  {
+                    "title": "Drill",
+                    "text": "drill"
+                  },
+                  {
+                    "title": "Other",
+                    "text": "other"
+                  }
+                ]
+              },
+              "hidden": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-eventslayout",
+      "type": "columns",
+      "settings": {
+        "layout": "sidebar_right",
+        "style": "plain"
+      },
+      "hidden": false,
+      "cells": [
+        {
+          "blocks": [
+            {
+              "id": "b-calheading",
+              "type": "heading",
+              "settings": {
+                "level": "2",
+                "subtitle": "Select a day to see its events.",
+                "text": "Calendar"
+              },
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "id": "b-listheading",
+              "type": "heading",
+              "settings": {
+                "level": "2",
+                "subtitle": "",
+                "text": "Upcoming events"
+              },
+              "hidden": false
+            },
+            {
+              "id": "b-eventcard",
+              "type": "card",
+              "settings": {
+                "title": "Event details",
+                "body": "<p>Event dates, category, location, and description are shown when a resident opens a listing on PNEC.</p>",
+                "links": []
+              },
+              "hidden": false
+            },
+            {
+              "id": "b-cardfields",
+              "type": "keypoints",
+              "settings": {
+                "items": [
+                  {
+                    "title": "Event dates",
+                    "text": "dates"
+                  },
+                  {
+                    "title": "Category",
+                    "text": "category"
+                  },
+                  {
+                    "title": "Location",
+                    "text": "location"
+                  },
+                  {
+                    "title": "Description",
+                    "text": "description"
+                  }
+                ]
+              },
+              "hidden": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-eventseditor",
+      "type": "stack",
+      "settings": {
+        "style": "card"
+      },
+      "hidden": false,
+      "cells": [
+        {
+          "blocks": [
+            {
+              "id": "b-editorcreate",
+              "type": "heading",
+              "settings": {
+                "level": "2",
+                "subtitle": "All times are Pacific Time.",
+                "text": "Create event"
+              },
+              "hidden": false
+            },
+            {
+              "id": "b-editoredit",
+              "type": "heading",
+              "settings": {
+                "level": "2",
+                "subtitle": "",
+                "text": "Edit event"
+              },
+              "hidden": false
+            },
+            {
+              "id": "b-editorfields",
+              "type": "link_cards",
+              "settings": {
+                "items": [
+                  {
+                    "title": "Event title",
+                    "kicker": "",
+                    "text": "",
+                    "url": "https://powaynec.opencodingsociety.com/pages/manage-events.html#events-title"
+                  },
+                  {
+                    "title": "Start date and time",
+                    "kicker": "",
+                    "text": "",
+                    "url": "https://powaynec.opencodingsociety.com/pages/manage-events.html#events-start"
+                  },
+                  {
+                    "title": "End date and time",
+                    "kicker": "",
+                    "text": "",
+                    "url": "https://powaynec.opencodingsociety.com/pages/manage-events.html#events-end"
+                  },
+                  {
+                    "title": "Category",
+                    "kicker": "",
+                    "text": "",
+                    "url": "https://powaynec.opencodingsociety.com/pages/manage-events.html#events-form-category"
+                  },
+                  {
+                    "title": "Location",
+                    "kicker": "",
+                    "text": "",
+                    "url": "https://powaynec.opencodingsociety.com/pages/manage-events.html#events-location"
+                  },
+                  {
+                    "title": "Description",
+                    "kicker": "",
+                    "text": "",
+                    "url": "https://powaynec.opencodingsociety.com/pages/manage-events.html#events-description"
+                  }
+                ],
+                "label": "Event form fields"
+              },
+              "hidden": false
+            },
+            {
+              "id": "b-editorbutton",
+              "type": "buttons",
+              "settings": {
+                "emphasize_first": true,
+                "links": [
+                  {
+                    "label": "Save event",
+                    "url": "https://powaynec.opencodingsociety.com/pages/manage-events.html#events-form"
+                  },
+                  {
+                    "label": "Close editor",
+                    "url": "https://powaynec.opencodingsociety.com/pages/manage-events.html#events-add"
+                  }
+                ]
+              },
+              "hidden": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
