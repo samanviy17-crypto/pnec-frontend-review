@@ -5,7 +5,7 @@
   // A missing scheme is light. Only a saved, explicit system setting follows the OS.
   const defaults = {savedThemes:[],primaryColor:'',secondaryColor:'',theme:'light',preset:'site-default',background:'plain',font:'sans',size:'standard',button:'rounded',spacing:false,motion:false,bgColor:'',textColor:'',accentColor:'',language:'en',audio:{enabled:false,voice:'',rate:1,pitch:1,volume:1}};
   const presets = ['site-default','midnight','light','green','sepia','cyberpunk','ocean','sunset'];
-  const choices = {theme:['system','light','dark'],preset:presets,background:['plain','soft','grid'],font:['sans','serif','mono'],size:['standard','large','extra'],button:['rounded','square','pill'],language:['en','es']};
+  const choices = {theme:['system','light','dark'],preset:presets,background:['plain','soft','grid'],font:['sans','serif','mono'],size:['standard','large','extra'],button:['rounded','square','pill'],language:window.PNECLocale.languages};
   const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: dark)');
   const colors = {primaryColor:'--pnec-brand',secondaryColor:'--pnec-secondary',bgColor:'--pnec-bg',textColor:'--pnec-text',accentColor:'--pnec-accent'};
@@ -92,6 +92,29 @@
     const status=document.getElementById(statusId); if (status) window.PNECLocale.text(status,message);
   }
   let form, colorDraft = {}, selectedTheme = '';
+  let accountThemes = [], accountReady = false, accountBusy = false, pendingAccountId;
+  const accountPrefix = 'account:';
+  const accountSelection = () => selectedTheme.startsWith(accountPrefix);
+  const availableThemes = () => [...current.savedThemes, ...accountThemes];
+  function themeRequest(id = '', method = 'GET', data) {
+    return window.pnecCommunityRequest('/preferences/themes' + (id ? '/' + id : ''), method, data);
+  }
+  async function loadAccountThemes() {
+    try {
+      const response = await themeRequest();
+      if (!Array.isArray(response?.themes)) return;
+      accountThemes = sanitize({savedThemes:response.themes.map(item => ({
+        ...item, id:accountPrefix + item.id
+      }))}).savedThemes;
+      accountReady = true;
+      syncThemeList();
+    } catch (error) {
+      if (error.status !== 401 && typeof readCachedAuthUser === 'function' && readCachedAuthUser()) {
+        window.PNECLocale.text(document.getElementById('account-theme-status'),
+          'Account themes could not be loaded. Reload to retry.');
+      }
+    }
+  }
   const translate = key => window.PNECLocale.t(key);
   const contrastError = 'Colors need at least 4.5:1 text and accent contrast against the background and secondary colors.';
   function report(message) {
@@ -99,16 +122,26 @@
   }
   function syncThemeList() {
     const select = document.getElementById('appearance-saved-theme');
-    const old = [...select.options].slice(1);
-    old.forEach(option => option.remove());
-    for (const theme of current.savedThemes) {
-      const option = new Option(theme.name,theme.id);
-      option.translate = false;
-      select.add(option);
+    select.querySelectorAll('optgroup').forEach(group => group.remove());
+    for (const [label,themes] of [['This browser',current.savedThemes], ['Your account',accountThemes]]) {
+      if (!themes.length) continue;
+      const group = document.createElement('optgroup');
+      group.label = translate(label);
+      for (const theme of themes) {
+        const option = new Option(theme.name,theme.id);
+        option.translate = false;
+        group.append(option);
+      }
+      select.append(group);
     }
-    if (!current.savedThemes.some(theme => theme.id === selectedTheme)) selectedTheme = '';
+    if (!availableThemes().some(theme => theme.id === selectedTheme)) selectedTheme = '';
     select.value = selectedTheme;
-    document.getElementById('appearance-delete-theme').disabled = !selectedTheme;
+    select.disabled = accountBusy;
+    const accountButton = document.getElementById('appearance-save-account-theme');
+    accountButton.hidden = !accountReady;
+    accountButton.disabled = accountBusy;
+    document.getElementById('appearance-save-theme').disabled = accountBusy || accountSelection();
+    document.getElementById('appearance-delete-theme').disabled = accountBusy || !selectedTheme;
   }
   function syncPreview() {
     const preview = document.querySelector('.pnec-live-preview');
@@ -149,10 +182,13 @@
   window.PNECPreferences = {get:()=>structuredClone(current), savedThemeCount:()=>current.savedThemes.length, update(patch,status){current=sanitize({...current,...patch});save(status);sync();},contrast};
   apply();
   system.addEventListener('change',()=>{apply();sync();});
-  window.addEventListener('storage',event=>{if(event.key!==key && event.key!==null)return;colorDraft={};selectedTheme='';const name=document.getElementById('appearance-theme-name');if(name)name.value='';try {current=sanitize(JSON.parse(event.newValue));}catch {current=sanitize(null);}apply();sync();});
+  window.addEventListener('storage',event=>{
+    if (event.key === 'pnec_token' && form) location.reload();
+    if(event.key!==key && event.key!==null)return;colorDraft={};selectedTheme='';const name=document.getElementById('appearance-theme-name');if(name)name.value='';try {current=sanitize(JSON.parse(event.newValue));}catch {current=sanitize(null);}apply();sync();});
   document.addEventListener('DOMContentLoaded',()=>{
     apply(); form=document.getElementById('pnec-appearance-form'); if (!form)return;
     sync();
+    loadAccountThemes();
     document.querySelectorAll('[data-theme]').forEach(button=>button.addEventListener('click',()=>{
       colorDraft={};
       selectedTheme='';
@@ -173,17 +209,17 @@
     themeName.addEventListener('keydown',event=>{
       if (event.key === 'Enter' && !event.isComposing) {
         event.preventDefault();
-        document.getElementById('appearance-save-theme').click();
+        document.getElementById(accountSelection() ? 'appearance-save-account-theme' : 'appearance-save-theme').click();
       }
     });
     document.getElementById('appearance-saved-theme').addEventListener('change',event=>{
       selectedTheme = event.target.value;
-      const theme = current.savedThemes.find(item => item.id === selectedTheme);
+      const theme = availableThemes().find(item => item.id === selectedTheme);
       colorDraft = theme ? {...theme.colors} : {};
       themeName.value = theme?.name || '';
       sync();
     });
-    document.getElementById('appearance-save-theme').addEventListener('click',()=>{
+    async function saveNamedTheme(toAccount) {
       const name = themeName.value.trim();
       if (!name) {
         report('Enter a name for this theme.');
@@ -195,7 +231,25 @@
         report(contrastError);
         return;
       }
-      if (selectedTheme) {
+      if (toAccount) {
+        const existing = accountSelection() ? selectedTheme.slice(accountPrefix.length) : null;
+        const id = existing || (pendingAccountId ||= crypto.randomUUID());
+        accountBusy = true;
+        syncThemeList();
+        try {
+          const saved = await themeRequest(id, 'PUT', {name,colors:draft});
+          const theme = {...saved,id:accountPrefix + saved.id};
+          if (!existing) pendingAccountId = null;
+          accountThemes = accountThemes.filter(item => item.id !== theme.id).concat(theme);
+          selectedTheme = theme.id;
+        } catch {
+          report('Account theme could not be saved. Try again.');
+          return;
+        } finally {
+          accountBusy = false;
+          syncThemeList();
+        }
+      } else if (selectedTheme) {
         current.savedThemes = current.savedThemes.map(theme =>
           theme.id === selectedTheme ? {...theme,name,colors:draft} : theme);
       } else {
@@ -206,9 +260,27 @@
       colorDraft = {};
       save('appearance-status','Named theme saved and applied.');
       sync();
-    });
-    document.getElementById('appearance-delete-theme').addEventListener('click',()=>{
-      current.savedThemes = current.savedThemes.filter(theme => theme.id !== selectedTheme);
+    }
+    document.getElementById('appearance-save-theme').addEventListener('click',()=>saveNamedTheme(false));
+    document.getElementById('appearance-save-account-theme').addEventListener('click',()=>saveNamedTheme(true));
+    document.getElementById('appearance-delete-theme').addEventListener('click',async ()=>{
+      if (accountSelection()) {
+        const id = selectedTheme;
+        accountBusy = true;
+        syncThemeList();
+        try {
+          await themeRequest(id.slice(accountPrefix.length), 'DELETE');
+          accountThemes = accountThemes.filter(theme => theme.id !== id);
+        } catch {
+          report('Account theme could not be deleted. Try again.');
+          return;
+        } finally {
+          accountBusy = false;
+          syncThemeList();
+        }
+      } else {
+        current.savedThemes = current.savedThemes.filter(theme => theme.id !== selectedTheme);
+      }
       selectedTheme = '';
       colorDraft = {};
       themeName.value = '';

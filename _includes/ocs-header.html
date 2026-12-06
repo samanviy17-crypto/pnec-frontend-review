@@ -4,7 +4,7 @@
   <a class="pnec-skip" href="#jupiterx-main">Skip to content</a>
   <div class="wrapper">
     <a class="site-title" rel="author" href="{{ '/' | relative_url }}" aria-label="PNEC home"><img src="{{ '/assets/images/poway-nec-logo-white.png' | relative_url }}" width="125" height="60" alt=""><strong>PNEC</strong></a>
-    <button class="nav-trigger" type="button" aria-expanded="false" aria-controls="pnec-navigation" aria-label="Open navigation">☰</button>
+    <button class="nav-trigger" type="button" aria-expanded="false" aria-controls="pnec-navigation" aria-label="Open navigation"><span class="pnec-menu-icon" aria-hidden="true"></span></button>
     <div id="pnec-navigation" class="site-nav">
       <nav class="pnec-primary" aria-label="Main navigation">
         {% for group in site.data.ocs_navigation %}<a class="page-link" data-category-link="{{ group.id }}" data-i18n="{{ group.title }}" href="{{ group.url | relative_url }}"{% if active_category == group.id %} aria-current="true"{% endif %}>{{ group.title }}</a>{% endfor %}

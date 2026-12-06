@@ -17,10 +17,10 @@ function renderKitCategories(categories, state) {
   if (!grid) return;
 
   grid.innerHTML = categories.map(category => `
-    <div class="kit-category-card" data-category-id="${category.id}">
+    <div class="kit-category-card" data-print-category data-category-id="${category.id}">
       <div class="kit-category-header">
         <span class="kit-cat-icon" aria-hidden="true">${escapeHtml(category.icon)}</span>
-        <h3>${escapeHtml(category.name)}</h3>
+        <h3 data-print-category-name>${escapeHtml(category.name)}</h3>
         <span class="kit-cat-count" id="cat-count-${category.id}">
           ${countCheckedItems(category.items, state)}/${category.items.length}
         </span>
@@ -46,11 +46,11 @@ function renderKitCategories(categories, state) {
 function buildKitItemHtml(item, isChecked) {
   const checkedClass = isChecked ? 'checked' : '';
   return `
-    <div class="kit-item ${checkedClass}" data-item-id="${item.id}">
+    <div class="kit-item ${checkedClass}" data-print-item data-item-id="${item.id}">
       <button type="button" class="kit-item-toggle" role="checkbox" aria-label="${escapeHtml(item.name)}" aria-checked="${isChecked}">
       <span class="kit-checkbox" aria-hidden="true"></span>
       <span class="kit-item-content">
-        <span class="kit-item-name">${escapeHtml(item.name)}</span>
+        <span class="kit-item-name" data-print-item-name>${escapeHtml(item.name)}</span>
         <span class="kit-item-why">${escapeHtml(item.why || '')}</span>
       </span>
       </button>

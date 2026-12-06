@@ -35,8 +35,9 @@ function normalizeTag(tag) {
 
 function pickVoice(lang) {
   const tag = normalizeTag(lang);
-  const language = tag.split('-')[0];
-  const voices = SS.getVoices().filter(voice => normalizeTag(voice.lang).split('-')[0] === language);
+  const base = value => normalizeTag(value).split('-')[0].replace(/^cmn$/, 'zh');
+  const language = base(tag);
+  const voices = SS.getVoices().filter(voice => base(voice.lang) === language);
   const exact = voices.filter(voice => normalizeTag(voice.lang) === tag);
   return exact.find(voice => voice.default) || exact[0]
     || (language === 'es' && voices.find(voice => /^es-(mx|us)$/.test(normalizeTag(voice.lang))))

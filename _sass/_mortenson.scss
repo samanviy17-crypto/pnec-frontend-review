@@ -98,7 +98,7 @@ html[data-appearance-resolved="dark"] body.pnec-site {
   .vol-form label .opt, .profile-email { color: var(--pnec-muted); }
   .kit-item:hover, .checklist-item:hover, .checklist-cat-header:hover { background: var(--pnec-bg); }
   .auth-tab { color: var(--pnec-text); }
-  .auth-tab.is-active { background: #087c82; color: #fff; }
+  .auth-tab.is-active { background: var(--pnec-brand); color: var(--pnec-brand-ink); }
   .btn-outline, .btn-ghost, .vol-role-pick { color: var(--pnec-accent); border-color: var(--pnec-line); }
   .vol-eyebrow { color: var(--pnec-accent); background: var(--pnec-bg); }
   .vol-section-head p[style], .raven-heading-title[style*="color"] { color: var(--pnec-text) !important; }
