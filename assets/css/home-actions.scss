@@ -6,12 +6,11 @@
 
 // Scoped extension of OCS: reference palette, icon/text composition, and no lift.
 .pnec-actions {
-  background: var(--pnec-bg);
-  padding: $spacing-lg $spacing-xl;
-  font-family: Arial, sans-serif;
+  padding-block: $spacing-md;
+  > h2 { margin-bottom: $spacing-sm; }
 
   &__grid {
-    @include base-grid(4, $spacing-lg);
+    @include base-grid(4, $spacing-sm);
     grid-auto-rows: 1fr;
     max-width: 1440px;
     margin: 0 auto;
@@ -23,13 +22,11 @@
   a.pnec-action {
     @include base-button;
     @include grid-card-cell;
-    @include responsive-padding($spacing-lg);
+    @include responsive-padding($spacing-sm, $spacing-sm);
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: center;
     column-gap: $spacing-sm;
-    row-gap: $spacing-xs;
-    grid-template-rows: 1fr auto;
-    min-height: 138px;
     min-width: 0;
     box-sizing: border-box;
     border-radius: $radius-xl;
@@ -37,15 +34,15 @@
     text-decoration: none;
     transition: background-color $transition-base, border-color $transition-base, box-shadow $transition-base;
 
-    h2 {
-      @include responsive-text($text-xxl, 1);
+    h3 {
+      font-size: 1.05em;
       color: var(--pref-text-color);
       font-weight: 700;
       line-height: 1.2;
       margin: 0 0 $spacing-xs;
     }
     p {
-      @include responsive-text($text-lg, 1);
+      font-size: .92em;
       color: var(--pnec-muted);
       line-height: 1.45;
       margin: 0;
@@ -59,14 +56,11 @@
     }
     &:focus-visible { outline: 3px solid var(--pref-accent-color); outline-offset: 3px; }
   }
-  .pnec-action__icon { width: 36px; height: 36px; padding: 4px; border-radius: $radius-sm; background: var(--pnec-bg); color: var(--pref-accent-color); }
+  .pnec-action__icon { width: 32px; height: 32px; padding: 4px; border-radius: $radius-sm; background: var(--pnec-bg); color: var(--pref-accent-color); }
   .pnec-action__arrow {
-    grid-column: 2;
     justify-self: end;
-    align-self: end;
     color: var(--pref-accent-color);
     font-size: 26px;
     line-height: 1;
   }
-  @media (max-width: 540px) { padding: $spacing-lg; }
 }

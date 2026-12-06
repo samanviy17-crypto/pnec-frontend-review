@@ -44,10 +44,21 @@ body.pnec-site .ocs-card {
 body.pnec-site .pnec-eyebrow { font-size: $text-sm; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #087c82; margin-bottom: $spacing-sm; }
 .pnec-button-row { @include inline-container(flex, $spacing-md); flex-wrap: wrap; }
 
-body.pnec-site .pnec-home-details { @include base-grid(2,$spacing-xl); padding-top: $spacing-lg; padding-bottom: $spacing-lg; }
+body.pnec-site .pnec-home-details { @include base-grid(2,$spacing-xl); padding-block: $spacing-sm; }
 body.pnec-site .pnec-about-preview { padding: $spacing-lg; }
 body.pnec-site .pnec-tip { @include inline-container(flex,$spacing-lg); align-items: flex-start; padding: $spacing-xl; .pnec-tip-icon { color: #087c82; font-size: 44px; line-height: 1; } }
-.pnec-resource-grid { @include base-grid(3,$spacing-lg); a { text-decoration: none; } p { color: #526071; } }
+.pnec-resource-grid {
+  @include base-grid(3, $spacing-sm);
+  a.ocs-card {
+    @include inline-container(flex, $spacing-sm);
+    padding: $spacing-sm;
+    text-decoration: none;
+    h3 { font-size: 1em; margin: 0; flex: 1; }
+  }
+}
+body.pnec-home .pnec-home-intro { padding-block: $spacing-md 0; }
+body.pnec-home .pnec-home-details > .ocs-card { margin: 0; padding: $spacing-md; }
+body.pnec-home .pnec-home-resources { padding-block: $spacing-sm; }
 .pnec-account-note { margin-top: $spacing-md !important; font-size: $text-md; color: #526071; }
 .pnec-page-heading { @include main-container($spacing-xl); border-bottom: 1px solid #dfe8ec; padding-bottom: $spacing-lg; }
 .pnec-footer { @include inline-container(flex,$spacing-xl); flex-wrap: wrap; justify-content: space-between; padding: $spacing-xl; border-top: 1px solid #dfe8ec; background: #fff; font-size: $text-md; p { margin: 0 !important; } nav { @include inline-container(flex,$spacing-lg); } }
@@ -220,8 +231,8 @@ body.pnec-site {
   .pnec-preparedness .ocs__nav-grid {
     @include base-grid(3, $spacing-lg);
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-inline-start: $spacing-xl;
-    li::marker { color: var(--pnec-accent); font-weight: 700; }
+    padding-inline-start: 0;
+    list-style: none;
     a { display: grid; align-content: start; height: 100%; gap: $spacing-xs; }
     .ocs__nav-card-title { font-weight: 700; }
     .ocs__text { color: var(--pnec-text); }
