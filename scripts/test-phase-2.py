@@ -117,6 +117,7 @@ with sync_playwright() as p:
         page.locator('#appearance-theme-name').fill('Renamed fixture')
         page.locator('#appearance-save-account-theme').click()
         expect(themes.locator('option:checked')).to_have_text('Renamed fixture')
+        page.locator('section[aria-labelledby=customize-heading]').screenshot(path=args.output_dir/'account-theme.png')
         page.locator('#appearance-delete-theme').click()
         expect(themes.locator('option')).to_have_count(1)
         second.unroute_all(behavior='wait')
