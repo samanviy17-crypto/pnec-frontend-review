@@ -3,19 +3,28 @@
 (() => {
   const key = 'pnec_appearance_v1';
   // A missing scheme is light. Only a saved, explicit system setting follows the OS.
-  const defaults = {theme:'light',preset:'site-default',background:'plain',font:'sans',size:'standard',button:'rounded',spacing:false,motion:false,bgColor:'',textColor:'',accentColor:'',language:'en',audio:{enabled:false,voice:'',rate:1,pitch:1,volume:1}};
+  const defaults = {savedThemes:[],primaryColor:'',secondaryColor:'',theme:'light',preset:'site-default',background:'plain',font:'sans',size:'standard',button:'rounded',spacing:false,motion:false,bgColor:'',textColor:'',accentColor:'',language:'en',audio:{enabled:false,voice:'',rate:1,pitch:1,volume:1}};
   const presets = ['site-default','midnight','light','green','sepia','cyberpunk','ocean','sunset'];
   const choices = {theme:['system','light','dark'],preset:presets,background:['plain','soft','grid'],font:['sans','serif','mono'],size:['standard','large','extra'],button:['rounded','square','pill'],language:['en','es']};
   const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: dark)');
-  const colors = {bgColor:'--pnec-bg',textColor:'--pnec-text',accentColor:'--pnec-accent'};
+  const colors = {primaryColor:'--pnec-brand',secondaryColor:'--pnec-secondary',bgColor:'--pnec-bg',textColor:'--pnec-text',accentColor:'--pnec-accent'};
+  const colorKeys = Object.keys(colors);
+  const isHex = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+  const readColors = value => Object.fromEntries(colorKeys.filter(name => isHex(value[name])).map(name => [name,value[name]]));
   const numeric = (value, min, max, fallback) => typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
   function sanitize(value) {
     const clean = {...defaults, audio:{...defaults.audio}};
     if (!value || typeof value !== 'object') return clean;
     Object.keys(choices).forEach(name => { if (choices[name].includes(value[name])) clean[name] = value[name]; });
     ['spacing','motion'].forEach(name => {clean[name] = value[name] === true;});
-    Object.keys(colors).forEach(name => { if (/^#[0-9a-f]{6}$/i.test(value[name] || '')) clean[name] = value[name]; });
+    Object.assign(clean, readColors(value));
+    if (Array.isArray(value.savedThemes)) {
+      clean.savedThemes = value.savedThemes.filter(item => item && typeof item.id === 'string' &&
+        typeof item.name === 'string' && item.name.trim() && item.colors &&
+        colorKeys.every(name => isHex(item.colors[name])) && isReadable(item.colors))
+        .map(item => ({id:item.id, name:item.name.trim().slice(0,60), colors:readColors(item.colors)}));
+    }
     const a = value.audio;
     if (a && typeof a === 'object') clean.audio = {enabled:a.enabled === true,voice:typeof a.voice === 'string' ? a.voice.slice(0,200) : '',rate:numeric(a.rate,.5,2,1),pitch:numeric(a.pitch,.5,2,1),volume:numeric(a.volume,0,1,1)};
     return clean;
@@ -28,31 +37,51 @@
     return .2126*rgb[0] + .7152*rgb[1] + .0722*rgb[2];
   }
   function contrast(a,b) {const x=luminance(a), y=luminance(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+  function checkContrast(p) {
+    return {
+      text: Math.min(contrast(p.bgColor,p.textColor), contrast(p.secondaryColor,p.textColor)),
+      accent: Math.min(contrast(p.bgColor,p.accentColor), contrast(p.secondaryColor,p.accentColor))
+    };
+  }
+  function isReadable(p) {
+    const {text,accent} = checkContrast(p);
+    return text >= 4.5 && accent >= 4.5;
+  }
+  const ink = fill => contrast(fill,'#ffffff') >= 4.5 ? '#ffffff' : '#000000';
   const colorHex = value => {
     if (/^#[0-9a-f]{6}$/i.test(value)) return value;
     if (/^#[0-9a-f]{3}$/i.test(value)) return '#' + value.slice(1).split('').map(c => c+c).join('');
     const rgb = value.match(/\d+/g); return rgb?.length >= 3 ? '#' + rgb.slice(0,3).map(n => (+n).toString(16).padStart(2,'0')).join('') : '#10213a';
   };
   function palette() {const css = getComputedStyle(root); return Object.fromEntries(Object.entries(colors).map(([key,prop]) => [key,colorHex(css.getPropertyValue(prop).trim())]));}
+  function mergePalette(overrides, base) {
+    return {...base, secondaryColor:overrides.bgColor || base.secondaryColor, ...overrides};
+  }
   function apply() {
     ['theme','preset','background','font','size','button','spacing','motion'].forEach(name => {root.dataset['appearance' + name[0].toUpperCase() + name.slice(1)] = String(current[name]);});
     root.dataset.appearanceResolved = current.theme === 'system' ? (system.matches ? 'dark' : 'light') : current.theme;
-    // User-picked colors are validated hex-only custom-property values; all layout
-    // and preset styling stays in Sass. Color previews require runtime tokens.
-    Object.entries(colors).forEach(([name,prop]) => {root.style.removeProperty(prop); if (current[name]) root.style.setProperty(prop,current[name]);});
-    root.style.removeProperty('--pnec-tint'); root.style.removeProperty('--pnec-surface'); root.style.removeProperty('--pnec-muted');
-    if (current.bgColor) { root.style.setProperty('--pnec-surface',current.bgColor); root.style.setProperty('--pnec-tint',current.bgColor); }
-    if (current.textColor) root.style.setProperty('--pnec-muted',current.textColor);
-    let p = palette();
-    if(Object.keys(colors).some(name=>current[name]) && (contrast(p.bgColor,p.textColor)<4.5 || contrast(p.bgColor,p.accentColor)<4.5)) {
-      // Invalid/corrupt persisted palettes fall back to the selected preset.
-      Object.entries(colors).forEach(([name,prop])=>{current[name]='';root.style.removeProperty(prop);});
-      root.style.removeProperty('--pnec-surface');root.style.removeProperty('--pnec-muted');root.style.removeProperty('--pnec-tint');p=palette();
+    // Hex-only palette tokens are shared by the page, floating controls and preview.
+    colorKeys.forEach(name => root.style.removeProperty(colors[name]));
+    ['--pnec-surface','--pnec-muted','--pnec-brand-ink','--pnec-action-fill','--pnec-action-ink']
+      .forEach(prop => root.style.removeProperty(prop));
+    const custom = readColors(current);
+    const p = mergePalette(custom, palette());
+    if (Object.keys(custom).length && isReadable(p)) {
+      Object.entries(custom).forEach(([name,value]) => root.style.setProperty(colors[name],value));
+      if (custom.bgColor) {
+        root.style.setProperty('--pnec-surface',p.bgColor);
+        root.style.setProperty('--pnec-secondary',p.secondaryColor);
+      }
+      if (custom.textColor) root.style.setProperty('--pnec-muted',p.textColor);
+    } else {
+      colorKeys.forEach(name => { current[name] = ''; });
     }
-    const buttonText = contrast(p.accentColor,'#ffffff') >= 4.5 ? '#ffffff' : '#000000';
-    const customAccent = current.accentColor || current.preset !== 'site-default';
-    root.style.setProperty('--pnec-action-fill', customAccent ? p.accentColor : 'var(--pnec-brand)');
-    root.style.setProperty('--pnec-action-ink', customAccent ? buttonText : 'var(--pnec-brand-ink)');
+    const applied = palette();
+    root.style.setProperty('--pnec-brand-ink',ink(applied.primaryColor));
+    if (current.accentColor || current.preset !== 'site-default') {
+      root.style.setProperty('--pnec-action-fill',applied.accentColor);
+      root.style.setProperty('--pnec-action-ink',ink(applied.accentColor));
+    }
     window.PNECLocale.setLanguage(current.language);
     window.dispatchEvent(new CustomEvent('pnec:appearance-changed', {detail:structuredClone(current)}));
   }
@@ -62,12 +91,51 @@
     catch {message = 'Preferences applied for this page. Browser storage is unavailable.';}
     const status=document.getElementById(statusId); if (status) window.PNECLocale.text(status,message);
   }
-  let form, colorDraft = null;
+  let form, colorDraft = {}, selectedTheme = '';
+  const translate = key => window.PNECLocale.t(key);
+  const contrastError = 'Colors need at least 4.5:1 text and accent contrast against the background and secondary colors.';
+  function report(message) {
+    window.PNECLocale.text(document.getElementById('appearance-status'), message);
+  }
+  function syncThemeList() {
+    const select = document.getElementById('appearance-saved-theme');
+    const old = [...select.options].slice(1);
+    old.forEach(option => option.remove());
+    for (const theme of current.savedThemes) {
+      const option = new Option(theme.name,theme.id);
+      option.translate = false;
+      select.add(option);
+    }
+    if (!current.savedThemes.some(theme => theme.id === selectedTheme)) selectedTheme = '';
+    select.value = selectedTheme;
+    document.getElementById('appearance-delete-theme').disabled = !selectedTheme;
+  }
+  function syncPreview() {
+    const preview = document.querySelector('.pnec-live-preview');
+    const overrides = {...readColors(current), ...colorDraft};
+    const p = mergePalette(overrides,palette());
+    preview.removeAttribute('style');
+    if (Object.keys(colorDraft).length) {
+      colorKeys.forEach(name => preview.style.setProperty(colors[name],p[name]));
+      preview.style.setProperty('--pnec-brand-ink',ink(p.primaryColor));
+      if (overrides.accentColor || current.preset !== 'site-default') {
+        preview.style.setProperty('--pnec-action-fill',p.accentColor);
+        preview.style.setProperty('--pnec-action-ink',ink(p.accentColor));
+      }
+    }
+    colorKeys.forEach(name => {form.elements.namedItem(name).value=p[name];});
+    const {text,accent} = checkContrast(p);
+    const ratios = window.PNECLocale.t('theme-contrast-ratios', 'Text {text}:1 · Accent {accent}:1', {
+      text:text.toFixed(2), accent:accent.toFixed(2)
+    });
+    document.getElementById('appearance-contrast').textContent = ratios + ' · ' +
+      translate(isReadable(p) ? 'Good contrast.' : 'Choose more distinct colors.');
+  }
   function sync() {
     if (!form) return;
     Object.keys(choices).concat(['spacing','motion']).forEach(name => {const control=form.elements.namedItem(name); if (control) {if (control.type==='checkbox') control.checked=current[name]; else control.value=current[name];}});
-    const p=colorDraft || palette();
-    Object.keys(colors).forEach(name => {form.elements.namedItem(name).value=colorDraft ? p[name] : current[name] || p[name];});
+    syncPreview();
+    syncThemeList();
     const defaultActive = current.theme === defaults.theme && current.background === defaults.background
       && !Object.keys(colors).some(name => current[name]);
     document.querySelectorAll('[data-theme]').forEach(button => {
@@ -75,21 +143,20 @@
         (current.preset !== 'site-default' || defaultActive);
       button.setAttribute('aria-pressed', String(active));
     });
-    const check=document.getElementById('appearance-contrast');
-    const textRatio=contrast(p.bgColor,p.textColor), accentRatio=contrast(p.bgColor,p.accentColor);
-    check.textContent=`Text: ${textRatio.toFixed(2)}:1. Accent: ${accentRatio.toFixed(2)}:1. ` + (textRatio>=4.5 && accentRatio>=4.5 ? 'Good contrast.' : 'Low contrast: choose more distinct colors before saving.');
     document.getElementById('site-language').value=current.language;
   }
   // Used by the separate language/audio controllers without exposing account data.
-  window.PNECPreferences = {get:()=>structuredClone(current), update(patch,status){current=sanitize({...current,...patch});save(status);sync();},contrast};
+  window.PNECPreferences = {get:()=>structuredClone(current), savedThemeCount:()=>current.savedThemes.length, update(patch,status){current=sanitize({...current,...patch});save(status);sync();},contrast};
   apply();
   system.addEventListener('change',()=>{apply();sync();});
-  window.addEventListener('storage',event=>{if(event.key!==key && event.key!==null)return;try {current=sanitize(JSON.parse(event.newValue));}catch {current=sanitize(null);}apply();sync();});
+  window.addEventListener('storage',event=>{if(event.key!==key && event.key!==null)return;colorDraft={};selectedTheme='';const name=document.getElementById('appearance-theme-name');if(name)name.value='';try {current=sanitize(JSON.parse(event.newValue));}catch {current=sanitize(null);}apply();sync();});
   document.addEventListener('DOMContentLoaded',()=>{
     apply(); form=document.getElementById('pnec-appearance-form'); if (!form)return;
     sync();
     document.querySelectorAll('[data-theme]').forEach(button=>button.addEventListener('click',()=>{
-      colorDraft=null;document.querySelector('.pnec-live-preview').removeAttribute('style');
+      colorDraft={};
+      selectedTheme='';
+      themeName.value='';
       current.preset=button.dataset.theme;
       current.theme=['site-default','light','sepia','sunset'].includes(current.preset)?'light':'dark';
       if (current.preset === 'site-default') current.background = defaults.background;
@@ -98,36 +165,80 @@
     }));
     form.addEventListener('input',event=>{
       const name=event.target.name;
-      if (Object.hasOwn(colors,name)) {
-        colorDraft=Object.fromEntries(Object.keys(colors).map(key=>[key,form.elements.namedItem(key).value]));
-        const preview=document.querySelector('.pnec-live-preview');
-        Object.entries(colors).forEach(([key,prop])=>preview.style.setProperty(prop,colorDraft[key]));
-        preview.style.setProperty('--pnec-action-fill',colorDraft.accentColor);
-        preview.style.setProperty('--pnec-action-ink',contrast(colorDraft.accentColor,'#ffffff')>=4.5?'#ffffff':'#000000');
-        sync();
+      if (!Object.hasOwn(colors,name)) return;
+      colorDraft[name] = event.target.value;
+      syncPreview();
+    });
+    const themeName = document.getElementById('appearance-theme-name');
+    themeName.addEventListener('keydown',event=>{
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
+        document.getElementById('appearance-save-theme').click();
       }
+    });
+    document.getElementById('appearance-saved-theme').addEventListener('change',event=>{
+      selectedTheme = event.target.value;
+      const theme = current.savedThemes.find(item => item.id === selectedTheme);
+      colorDraft = theme ? {...theme.colors} : {};
+      themeName.value = theme?.name || '';
+      sync();
+    });
+    document.getElementById('appearance-save-theme').addEventListener('click',()=>{
+      const name = themeName.value.trim();
+      if (!name) {
+        report('Enter a name for this theme.');
+        themeName.focus();
+        return;
+      }
+      const draft = mergePalette(colorDraft,palette());
+      if (!isReadable(draft)) {
+        report(contrastError);
+        return;
+      }
+      if (selectedTheme) {
+        current.savedThemes = current.savedThemes.map(theme =>
+          theme.id === selectedTheme ? {...theme,name,colors:draft} : theme);
+      } else {
+        selectedTheme = String(Date.now()) + '-' + Math.random().toString(36).slice(2);
+        current.savedThemes.push({id:selectedTheme,name,colors:draft});
+      }
+      Object.assign(current,draft);
+      colorDraft = {};
+      save('appearance-status','Named theme saved and applied.');
+      sync();
+    });
+    document.getElementById('appearance-delete-theme').addEventListener('click',()=>{
+      current.savedThemes = current.savedThemes.filter(theme => theme.id !== selectedTheme);
+      selectedTheme = '';
+      colorDraft = {};
+      themeName.value = '';
+      document.getElementById('appearance-saved-theme').focus();
+      save('appearance-status','Named theme deleted.');
+      sync();
     });
     form.addEventListener('change',event=>{
       const name=event.target.name;
       if (Object.hasOwn(colors,name)) return;
       if (Object.hasOwn(choices,name)) current[name]=event.target.value;
       if (['motion','spacing'].includes(name)) current[name]=event.target.checked;
-      if (name==='theme') {current.preset='site-default';Object.keys(colors).forEach(key=>{current[key]='';});}
+      if (name==='theme') {current.preset='site-default';colorDraft={};colorKeys.forEach(key=>{current[key]='';});}
       save();sync();
     });
     form.addEventListener('submit',event=>{
       event.preventDefault();
-      if(colorDraft) {
-        if(contrast(colorDraft.bgColor,colorDraft.textColor)<4.5 || contrast(colorDraft.bgColor,colorDraft.accentColor)<4.5) {
-          document.getElementById('appearance-status').textContent='Colors need at least 4.5:1 text and accent contrast against the background. The page keeps its readable colors; adjust the live preview and save again.';
+      if (Object.keys(colorDraft).length) {
+        const overrides = {...readColors(current), ...colorDraft};
+        const p = mergePalette(overrides,palette());
+        if (!isReadable(p)) {
+          report(contrastError);
           return;
         }
-        Object.assign(current,colorDraft);colorDraft=null;
-        document.querySelector('.pnec-live-preview').removeAttribute('style');
+        Object.assign(current,overrides);
+        colorDraft = {};
       }
       save();sync();
     });
-    form.addEventListener('reset',event=>{event.preventDefault();const {language,audio}=current;colorDraft=null;document.querySelector('.pnec-live-preview').removeAttribute('style');current={...sanitize(null),language,audio};save();sync();});
+    form.addEventListener('reset',event=>{event.preventDefault();const {language,audio,savedThemes}=current;colorDraft={};selectedTheme='';themeName.value='';current={...sanitize(null),language,audio,savedThemes};save();sync();});
     document.getElementById('pnec-language-form').addEventListener('submit',event=>{event.preventDefault();current.language=document.getElementById('site-language').value;save('language-status');sync();});
     document.getElementById('pnec-language-form').addEventListener('reset',event=>{event.preventDefault();current.language='en';save('language-status','Language reset to English.');sync();});
   });

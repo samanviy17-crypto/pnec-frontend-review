@@ -15,7 +15,7 @@ $pnec-presets: (
   html[data-appearance-preset="#{$name}"] {
     @if $name != site-default {
       --pnec-bg: #{$bg}; --pnec-surface: #{map-get($palette, surface)};
-      --pnec-tint: #{map-get($palette, surface)}; --pnec-text: #{$text}; --pnec-muted: #{$text}; --pnec-accent: #{$accent};
+      --pnec-secondary: #{map-get($palette, surface)}; --pnec-brand: #{$accent}; --pnec-text: #{$text}; --pnec-muted: #{$text}; --pnec-accent: #{$accent};
       --pnec-line: #{mix($text, $bg, 40%)};
       &[data-appearance-background="soft"] { --pnec-bg: #{mix($accent, $bg, 8%)}; }
     }
@@ -33,23 +33,22 @@ body.pnec-site {
     color: var(--pnec-action-ink, var(--pnec-brand-ink));
     border-color: var(--pnec-accent);
   }
-  .pnec-preference-sections { @include inline-container(flex, $spacing-sm); flex-wrap: wrap; margin-bottom: $spacing-xl; a { padding: $spacing-xs $spacing-lg; background: var(--pnec-surface); border: 1px solid var(--pnec-line); border-radius: $radius-sm; } }
-  .pnec-preferences-stack { display: grid; gap: $spacing-xl; }
-  .pnec-preference-card { @include main-container($spacing-xl); @include responsive-padding($spacing-xl, $spacing-xs); min-width: 0; &:hover { box-shadow: none; } }
+  .pnec-preference-sections { @include inline-container(flex, $spacing-sm); flex-wrap: wrap; margin-bottom: $spacing-md; a { padding: $spacing-xs $spacing-lg; background: var(--pnec-surface); border: 1px solid var(--pnec-line); border-radius: $radius-sm; } }
+  .pnec-preferences-stack { display: grid; gap: $spacing-md; }
+  .pnec-preference-card { @include main-container($spacing-md); @include responsive-padding($spacing-md, $spacing-sm); min-width: 0; &:hover { box-shadow: none; } }
   .pnec-preferences-stack .pnec-preference-card { margin-bottom: 0; }
-  .pnec-preferences-stack { margin-bottom: $spacing-xl; }
-  .pnec-preference-heading { @include inline-container(flex, $spacing-md); margin-bottom: $spacing-lg; }
-  .pnec-step { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 50%; background: var(--pnec-bg); border: 1px solid var(--pnec-line); color: var(--pnec-accent); font-weight: 700; }
-  .pnec-theme-grid { @include base-grid(4, $spacing-md); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pnec-preferences-stack { margin-bottom: $spacing-md; }
+  .pnec-preference-heading { @include inline-container(flex, $spacing-md); margin-bottom: $spacing-xs; h2 { margin: 0; } }
+  .pnec-theme-grid { @include base-grid(4, $spacing-xs); grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); }
   // OCS swatch structure: sample panel, accent bar, label, selected state.
   .ocs__prefs-swatch { @include base-button; position: relative; display: block; min-width: 0; padding: $spacing-xxs; border: 2px solid var(--pnec-line); border-radius: $radius-lg; background: var(--pnec-surface); color: var(--pnec-text); text-align: left; &:hover { transform: none; border-color: var(--pnec-accent); } }
   .ocs__prefs-swatch[aria-pressed="true"] { border-color: var(--pnec-accent); box-shadow: 0 0 0 2px var(--pnec-bg); }
-  .ocs__prefs-swatch-sample { display: flex; height: 94px; background: var(--sample-bg); color: var(--sample-text); border: 1px solid var(--sample-accent); border-radius: $radius-xs; overflow: hidden; }
+  .ocs__prefs-swatch-sample { display: flex; height: 44px; background: var(--sample-bg); color: var(--sample-text); border: 1px solid var(--sample-accent); border-radius: $radius-xs; overflow: hidden; }
   .pnec-mini-nav { width: 20%; border-right: 1px solid var(--sample-accent); background: var(--sample-accent); opacity: .4; }
-  .pnec-mini-content { @include base-grid(1, $spacing-xxs); flex: 1; padding: $spacing-sm; font: 700 24px/1 system-ui, sans-serif; }
-  .ocs__prefs-swatch-bar { width: 55%; height: 8px; border-radius: $radius-xxs; background: var(--sample-accent); }
+  .pnec-mini-content { @include base-grid(1, $spacing-xxs); flex: 1; padding: $spacing-sm; font: 700 16px/1 system-ui, sans-serif; }
+  .ocs__prefs-swatch-bar { width: 55%; height: 5px; border-radius: $radius-xxs; background: var(--sample-accent); }
   .pnec-mini-line { width: 80%; height: 3px; background: var(--sample-text); }
-  .ocs__prefs-swatch-name { display: block; overflow-wrap: anywhere; padding: $spacing-sm 0; font: 700 1em/1.4 var(--pnec-font); }
+  .ocs__prefs-swatch-name { display: block; overflow-wrap: anywhere; padding: $spacing-xxs $spacing-sm $spacing-xxs 0; font: 700 1em/1.4 var(--pnec-font); }
   .pnec-theme-selected { display: none; position: absolute; right: $spacing-sm; bottom: $spacing-sm; color: var(--pnec-accent); font-weight: 700; }
   .ocs__prefs-swatch[aria-pressed="true"] .pnec-theme-selected { display: inline; }
   .pnec-customize-layout { @include base-grid(2, $spacing-xl); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
@@ -59,15 +58,16 @@ body.pnec-site {
   .pnec-preference-card input[type="color"] { padding: 4px; cursor: pointer; background: var(--pnec-surface); }
   .pnec-preference-card input[type="range"] { padding: 0; accent-color: var(--pnec-accent); }
   .pnec-preference-card .pnec-check { @include inline-container(flex, $spacing-xs); align-items: center; min-height: 44px; input { width: 20px; height: 20px; flex-shrink: 0; } }
-  .pnec-live-preview { @include grid-card-cell; background: var(--pnec-bg); color: var(--pnec-text); border-color: var(--pnec-line); h3 { color: inherit; } &:hover { transform: none; background: var(--pnec-bg); } .ocs-button { margin-top: $spacing-md; } }
+  .pnec-live-preview { @include grid-card-cell; background: var(--pnec-bg); color: var(--pnec-text); border-color: var(--pnec-line); h3 { color: inherit; margin: 0 0 $spacing-xs; } &:hover { transform: none; background: var(--pnec-bg); } }
+  .pnec-preview-surface { background: var(--pnec-secondary); padding: $spacing-sm; border-radius: $radius-sm; }
+  .pnec-preview-primary { background: var(--pnec-brand); color: var(--pnec-brand-ink); padding: $spacing-xs; border-radius: var(--pnec-button-radius); }
+  .pnec-saved-themes { margin-top: $spacing-md; }
+  .pnec-preference-actions button:disabled { opacity: .6; cursor: default; }
   .pnec-preference-actions { @include inline-container(flex, $spacing-sm); flex-wrap: wrap; margin-top: $spacing-lg; }
   .pnec-actions a.pnec-action > div { min-width: 0; overflow-wrap: anywhere; }
   .pnec-profile-welcome { display: grid; gap: $spacing-lg; justify-items: start; }
   .profile-page { max-width: 1100px; margin: 0 auto; padding: 0; }
   #appearance-contrast, #appearance-status, #language-status, #audio-status { margin-top: $spacing-md; overflow-wrap: anywhere; }
 }
-@media (max-width: 1250px) { body.pnec-site .pnec-customize-layout { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: $breakpoint-mobile) {
-  body.pnec-site .pnec-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 420px) { body.pnec-site .pnec-preference-fields { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { body.pnec-site .pnec-customize-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 340px) { body.pnec-site .pnec-preference-fields { grid-template-columns: minmax(0, 1fr); } }

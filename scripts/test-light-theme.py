@@ -10,17 +10,17 @@ args = parser.parse_args()
 base = args.base_url.rstrip('/') + '/'
 args.output_dir.mkdir(parents=True, exist_ok=True)
 presets = ('site-default', 'midnight', 'light', 'green', 'sepia', 'cyberpunk', 'ocean', 'sunset')
-white, pale, blue, green, ink = ('rgb(255, 255, 255)', 'rgb(244, 250, 246)', 'rgb(221, 242, 250)',
-                                'rgb(97, 207, 112)', 'rgb(23, 62, 42)')
+white, pale, tint, orange, ink = ('rgb(255, 255, 255)', 'rgb(238, 248, 239)', 'rgb(216, 243, 223)',
+                                 'rgb(255, 173, 99)', 'rgb(18, 54, 36)')
 routes = {
-    'pages/checklist.html': [('.checklist-hero', blue), ('.checklist-category', white)],
-    'pages/preparedness-resources.html': [('.pnec-task-panel', blue), ('.pnec-preparedness .ocs-card', white)],
+    'pages/checklist.html': [('.checklist-hero', tint), ('.checklist-category', white)],
+    'pages/preparedness-resources.html': [('.pnec-task-panel', tint), ('.pnec-preparedness .ocs-card', white)],
     'pages/community-events-and-activities.html': [],
     'pages/profile.html': [],
-    'pages/settings.html': [('.pnec-preference-card', white), ('#preview-button', green)],
-    'pages/register.html': [('.auth-form-stack', white), ('#login-submit-btn', green)],
-    'pages/volunteer.html': [('#vol-submit-btn', green)],
-    'role-quiz/': [('#quiz-shell', pale), ('.start-btn', green)],
+    'pages/settings.html': [('.pnec-preference-card', white), ('#preview-button', orange)],
+    'pages/register.html': [('.auth-form-stack', white), ('#login-submit-btn', orange)],
+    'pages/volunteer.html': [('#vol-submit-btn', orange)],
+    'role-quiz/': [('#quiz-shell', pale), ('.start-btn', orange)],
 }
 
 with sync_playwright() as play:
@@ -33,11 +33,11 @@ with sync_playwright() as play:
         expect(page.locator('html')).to_have_attribute('data-appearance-resolved', 'light')
         expect(page.locator('html')).to_have_css('color-scheme', 'light')
         expect(page.locator('#pnec-site-header')).to_have_css('background-color', 'rgb(255, 255, 255)')
-        expect(page.locator('.pnec-hero')).to_have_css('background-color', pale)
-        expect(page.locator('.pnec-about-preview')).to_have_css('background-color', blue)
+        expect(page.locator('.pnec-hero')).to_have_css('background-color', tint)
+        expect(page.locator('.pnec-about-preview')).to_have_css('background-color', tint)
         expect(page.locator('.pnec-action').first).to_have_css('background-color', 'rgb(255, 255, 255)')
-        expect(page.locator('.pnec-hero-copy h1')).to_have_css('color', 'rgb(23, 62, 42)')
-        expect(page.locator('.pnec-hero-actions .primary')).to_have_css('background-color', 'rgb(97, 207, 112)')
+        expect(page.locator('.pnec-hero-copy h1')).to_have_css('color', ink)
+        expect(page.locator('.pnec-hero-actions .primary')).to_have_css('background-color', orange)
         assert page.locator('.pnec-hero-backgrounds img').evaluate_all('(images) => images.every(image => image.naturalWidth > 0)')
         assert page.locator('.pnec-hero-pause').is_hidden()
         assert page.locator('.pnec-photo-credit summary').is_visible()
@@ -66,15 +66,11 @@ with sync_playwright() as play:
             expect(page.locator('#appearance-contrast')).to_contain_text('Good contrast.')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, preset)
             sample = page.locator(f'[data-theme="{preset}"] .ocs__prefs-swatch-sample')
-            surface, text = sample.evaluate("""element => {
-                const style = getComputedStyle(element);
-                return [style.backgroundColor, style.color];
-            }""")
+            text = sample.evaluate('element => getComputedStyle(element).color')
             page.goto(base, wait_until='domcontentloaded')
             expect(page.locator('.pnec-hero-copy h1')).to_have_css('color', text)
-            # Cards and navigation share the configured surface, while the hero uses the swatch canvas.
-            expect(page.locator('.pnec-hero')).to_have_css('background-color', surface)
             header_surface = page.locator('#pnec-site-header').evaluate('element => getComputedStyle(element).backgroundColor')
+            expect(page.locator('.pnec-hero')).to_have_css('background-color', tint if preset == 'site-default' else header_surface)
             expect(page.locator('.pnec-action').first).to_have_css('background-color', header_surface)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, preset, 'home')
             page.goto(base + 'pages/preparedness-resources.html', wait_until='domcontentloaded')
@@ -97,13 +93,13 @@ with sync_playwright() as play:
         page.goto(base, wait_until='networkidle')
         assert page.evaluate("JSON.parse(localStorage.getItem('pnec_appearance_v1')).theme") == 'system'
         expect(page.locator('html')).to_have_attribute('data-appearance-resolved', 'dark')
-        expect(page.locator('.pnec-hero')).to_have_css('background-color', 'rgb(13, 25, 40)')
+        expect(page.locator('.pnec-hero')).to_have_css('background-color', 'rgb(20, 46, 64)')
         expect(page.locator('.pnec-action').first).to_have_css('background-color', 'rgb(23, 38, 56)')
         page.goto(base + 'pages/settings.html')
         page.locator('[data-theme="site-default"]').click()
         expect(page.locator('[data-theme="site-default"]')).to_have_attribute('aria-pressed', 'true')
         page.goto(base, wait_until='networkidle')
-        expect(page.locator('.pnec-hero')).to_have_css('background-color', pale)
+        expect(page.locator('.pnec-hero')).to_have_css('background-color', tint)
         expect(page.locator('.pnec-action').first).to_have_css('background-color', white)
         page.goto(base + 'pages/settings.html')
         page.locator('#pnec-appearance-form button[type="reset"]').click()
