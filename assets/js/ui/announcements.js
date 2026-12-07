@@ -1,6 +1,7 @@
 (() => {
   const banner = document.getElementById('pnec-alert-banner');
   if (!banner) return;
+  const locale = window.PNECLocale;
   const key = 'pnec_dismissed_notice_versions';
   let dismissed = [];
   try {const saved = JSON.parse(localStorage.getItem(key)); if (Array.isArray(saved)) dismissed = saved.filter(v => typeof v === 'string').slice(-100);} catch { /* In-memory dismissal remains available. */ }
@@ -29,8 +30,13 @@
         const level = official ? 'danger' : ['info','warning','danger'].includes(notice.level) ? notice.level : 'info';
         article.className = 'pnec-alert pnec-alert-' + level;
         const copy = document.createElement('div'); copy.className = 'pnec-alert-copy';
-        const heading = document.createElement('strong'); heading.textContent = official ? 'Verified official emergency notice' : urgent ? 'Important community notice' : level === 'warning' ? 'Community reminder' : 'Community announcement';
-        const message = document.createElement('p'); message.textContent = notice.message;
+        const heading = document.createElement('strong');
+        if (official) heading.textContent = 'Verified official emergency notice';
+        else if (urgent) heading.textContent = 'Important community notice';
+        else locale.text(heading, level === 'warning' ? 'Community reminder' : 'Community announcement');
+        const message = document.createElement('p');
+        message.translate = false;
+        message.textContent = notice.message;
         const meta = document.createElement('span'); meta.className = 'pnec-alert-meta';
         meta.textContent = 'Source: PNEC community announcements. Not an official emergency alert.' + (notice.updated_at ? ' Updated: ' + notice.updated_at + ' UTC.' : '');
         if (official) {
@@ -40,7 +46,7 @@
         }
         copy.append(heading,message,meta); article.append(copy);
         if (!urgent) {
-          const close = document.createElement('button'); close.type = 'button'; close.className = 'pnec-alert-dismiss'; close.textContent = '×'; close.setAttribute('aria-label','Dismiss community announcement');
+          const close = document.createElement('button'); close.type = 'button'; close.className = 'pnec-alert-dismiss'; close.textContent = '×'; locale.attribute(close, 'aria-label', 'Dismiss community announcement');
           close.addEventListener('click', () => {
             const focused = article.contains(document.activeElement);
             article.remove(); dismissed.push(version); dismissed = dismissed.slice(-100);

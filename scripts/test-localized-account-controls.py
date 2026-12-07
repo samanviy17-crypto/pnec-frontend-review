@@ -55,6 +55,11 @@ with sync_playwright() as play:
                     # Volunteering is a resident activity; there is no volunteer auth role.
                     return route.fulfill(json={'user': {'id': 1, 'display_name': 'Fixture',
                                                        'role': 'resident' if role == 'volunteer' else role}})
+                if path == '/api/announcements':
+                    return route.fulfill(json={'announcements': [
+                        {'id': 7, 'message': 'Synthetic community notice', 'level': 'info'},
+                        {'id': 8, 'message': 'Synthetic urgent notice', 'level': 'danger'},
+                    ]})
                 if path in event_endpoints:
                     if error_mode:
                         return route.fulfill(status=503, json={})
@@ -63,6 +68,15 @@ with sync_playwright() as play:
 
             context.route('**/api/**', calendar_fixture)
             page.goto(base + 'pages/manage-events.html', wait_until='domcontentloaded')
+            banner = page.locator('#pnec-alert-banner')
+            normal = banner.locator('article').filter(has_text='Synthetic community notice')
+            urgent = banner.locator('article').filter(has_text='Synthetic urgent notice')
+            expect(normal.locator('strong')).to_have_text(catalog.get('Community announcement', 'Community announcement'))
+            expect(normal.locator('p')).to_have_attribute('translate', 'no')
+            dismiss_label = catalog.get('Dismiss community announcement', 'Dismiss community announcement')
+            normal.get_by_role('button', name=dismiss_label, exact=True).click()
+            expect(normal).to_have_count(0)
+            expect(urgent.get_by_role('button')).to_have_count(0)
             visibility = expect(page.locator('#events-editor'))
             if role == 'admin':
                 visibility.to_be_visible()
@@ -81,6 +95,8 @@ with sync_playwright() as play:
             expect(page.locator('#events-upcoming-status')).to_have_text(catalog.get(empty, empty))
             error_mode = True
             page.reload(wait_until='domcontentloaded')
+            expect(normal).to_have_count(0)
+            expect(urgent).to_be_visible()
             failure = 'Unable to load upcoming events.'
             expect(page.locator('#events-upcoming-status')).to_have_text(catalog.get(failure, failure))
             context.unroute_all(behavior='wait')

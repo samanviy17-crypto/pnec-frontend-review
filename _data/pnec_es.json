@@ -830,5 +830,22 @@
   "Hello, {name}": "Hola, {name}",
   "Welcome back, {name}": "Le damos la bienvenida de nuevo, {name}",
   "Login to pick up where you left off in your neighborhood.": "Inicie sesión para retomar su actividad en el vecindario.",
-  "Your block ({neighborhood}) is keeping the porch light on.": "Su vecindario ({neighborhood}) le espera."
+  "Your block ({neighborhood}) is keeping the porch light on.": "Su vecindario ({neighborhood}) le espera.",
+  "Community reminder": "Recordatorio comunitario",
+  "Community announcement": "Anuncio comunitario",
+  "Dismiss community announcement": "Cerrar el anuncio comunitario",
+  "community.slotsClaimed": "{claimed}/{capacity} plazas reservadas",
+  "community.updated": "Actualizado: {date}",
+  "community.checkin": "{name}: {status}",
+  "community.hazard": "{location} · {status}",
+  "community.weekOf": "Semana del {date}",
+  "Closed": "Cerrado",
+  "Live risk data unavailable; showing general preparedness tips.": "No hay datos de riesgo en directo. Se muestran consejos generales de preparación.",
+  "community.shiftDetails": "{date} · {neighborhood} · {slots}{closed}",
+  "community.checkinDetails": "{neighborhood} · {updated}",
+  "community.threatFocus": "Enfoque: {threat}",
+  "Cached risk data": "datos de riesgo en caché",
+  "community.hazardStatus.open": "abierto",
+  "community.hazardStatus.reviewing": "en revisión",
+  "community.hazardStatus.resolved": "resuelto"
 }

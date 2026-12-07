@@ -1,6 +1,7 @@
 /* Extend existing pages with account-backed community features. */
 (() => {
   const locale = window.PNECLocale;
+  const dateTime = value => new Date(value).toLocaleString(document.documentElement.lang);
   const api = (...args) => window.pnecCommunityRequest(...args);
   const el = (tag, text, parent, translate = true) => {
     const node = document.createElement(tag);
@@ -128,7 +129,12 @@
       if (!data.tasks.length) el('p', 'No shifts have been posted yet.', list);
       data.tasks.forEach(t => {
         const card = el('article', undefined, list); el('h3', t.title, card, false); el('p', t.description, card, false);
-        el('p', `${new Date(t.starts_at).toLocaleString()} · ${neighborhoodName(t.neighborhood_id)} · ${t.claimed_count}/${t.capacity} slots claimed${t.closed ? ' · Closed' : ''}`, card);
+        const details = el('p', undefined, card);
+        locale.text(details, 'community.shiftDetails', '{date} · {neighborhood} · {slots}{closed}', () => ({
+          date: dateTime(t.starts_at), neighborhood: neighborhoodName(t.neighborhood_id),
+          slots: locale.t('community.slotsClaimed', '{claimed}/{capacity} slots claimed', {claimed: t.claimed_count, capacity: t.capacity}),
+          closed: t.closed ? ' · ' + locale.t('Closed') : '',
+        }));
         if (user && t.signed_up) button(card, 'Cancel my signup', async () => {await api(`/volunteer/tasks/${t.id}/signup`, 'DELETE'); await refresh();});
         else if (user && !t.closed && t.claimed_count < t.capacity && new Date(t.starts_at) > new Date()) button(card, 'Claim a slot', async () => {await api(`/volunteer/tasks/${t.id}/signup`, 'POST', {}); await refresh();});
         if (managing() && (user.role !== 'coordinator' || user.neighborhood_id === t.neighborhood_id)) {
@@ -162,8 +168,14 @@
       if (!data.check_ins.length) el('p', 'No check-ins to display.', list);
       data.check_ins.forEach(c => {
         const card = el('article', undefined, list);
-        el('h3', `${c.name}: ${c.status === 'safe' ? 'Safe' : 'Need help'}`, card);
-        el('p', `${neighborhoodName(c.neighborhood_id)} · Updated ${new Date(c.updated_at).toLocaleString()}`, card); el('p', c.note, card, false);
+        locale.text(el('h3', undefined, card), 'community.checkin', '{name}: {status}', () => ({
+          name: c.name, status: locale.t(c.status === 'safe' ? 'Safe' : 'Need help'),
+        }));
+        locale.text(el('p', undefined, card), 'community.checkinDetails', '{neighborhood} · {updated}', () => ({
+          neighborhood: neighborhoodName(c.neighborhood_id),
+          updated: locale.t('community.updated', 'Updated {date}', {date: dateTime(c.updated_at)}),
+        }));
+        el('p', c.note, card, false);
       });
     }
     await refresh();
@@ -185,7 +197,10 @@
       const data = await api('/hazards'); list.replaceChildren();
       if (!data.hazards.length) el('p', 'No hazard reports to display.', list);
       data.hazards.forEach(h => {
-        const card = el('article', undefined, list); el('h3', `${h.location} · ${h.status}`, card);
+        const card = el('article', undefined, list);
+        locale.text(el('h3', undefined, card), 'community.hazard', '{location} · {status}', () => ({
+          location: h.location, status: locale.t(`community.hazardStatus.${h.status}`, h.status),
+        }));
         el('p', `${neighborhoodName(h.neighborhood_id)} · ${h.category} · ${h.name} · ${new Date(h.created_at).toLocaleString()}`, card);
         el('p', h.description, card, false);
         if (managing()) ['open','reviewing','resolved'].filter(s => s !== h.status).forEach(s => button(card, `Mark ${s}`, async () => {await api(`/hazards/${h.id}`, 'PATCH', {status:s}); await refresh();}));
@@ -236,7 +251,22 @@
     node.id = 'weekly-preparedness';
     if (location.hash === '#weekly-preparedness') node.scrollIntoView();
     const data = await api('/preparedness/weekly?lang=' + encodeURIComponent(locale.language));
-    el('p', `Week of ${data.week_start} · ${data.risk_available ? `${data.threat} focus${data.risk_is_stale ? ' (cached risk data)' : ''}` : 'Live risk data unavailable; showing general preparedness tips.'}`, node);
+    const week = el('p', undefined, node);
+    locale.text(el('span', undefined, week), 'community.weekOf', 'Week of {date}', {date: data.week_start});
+    week.append(' · ');
+    if (data.risk_available) {
+      const threats = {general: 'General', fire: 'Wildfire', flood: 'Flood', heat: 'Heat'};
+      locale.text(el('span', undefined, week), 'community.threatFocus', '{threat} focus', () => ({
+        threat: locale.language === 'en' ? data.threat : locale.t(threats[data.threat] || 'General'),
+      }));
+      if (data.risk_is_stale) {
+        week.append(' (');
+        locale.text(el('span', undefined, week), 'Cached risk data', 'cached risk data');
+        week.append(')');
+      }
+    } else {
+      el('span', 'Live risk data unavailable; showing general preparedness tips.', week);
+    }
     for (const tip of data.tips) {
       const card = el('article', undefined, node);
       el('h3', tip.title, card, false).lang = tip.language || 'en';
