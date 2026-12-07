@@ -7,14 +7,14 @@ The snapshot column is the read-only Issue #59 state. The candidate column recon
 
 | Issue item | Snapshot | Reconciled status |
 | --- | --- | --- |
-| Make the website feel approachable rather than overwhelming or burdensome. | Open | Open — acceptance or further work required |
+| Make the website feel approachable rather than overwhelming or burdensome. | Open | Compact navigation, content groups and preferences are implemented. Mr. Mortensen and Terri own design and navigation acceptance. |
 | Make pages more attractive, compact, and easier to navigate. | Checked | Frontend Phase 1 draft #8; compact layout locally tested |
 | Reduce unnecessary text, whitespace, and scrolling. | Checked | Frontend Phase 1 draft #8; compact layout locally tested |
 | Consolidate related content into compact, organized hubs. | Checked | Frontend Phase 1 draft #8; compact layout locally tested |
-| Improve visual hierarchy, readability, and accessibility. | Open | Open — acceptance or further work required |
+| Improve visual hierarchy, readability, and accessibility. | Open | Local browser and rendered contrast checks cover the candidate. Design acceptance and physical assistive-technology review remain. |
 | Review Rigved’s [Poway Veterans Organization website](https://pvo.opencodingsociety.com/) for design inspiration and agree which navigation and layout patterns to adopt. | Open | Open — acceptance or further work required |
 | Improve desktop and mobile layouts. | Checked | Frontend Phase 1 draft #8; compact layout locally tested |
-| Strictly use OCS Toolkit, OCS Grammar, and existing reusable components. | Open | Open — acceptance or further work required |
+| Strictly use OCS Toolkit, OCS Grammar, and existing reusable components. | Open | Shared grammar, layout and Events and preparedness Builder exports are preserved. Samarth reviews remaining compatibility adapters. |
 | Preserve all existing website functionality. | Open | Consolidated ancestry and regression tested. External integrations and production account scenarios were outside local verification. |
 
 ## Default Theme & Personal Preferences
@@ -57,12 +57,12 @@ The snapshot column is the read-only Issue #59 state. The candidate column recon
 
 | Issue item | Snapshot | Reconciled status |
 | --- | --- | --- |
-| Verify existing English and Spanish translations. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
-| Add Hindi. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
-| Add Korean. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
-| Add Arabic. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
-| Add Mandarin Chinese. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
-| Translate navigation, buttons, forms, settings, and interface messages. | Open | [Phase 6](ISSUE-59-PHASE-6.md) verified 322 fewer desktop route-and-locale fallbacks. Remaining first-party strings, protected states and native review stay open. |
+| Verify existing English and Spanish translations. | Open | Phase 7 covers the previously audited eligible Spanish strings. Native-language review and unobserved interaction states remain. |
+| Add Hindi. | Open | Phase 7 catalog and browser coverage verify audited Hindi content. Safety drafts and native review remain. |
+| Add Korean. | Open | Phase 7 catalog and browser coverage verify audited Korean content. Safety drafts and native review remain. |
+| Add Arabic. | Open | Phase 7 catalog and browser coverage verify audited Arabic content and RTL. Safety drafts and native review remain. |
+| Add Mandarin Chinese. | Open | Phase 7 catalog and browser coverage verify audited Mandarin content. Safety drafts and native review remain. |
+| Translate navigation, buttons, forms, settings, and interface messages. | Open | [Phase 7](ISSUE-59-PHASE-7.md) adds every eligible item in the Phase 6 fallback inventory and exercises additional interactive states. |
 | Support right-to-left layouts for Arabic. | Open | The three-engine route matrix and 40-route localization scans verified desktop, tablet and mobile RTL. Physical-device and assistive-technology checks remain. |
 | Expand available audio-reader languages and voices. | Open | Phase 5 verifies per-language selection, reload and reset. Physical-device voice availability remains open. |
 | Allow users to select available browser voices for the active language | Checked | Verified previously — see Issue #59 evidence |
@@ -80,8 +80,8 @@ The snapshot column is the read-only Issue #59 state. The candidate column recon
 | Verify resident, volunteer, coordinator, and administrator permissions. | Open | Tested guests and all four stored roles. Volunteer signup uses an authenticated resident account. Separate role policy needs Dylan and Rhudra. |
 | Enforce administrator authorization on backend event writes | Checked | Phase 2 protections tested; existing Events production guard verified by prior release |
 | Verify backend enforcement across the full role and operation matrix. | Open | [Phase 6](ISSUE-59-PHASE-6.md) extends application tests for all four stored roles and guest. Volunteer is an activity, and a separate permission role needs stakeholder agreement. |
-| Verify administrative dashboard functionality. | Open | Role-gated dashboard access, staffing tools, CPT aggregates and weekly editor exercised locally. Final operator acceptance remains. |
-| Verify event and announcement management permissions. | Open | Phase 2 protections tested; existing Events production guard verified by prior release |
+| Verify administrative dashboard functionality. | Open | Phase 7 tested localized staff/editor workflows, separate administrative routes and real synthetic calendar CRUD. Operator acceptance remains. |
+| Verify event and announcement management permissions. | Open | Local role guards, actual calendar writes and announcement regressions exercise resident, coordinator, staff and administrator boundaries. |
 | Test unauthorized access attempts. | Open | Phase 2 protections tested; existing Events production guard verified by prior release |
 | Ensure credentials and private account information are never committed to GitHub. | Open | Open — acceptance or further work required |
 | Coordinate RBAC improvements with Dylan and Rhudra. | Open | Open — acceptance or further work required |
@@ -163,16 +163,16 @@ The snapshot column is the read-only Issue #59 state. The candidate column recon
 
 | Issue item | Snapshot | Reconciled status |
 | --- | --- | --- |
-| Run frontend regression tests. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
-| Run backend regression tests. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
+| Run frontend regression tests. | Checked | Phase 7 final release suite and cross-browser results are documented. |
+| Run backend regression tests. | Checked | Phase 7 backend suite covered 218 tests against synthetic data. |
 | Test new database models and migrations. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
 | Verify existing production data is preserved. | Open | Synthetic migration comparison passed for original tables and foreign keys. Actual production rows were outside the authorized scope. |
-| Test desktop and mobile functionality. | Open | [Phase 6](ISSUE-59-PHASE-6.md) passed the 1,242 route matrix at three widths and the interaction regressions. |
-| Test themes, languages, and audio-reader functionality. | Open | Phase 5 ran 1,242 cross-browser route checks, 103 axe configurations and speech fixtures. Physical listening checks remain. |
-| Test calendar integration and event banners. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
+| Test desktop and mobile functionality. | Open | Phase 7 final matrix runs Firefox, Chromium and WebKit at mobile, tablet and desktop sizes. |
+| Test themes, languages, and audio-reader functionality. | Open | Phase 7 includes theme persistence, localization and speech browser fixtures. Installed voice and screen-reader checks need physical devices. |
+| Test calendar integration and event banners. | Checked | Phase 7 real disposable SQLite CRUD, Google Calendar export fixtures and three-browser event banner tests. |
 | Test administrator and resident permissions. | Open | [Phase 6](ISSUE-59-PHASE-6.md) passed expanded backend role assertions and local authenticated browser release tests. |
-| Capture before-and-after screenshots. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
+| Capture before-and-after screenshots. | Checked | Arabic Settings and Volunteer screenshots at 390, 768 and 1440 px are linked in Phase 7. |
 | Verify database backups and rollback procedures before production deployment. | Open | Phase 5 verified both pre-upgrade rollback restores and post-upgrade persistence restores using synthetic records. Production backups remain an operator gate. |
 | Verify production functionality after approved deployment. | Open | Deployment-dependent and outside this local task. |
-| Update project documentation. | Open | [Phase 6](ISSUE-59-PHASE-6.md) updates local release evidence, CPT, checklist and approval packet. |
+| Update project documentation. | Open | [Phase 7](ISSUE-59-PHASE-7.md) records classification, tests, cleanup decisions and remaining approval gates. |
 | Obtain required team reviews and approvals. | Open | Open — acceptance or further work required |
