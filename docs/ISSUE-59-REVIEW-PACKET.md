@@ -1,0 +1,19 @@
+# Issue #59 approval packet
+
+The release candidate keeps the existing navigation categories, URLs, and access boundaries. These decisions remain with their owners. Screenshots and logs live in the sibling `pnec-rc-evidence` directory.
+
+| Reviewer | Decision requested | Evidence |
+| --- | --- | --- |
+| Terri | Confirm menu labels, group order, and desktop and mobile placement. Check the entry points for preparedness, events, and guest Preferences. | [Navigation proposal](ISSUE-59-NAVIGATION-REVIEW.md) and homepage screenshots |
+| Mr. Mortensen | Review the green/orange palette, homepage hierarchy, event placement, preparedness disclosures, and print presentation. | [Phase 1 comparisons](issue-59-evidence/README.md) and candidate homepage and print screenshots |
+| Samarth | Confirm Builder ownership for Events presentation and approve the remaining PNEC adapters for interactive behavior and older pages. | [Builder contract](OCS-UI-BUILDER-INTEGRATION.md) and [Events implementation](ISSUE-59-EVENTS-TIPS.md) |
+| Isha and Rigved | Agree on stable source IDs, time zones, ambiguous wall times, optional end times, event ownership, update cadence, cancellations, and attribution before connecting a partner feed. | [Event exchange interface](ISSUE-59-EVENTS-TIPS.md#events-interface-for-review-with-isha-and-rigved) and calendar detail captures |
+| Mateo | Choose permission-free copy/paste into Docs or request a direct export review. Direct export would require Google authorization and an approved per-file scope. | [Docs options](ISSUE-59-EVENTS-TIPS.md#events-interface-for-review-with-isha-and-rigved) |
+| Dylan and Rhudra | Confirm staff tip publication versus administrator-only Events and announcements, verify guidance for changing coordinator assignments, and decide whether volunteering needs a separate role. | [RBAC evidence](ISSUE-59-PHASE-2-RESULTS.md), synthetic authorization tests and dashboard screenshots |
+| Editorial and language reviewers | Confirm FEMA and Ready.gov sources, review historical private tip copy, and approve translations before editorial publication. Review English fallbacks and mixed-language speech with native speakers and assistive technology users. | [Tip source and workflow review](ISSUE-59-EVENTS-TIPS.md#weekly-tip-source-review-and-publishing), tip editor and Arabic home captures |
+
+## Calendar and localization details to review
+
+Calendar template links now use backend-derived UTC instants when available. An optional end time still defaults to one editable hour in the exported calendar entry. The existing Pacific wall-clock model resolves repeated autumn hours to the earlier occurrence. Scheduling the later occurrence requires an explicit storage and input design. New spring-forward hours that do not exist in Pacific time are rejected.
+
+The principal navigation and more of the calendar, tip editor, account entry points, and Helper Bot shell are translated in the supported locales. The live app labels available localized content and retains English for older copy that lacks a translation. User-generated text and external documents retain their source language.
