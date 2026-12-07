@@ -3,6 +3,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!hub) return;
 
   const locale = window.PNECLocale;
+  const linked = document.getElementById('linked-event');
+  let linkedEvent = null;
+  const linkedId = new URLSearchParams(location.search).get('event');
   const byId = id => document.getElementById(id);
   const add = byId('events-add');
   const editor = byId('events-editor');
@@ -75,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
     form.reset();
     form.elements.category.value = 'community';
     if (event) {
+      form.elements.featured.checked = Boolean(event.featured);
       for (const field of ['title', 'category', 'location', 'description', 'start_datetime', 'end_datetime']) {
         form.elements[field].value = event[field] ?? (field === 'start_datetime' ? event.date : '');
       }
@@ -121,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const body = details.querySelector('.events-entry-body');
       body.setAttribute('aria-label', locale.t(body.dataset.detailsLabel));
       details.dataset.eventId = event.id;
-      details.open = open.has(String(event.id));
+      details.open = container === linked.lastElementChild || open.has(String(event.id));
       const summary = details.querySelector('summary');
       const title = element('span', event.title);
       title.setAttribute('translate', 'no');
@@ -156,13 +160,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (event.status !== 'cancelled') {
-        const dates = event.end_datetime
-          ? [start, event.end_datetime].map(value => asDate(value).toISOString().slice(0, 19))
-          : [start.slice(0, 10), isoDay(new Date(asDate(start.slice(0, 10)).getTime() + 86400000))];
+        const end = event.end_datetime || new Date(asDate(start).getTime() + 3600000).toISOString().slice(0, 19);
+        const dates = [start, end].map(value => asDate(value).toISOString().slice(0,19).replace(/[-:]/g, ''));
+        const permalink = new URL(linked.dataset.eventPage, window.location.origin);
+        permalink.searchParams.set('event', event.id);
         const params = new URLSearchParams({
-          action: 'TEMPLATE', text: event.title, details: event.description || '',
-          location: event.location || '', ctz: 'America/Los_Angeles',
-          dates: dates.map(value => value.replace(/[-:]/g, '')).join('/'),
+          action: 'TEMPLATE', text: event.title,
+          details: [event.description, permalink.href].filter(Boolean).join('\n\n'),
+          location: event.location || '', ctz: event.timezone || 'America/Los_Angeles',
+          dates: dates.join('/'),
         });
         const link = element('a', locale.t('Add to Google Calendar'), 'ocs__btn');
         link.href = `https://calendar.google.com/calendar/render?${params}`;
@@ -265,6 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function render() {
     renderMonth();
     renderUpcoming();
+    if (linkedEvent) eventList(linked.lastElementChild, [linkedEvent]);
   }
 
   async function loadEvents() {
@@ -320,6 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form));
     data.end_datetime ||= null;
+    data.featured = form.elements.featured.checked;
     if (data.end_datetime && asDate(data.end_datetime) <= asDate(data.start_datetime)) {
       locale.text(formError, 'End date and time must be after the start.');
       form.elements.end_datetime.focus();
@@ -329,6 +337,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   window.addEventListener('pnec:language-changed', render);
+  if (/^[1-9]\d*$/.test(linkedId || '')) {
+    linked.hidden = false;
+    hub.before(linked);
+    fetchEvent(linkedId).then(event => {
+      linkedEvent = event;
+      render();
+    }).catch(() => locale.text(linked.firstElementChild, 'Unable to load this event.'));
+  }
   loadEvents();
   fetchCurrentUser({strict: true}).then(user => {
     isAdmin = user?.role === 'admin';

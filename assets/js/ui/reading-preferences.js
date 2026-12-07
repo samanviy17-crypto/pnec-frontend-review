@@ -31,7 +31,10 @@
     return form?{enabled:form.elements.enabled.checked,voice:form.elements.voice.value || (!compatibleVoices(locale.language).some(voice => voice.voiceURI === settings().voice) ? settings().voice : ''),rate:+form.elements.rate.value,pitch:+form.elements.pitch.value,volume:+form.elements.volume.value}:settings();
   }
   const languageOf = element => element?.closest('[lang]')?.lang || document.documentElement.lang || 'en';
-  const baseLanguage = language => language.toLowerCase().split('-')[0];
+  const baseLanguage = language => {
+    const code = language.toLowerCase().split(/[-_]/)[0];
+    return code === 'cmn' ? 'zh' : code;
+  };
   function compatibleVoices(lang) {
     return synth?.getVoices().filter(voice => baseLanguage(voice.lang) === baseLanguage(lang)) || [];
   }
@@ -108,13 +111,17 @@
   }
   const samples = {
     en: 'Neighbors helping neighbors through preparedness, response, and recovery.',
-    es: 'Los vecinos se ayudan a prepararse, responder y recuperarse ante emergencias.'
+    es: 'Los vecinos se ayudan a prepararse, responder y recuperarse ante emergencias.',
+    hi: 'पड़ोसी आपात स्थिति की तैयारी, प्रतिक्रिया और उससे उबरने में एक-दूसरे की मदद करते हैं।',
+    ko: '이웃은 비상사태에 대비하고 대응하며 회복할 때 서로 돕습니다.',
+    ar: 'يساعد الجيران بعضهم بعضًا في الاستعداد للطوارئ والاستجابة لها والتعافي منها.',
+    zh: '邻里互助，共同做好应急准备、响应和恢复。'
   };
   function syncSample() {
     const sample = document.getElementById('speech-test-text');
     if (!sample) return;
     if (Object.values(samples).includes(sample.value)) sample.value = samples[preferences.get().language];
-    sample.lang = preferences.get().language;
+    sample.lang = document.documentElement.lang;
   }
   function syncForm() {
     const form=document.getElementById('pnec-audio-form');if(!form)return;

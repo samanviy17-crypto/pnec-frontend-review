@@ -3,8 +3,7 @@ import { getPrefs, setPref } from './store.js';
 // assets/js/chatbot/i18n.js
 // PNEC Helper Bot v3 — Phase 4 multilingual support.
 //
-// Three locales: en (default), es (Spanish — large Poway demographic),
-// tl (Tagalog — significant Filipino community in San Diego County).
+// Conversation language is independent of which interface strings are translated.
 // Strings are organized by namespace so missing keys fall back to en.
 // The model is also nudged via prompt.js → languageBlock() to respond
 // in the active language.
@@ -84,19 +83,19 @@ const STRINGS = {
 const LANG_NAMES = {
   en: 'English',
   es: 'Español',
-  tl: 'Tagalog',
+  tl: 'Tagalog', hi: 'Hindi', ko: 'Korean', ar: 'Arabic', zh: 'Mandarin Chinese',
 };
 const LANG_TAGS = {
   en: 'en-US',
   es: 'es-US',
-  tl: 'fil-PH',
+  tl: 'fil-PH', hi: 'hi-IN', ko: 'ko-KR', ar: 'ar', zh: 'zh-CN',
 };
 
 let activeLang = 'en';
-try { const saved = getPrefs().lang; if (STRINGS[saved]) activeLang = saved; } catch (_) {}
+try { const saved = getPrefs().lang; if (Object.hasOwn(LANG_TAGS, saved)) activeLang = saved; } catch (_) {}
 
 export function setLang(lang) {
-  if (STRINGS[lang]) {
+  if (Object.hasOwn(LANG_TAGS, lang)) {
     activeLang = lang;
     try { setPref('lang', lang); } catch (_) {}
   }
@@ -109,6 +108,9 @@ export function langName() { return LANG_NAMES[activeLang] || 'English'; }
 export function t(key, ...args) {
   const tbl = STRINGS[activeLang] || STRINGS.en;
   const en  = STRINGS.en;
+  if (!STRINGS[activeLang] && typeof en[key] === 'string') {
+    return window.PNECLocale?.t(en[key]) || en[key];
+  }
   const v = tbl[key] != null ? tbl[key] : en[key];
   if (v == null) return key;
   return typeof v === 'function' ? v(...args) : v;

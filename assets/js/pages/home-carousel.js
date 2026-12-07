@@ -35,23 +35,55 @@
   const source = document.getElementById('weekly-tip-source');
   const heading = document.getElementById('weekly-tip-heading');
   const base = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? (window.PNEC_API_BASE || `http://${location.hostname}:8425`) : window.PNEC_API_BASE;
-  fetch(base + '/api/preparedness/weekly', {credentials:'omit', signal:AbortSignal.timeout(10000)})
-    .then(response => {if (!response.ok) throw new Error(); return response.json();})
-    .then(data => {
-      const tips = (Array.isArray(data.tips) ? data.tips : []).filter(tip => typeof tip?.title === 'string' && tip.title.trim() && typeof tip.body === 'string' && tip.body.trim());
-      if (!tips.length) throw new Error();
+  const originalContent = [...content.childNodes];
+  const originalSource = [...source.childNodes];
+  const readMore = document.getElementById('weekly-tip-more');
+  let tipRequest = 0;
+  async function loadTip() {
+    const ownRequest = ++tipRequest;
+    const language = window.PNECLocale.language;
+    const url = new URL(base + '/api/preparedness/weekly');
+    if (language !== 'en') url.searchParams.set('lang', language);
+    try {
+      const response = await fetch(url, {credentials:'omit', signal:AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      const tip = Array.isArray(data.tips) && data.tips.find(item =>
+        typeof item?.title === 'string' && item.title.trim() && typeof item.body === 'string' && item.body.trim());
+      if (!tip) throw new Error();
+      if (ownRequest !== tipRequest) return;
       window.PNECLocale.text(heading, "This week's preparedness tip");
-      content.replaceChildren();
-      tips.forEach((tip) => {
-        const title = document.createElement('h3'); title.lang = 'en'; title.textContent = tip.title; content.append(title);
-        const body = document.createElement('p'); body.lang = 'en'; body.textContent = tip.body; content.append(body);
-      });
+      const title = document.createElement('h3');
+      const body = document.createElement('p');
+      title.lang = body.lang = tip.language || 'en';
+      title.textContent = tip.title;
+      body.textContent = tip.body;
+      content.replaceChildren(title, body);
+      const published = document.createElement('span');
       if (/^\d{4}-\d{2}-\d{2}$/.test(data.week_start)) {
-        window.PNECLocale.text(source, 'tip.published.week',
+        window.PNECLocale.text(published, 'tip.published.week',
           'PNEC guidance for the week of {date}. No live conditions or alerts.', {date: data.week_start});
       } else {
-        window.PNECLocale.text(source, 'tip.published', 'PNEC preparedness guidance. No live conditions or alerts.');
+        window.PNECLocale.text(published, 'tip.published', 'PNEC preparedness guidance. No live conditions or alerts.');
       }
-    })
-    .catch(() => { /* The source-reviewed evergreen tip stays visible. */ });
+      source.replaceChildren(published);
+      if (typeof tip.source_url === 'string' && /^https:\/\//i.test(tip.source_url)) {
+        const link = document.createElement('a');
+        link.href = tip.source_url;
+        window.PNECLocale.text(link, 'Tip source');
+        source.append(' ', link);
+      }
+      readMore.hidden = data.tips.length < 2;
+    } catch {
+      if (ownRequest !== tipRequest) return;
+      window.PNECLocale.text(heading, 'Preparedness tip');
+      content.replaceChildren(...originalContent);
+      source.replaceChildren(...originalSource);
+      window.PNECLocale.scanStatic(content);
+      window.PNECLocale.scanStatic(source);
+      readMore.hidden = true;
+    }
+  }
+  window.addEventListener('pnec:language-changed', loadTip);
+  loadTip();
 })();

@@ -33,10 +33,48 @@ function initDashboard() {
       dashboardState.currentUser = user;
       showDashboardContent();
       loadQuestions('all');
+      loadCptStats();
       bindTabButtons();
       bindModal();
     })
     .catch(() => showAccessDeniedGate());
+}
+
+async function loadCptStats() {
+  const metrics = document.getElementById('cpt-stats');
+  const status = document.getElementById('cpt-stats-status');
+  if (!metrics || !status) return;
+  const locale = window.PNECLocale;
+  locale.text(status, 'Loading preparedness metrics…');
+  try {
+    const {saved_themes, events} = await window.pnecCommunityRequest('/cpt/stats');
+    const rows = {
+      'Saved account themes': saved_themes,
+      'Calendar events': events.total,
+      'Upcoming events': events.upcoming,
+      'Ongoing events': events.ongoing,
+      'Completed events': events.completed,
+      'Cancelled events': events.cancelled,
+      ...Object.fromEntries(Object.entries(events.by_category).map(([category,count]) => [
+        'events.category.' + category, count
+      ])),
+    };
+    const formatter = new Intl.NumberFormat(document.documentElement.lang);
+    for (const [label,count] of Object.entries(rows)) {
+      const cell = document.createElement('div');
+      cell.className = 'ocs-card';
+      const term = document.createElement('dt');
+      const value = document.createElement('dd');
+      const plainLabel = label.startsWith('events.category.') ? label.split('.').at(-1) : label;
+      locale.text(term, label, plainLabel[0].toUpperCase() + plainLabel.slice(1));
+      value.textContent = formatter.format(count);
+      cell.append(term,value);
+      metrics.append(cell);
+    }
+    locale.text(status, '');
+  } catch {
+    locale.text(status, 'Preparedness metrics are unavailable. Reload to retry.');
+  }
 }
 
 /**

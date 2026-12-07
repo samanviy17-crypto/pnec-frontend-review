@@ -1029,7 +1029,7 @@ class HelperBot {
     const message = locale?.t('speech.noVoice', fallback, {language}) || fallback.replace('{language}', language);
     this._setStatus('idle', message);
     if (announcement.textContent !== message) {
-      announcement.lang = locale?.language === 'es' ? 'es-US' : 'en-US';
+      announcement.lang = document.documentElement.lang || 'en-US';
       announcement.textContent = message;
     }
   }

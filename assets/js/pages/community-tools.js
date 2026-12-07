@@ -233,20 +233,85 @@
 
   async function weekly(parent) {
     const node = section(parent, 'This week: preparedness and community learning');
-    const data = await api('/preparedness/weekly');
+    node.id = 'weekly-preparedness';
+    if (location.hash === '#weekly-preparedness') node.scrollIntoView();
+    const data = await api('/preparedness/weekly?lang=' + encodeURIComponent(locale.language));
     el('p', `Week of ${data.week_start} · ${data.risk_available ? `${data.threat} focus${data.risk_is_stale ? ' (cached risk data)' : ''}` : 'Live risk data unavailable; showing general preparedness tips.'}`, node);
-    data.tips.forEach(t => {const card = el('article', undefined, node); el('h3', t.title, card, false); el('p', t.body, card, false);});
+    for (const tip of data.tips) {
+      const card = el('article', undefined, node);
+      el('h3', tip.title, card, false).lang = tip.language || 'en';
+      el('p', tip.body, card, false).lang = tip.language || 'en';
+      if (typeof tip.source_url === 'string' && /^https:\/\//i.test(tip.source_url)) {
+        el('a', 'Tip source', card).href = tip.source_url;
+      }
+    }
     if (!data.events.length) el('p', 'No community learning events scheduled for the next seven days.', node);
     data.events.forEach(e => {const card = el('article', undefined, node); el('h3', e.title, card, false); el('p', `${new Date(e.date).toLocaleString()} · ${e.location || ''}`, card); el('p', e.description || '', card, false);});
   }
 
   async function tipsAdmin(parent) {
     if (!staff()) return;
-    const node = section(parent, 'Publish weekly preparedness tips');
-    const f = form(node, 'Publish tip', async data => {await api('/preparedness/weekly', 'POST', data); f.reset();});
-    field(f, 'title', 'Title', 'text', {max:200}); field(f, 'body', 'Tip', 'textarea', {max:3000});
-    field(f, 'week_start', 'Week starting Monday', 'date');
-    field(f, 'threat', 'Show when this threat is active', 'select', {choices:[['general','General'],['fire','Wildfire'],['flood','Flood'],['heat','Heat']]}); f.finish();
+    const endpoint = '/preparedness/weekly/manage';
+    const node = section(parent, 'Manage weekly preparedness tips');
+    const list = el('div', undefined, node);
+    const editor = el('div', undefined, node);
+    const languages = [['es','Español'],['hi','हिन्दी'],['ko','한국어'],['ar','العربية'],['zh','普通话']];
+    const threats = [['general','General'],['fire','Wildfire'],['flood','Flood'],['heat','Heat']];
+
+    function showEditor(tip = {}) {
+      editor.replaceChildren();
+      const f = form(editor, 'Save weekly tip', async data => {
+        const translations = {};
+        for (const [lang] of languages) {
+          const title = data[lang + '-title'].trim();
+          const body = data[lang + '-body'].trim();
+          if (title || body) translations[lang] = {title,body};
+          delete data[lang + '-title'];
+          delete data[lang + '-body'];
+        }
+        data.translations = translations;
+        data.published = data.published === 'published';
+        const saved = await api(tip.id ? endpoint + '/' + tip.id : '/preparedness/weekly',
+          tip.id ? 'PATCH' : 'POST', data);
+        tip = saved;
+        try { await refresh(); }
+        catch { locale.text(status(list), 'Saved. Reload to refresh the weekly tip list.'); }
+      });
+      f.className = 'pnec-preparedness-form';
+      field(f, 'title', 'Title', 'text', {max:200, value:tip.title || ''});
+      field(f, 'body', 'Tip', 'textarea', {max:3000, value:tip.body || ''});
+      field(f, 'week_start', 'Week starting Monday', 'date', {value:tip.week_start || ''});
+      field(f, 'threat', 'Show when this threat is active', 'select', {choices:threats, value:tip.threat || 'general'});
+      field(f, 'published', 'Publishing status', 'select', {
+        choices:[['draft','Draft'],['published','Publish in selected week']], value:tip.published ? 'published' : 'draft'
+      });
+      field(f, 'source_url', 'HTTPS guidance source', 'url', {max:500, required:false, value:tip.source_url || ''});
+      for (const [lang,name] of languages) {
+        const title = field(f, lang + '-title', name + ' · Title', 'text',
+          {max:200, required:false, value:tip.translations?.[lang]?.title || ''});
+        const body = field(f, lang + '-body', name + ' · Tip', 'textarea',
+          {max:3000, required:false, value:tip.translations?.[lang]?.body || ''});
+        title.lang = body.lang = lang;
+        title.dir = body.dir = 'auto';
+      }
+      f.finish();
+    }
+
+    async function refresh() {
+      const {tips} = await api(endpoint);
+      list.replaceChildren();
+      button(list, 'Create weekly tip', () => showEditor());
+      for (const tip of tips) {
+        const row = el('article', undefined, list);
+        el('h3', tip.title, row, false);
+        el('p', tip.week_start + ' · ' + locale.t(tip.published ? 'Publish in selected week' : 'Draft'), row, false);
+        button(row, 'Edit weekly tip', () => {
+          showEditor(tip);
+          editor.querySelector('input').focus();
+        });
+      }
+    }
+    await refresh();
   }
 
   async function feedback(parent) {

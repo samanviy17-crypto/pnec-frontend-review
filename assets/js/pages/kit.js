@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', initKitPage);
  * 2. Render all categories
  * 3. Update progress bar
  * 4. Bind click handlers
- * 5. Bind print and share buttons
+ * 5. Bind sharing and reset buttons
  */
 function initKitPage() {
   if (!document.getElementById('kit-categories-grid')) return;
@@ -194,15 +194,13 @@ function updateProgress() {
 }
 
 /**
- * Purpose: Bind the print and share kit action buttons.
+ * Purpose: Bind sharing and reset actions.
  * @returns {void}
  */
 function bindKitActions() {
-  const printBtn = document.getElementById('kit-print-btn');
   const shareBtn = document.getElementById('kit-share-btn');
   const resetBtn = document.getElementById('kit-reset-btn');
 
-  if (printBtn) printBtn.addEventListener('click', () => window.print());
   if (shareBtn) shareBtn.addEventListener('click', handleShareKit);
   if (resetBtn) resetBtn.addEventListener('click', handleResetKit);
 }

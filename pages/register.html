@@ -97,8 +97,7 @@ body_class: inner-page auth-page-body
      
 
       <!-- Tabs -->
-      <div class="auth-tabs" role="tablist" aria-label="Choose action" data-active="login">
-        <span class="auth-tab-pill" aria-hidden="true"></span>
+      <div class="auth-tabs" role="tablist" aria-label="Choose action">
         <button id="auth-tab-login"    class="auth-tab is-active" role="tab" aria-selected="true"  aria-controls="pane-login"    data-pane="login">Login</button>
         <button id="auth-tab-register" class="auth-tab"           role="tab" aria-selected="false" aria-controls="pane-register" data-pane="register">Create account</button>
       </div>
@@ -217,7 +216,7 @@ body_class: inner-page auth-page-body
 
       <p class="auth-help-foot">
         Need a hand? <a href="{{ '/pages/contact.html' | relative_url }}">Reach out to a PNEC volunteer</a>
-        <span class="auth-divider-dot">·</span>
+        <span class="auth-divider-dot" aria-hidden="true"></span>
         <a href="{{ '/pages/about.html' | relative_url }}">About PNEC</a>
       </p>
 
@@ -229,13 +228,11 @@ body_class: inner-page auth-page-body
 (function () {
   'use strict';
 
-  const tabsEl  = document.querySelector('.auth-tabs');
   const tabBtns = document.querySelectorAll('.auth-tab');
   const panes   = document.querySelectorAll('.auth-pane');
 
   function switchPane(name) {
     if (name !== 'login' && name !== 'register') name = 'login';
-    tabsEl.setAttribute('data-active', name);
     tabBtns.forEach(b => {
       const active = b.dataset.pane === name;
       b.classList.toggle('is-active', active);

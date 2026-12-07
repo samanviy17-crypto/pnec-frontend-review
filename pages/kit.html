@@ -16,7 +16,7 @@ description: "Build and track your family's go-bag for wildfires, earthquakes, a
 
 <div class="kit-page">
 
-  <div id="kit-progress-container" class="kit-progress" aria-label="Kit completion progress">
+  <div id="kit-progress-container" class="kit-progress" role="group" aria-label="Kit completion progress">
     <div class="kit-progress-label">
       <span>Your Kit is&nbsp;</span><span id="kit-progress-pct" class="kit-progress-pct">0%</span><span>&nbsp;Complete</span>
     </div>
@@ -34,9 +34,7 @@ description: "Build and track your family's go-bag for wildfires, earthquakes, a
   </div>
 
   <div class="kit-actions">
-    <button id="kit-print-btn" class="btn btn-outline">
-      🖨 Print Checklist
-    </button>
+    <button type="button" id="kit-print-btn" class="ocs-button" data-print-checklist data-i18n="Print Checklist">Print Checklist</button>
     <button id="kit-share-btn" class="btn btn-outline">
       🔗 Share Link
     </button>
@@ -56,3 +54,5 @@ description: "Build and track your family's go-bag for wildfires, earthquakes, a
 <script src="{{ '/assets/js/utils/kit-storage.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/ui/kit-ui.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/pages/kit.js' | relative_url }}"></script>
+
+{% include print-checklist.html %}

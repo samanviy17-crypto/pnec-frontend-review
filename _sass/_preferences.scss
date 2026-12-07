@@ -49,8 +49,8 @@ body.pnec-site {
   .ocs__prefs-swatch-bar { width: 55%; height: 5px; border-radius: $radius-xxs; background: var(--sample-accent); }
   .pnec-mini-line { width: 80%; height: 3px; background: var(--sample-text); }
   .ocs__prefs-swatch-name { display: block; overflow-wrap: anywhere; padding: $spacing-xxs $spacing-sm $spacing-xxs 0; font: 700 1em/1.4 var(--pnec-font); }
-  .pnec-theme-selected { display: none; position: absolute; right: $spacing-sm; bottom: $spacing-sm; color: var(--pnec-accent); font-weight: 700; }
-  .ocs__prefs-swatch[aria-pressed="true"] .pnec-theme-selected { display: inline; }
+  .pnec-theme-selected { display: none; position: absolute; right: $spacing-sm; bottom: $spacing-sm; width: .45em; height: .75em; border: solid var(--pnec-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .ocs__prefs-swatch[aria-pressed="true"] .pnec-theme-selected { display: inline-block; }
   .pnec-customize-layout { @include base-grid(2, $spacing-xl); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
   .pnec-preference-fields { @include base-grid(2, $spacing-lg); grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pnec-preference-card label { display: block; font-weight: 600; }

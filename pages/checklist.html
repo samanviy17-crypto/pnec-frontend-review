@@ -43,6 +43,7 @@ body_class: inner-page
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:12px;">
     <button type="button" class="checklist-reset-btn" onclick="pnecResetKit()">↺ Reset all</button>
     <button type="button" class="checklist-reset-btn" onclick="pnecRetryKit()">Retry account save</button>
+    <button type="button" class="ocs-button" data-print-checklist data-i18n="Print Checklist">Print Checklist</button>
     <a href="{{ '/' | relative_url }}" class="checklist-back-link">← Back to Home</a>
   </div>
 </div>
@@ -254,29 +255,36 @@ body_class: inner-page
     ITEMS.forEach(function(cat, ci) {
       var sec = document.createElement('div');
       sec.className = 'checklist-category';
+      sec.setAttribute('data-print-category', '');
 
-      var header = document.createElement('div');
+      var header = document.createElement('button');
+      header.type = 'button';
+      header.setAttribute('aria-expanded', 'true');
+      header.setAttribute('aria-controls', 'checklist-items-' + ci);
       header.className = 'checklist-cat-header open';
       var catChecked = cat.items.filter(function(i) { return state[i.id]; }).length;
       header.innerHTML = '<span class="checklist-cat-icon">' + cat.cat.split(' ')[0] + '</span>' +
-        '<span class="checklist-cat-name">' + cat.cat.split(' ').slice(1).join(' ') + '</span>' +
+        '<span class="checklist-cat-name" data-print-category-name>' + cat.cat.split(' ').slice(1).join(' ') + '</span>' +
         '<span class="checklist-cat-count" id="cat-count-' + ci + '">' + catChecked + ' / ' + cat.items.length + '</span>' +
-        '<span class="checklist-cat-chevron">▼</span>';
+        '<span class="checklist-cat-chevron" aria-hidden="true"></span>';
       header.addEventListener('click', function() {
-        this.classList.toggle('open');
-        items.classList.toggle('open');
+        const expanded = this.classList.toggle('open');
+        items.classList.toggle('open', expanded);
+        this.setAttribute('aria-expanded', String(expanded));
       });
 
       var items = document.createElement('div');
       items.className = 'checklist-items open';
+      items.id = 'checklist-items-' + ci;
       cat.items.forEach(function(item) {
         var row = document.createElement('label');
         row.className = 'checklist-item';
+        row.setAttribute('data-print-item', '');
         row.htmlFor = 'cb-' + item.id;
         row.innerHTML =
           '<input type="checkbox" id="cb-' + item.id + '"' + (state[item.id] ? ' checked' : '') + '>' +
           '<div class="checklist-item-body">' +
-            '<div class="checklist-item-label' + (state[item.id] ? ' checked' : '') + '" id="lbl-' + item.id + '">' + item.label + '</div>' +
+            '<div class="checklist-item-label' + (state[item.id] ? ' checked' : '') + '" id="lbl-' + item.id + '" data-print-item-name>' + item.label + '</div>' +
             '<div class="checklist-item-note">' + item.note + '</div>' +
           '</div>' +
           '<span class="checklist-item-qty">' + item.qty + '</span>';
@@ -330,3 +338,5 @@ body_class: inner-page
   };
 })();
 </script>
+
+{% include print-checklist.html %}
