@@ -224,14 +224,14 @@ try:
         language.locator('select[name=language]').select_option('tl')
         expect(language).to_contain_text('Baha: Mataas')
         expect(resident.locator('.community-tools')).to_contain_text('Flood preparedness this week')
-        feedback = area(resident,'Community FAQ feedback')
-        feedback.get_by_label('Search question').fill('water')
-        feedback.get_by_role('button',name='Search FAQs',exact=True).click()
+        feedback = area(resident,'Comentarios sobre las preguntas frecuentes de la comunidad')
+        feedback.get_by_label('Pregunta para buscar').fill('water')
+        feedback.get_by_role('button',name='Buscar en las preguntas frecuentes',exact=True).click()
         expect(feedback.get_by_role('button',name='Not helpful',exact=True).first).to_be_visible()
         feedback.get_by_role('button',name='Not helpful',exact=True).first.click()
         expect(feedback).to_contain_text('Thank you for your feedback.')
-        feedback.get_by_label('Your unanswered question (at least 10 characters)').fill('Where can my household join the next local training?')
-        feedback.get_by_role('button',name='Send question to staff',exact=True).click()
+        feedback.get_by_label('Su pregunta sin responder (al menos 10 caracteres)').fill('Where can my household join the next local training?')
+        feedback.get_by_role('button',name='Enviar pregunta al personal',exact=True).click()
         expect(feedback.get_by_role('status').last).to_have_text('Se guardaron los cambios.')
         resident.evaluate('''async () => {
             const helper = await import('/assets/js/chatbot/api.js');
@@ -246,7 +246,7 @@ try:
         expect(staff.locator('#questions-table')).to_contain_text('Where can my household join the next local training?')
         expect(staff.locator('.community-tools')).to_contain_text('1 not helpful out of 1 votes')
         resident.set_viewport_size({'width':390,'height':844})
-        expect(area(resident,'Community FAQ feedback').get_by_role('button',name='Search FAQs',exact=True)).to_be_visible()
+        expect(area(resident,'Comentarios sobre las preguntas frecuentes de la comunidad').get_by_role('button',name='Buscar en las preguntas frecuentes',exact=True)).to_be_visible()
         assert not resident.locator('.community-error').count(), 'Community tools reported an error'
         visit(resident,'/pages/checklist.html')
         spanish_plan = area(resident, 'El plan de su hogar')

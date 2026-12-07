@@ -362,7 +362,7 @@
       content.lang = lang;
       for (const [tag, value] of [['h3', text.title], ['p', text.body]]) {
         const child = el(tag, undefined, content);
-        if (authored) child.textContent = value;
+        if (authored) { child.lang = lang; child.textContent = value; }
         else locale.text(child, value);
       }
       const block = neighborhoods.find(n => String(n.id) === blockSelect.value);
@@ -389,12 +389,12 @@
       text.links.forEach((label,index) => {
         const p = el('p', undefined, content);
         const link = el('a', undefined, p);
-        if (authored) link.textContent = label;
+        if (authored) { link.lang = lang; link.textContent = label; }
         else locale.text(link, label);
         link.href = (window.PNEC_SITE_BASE || '') + paths[index];
       });
       const bot = el('p', undefined, content);
-      if (authored) bot.textContent = text.bot;
+      if (authored) { bot.lang = lang; bot.textContent = text.bot; }
       else locale.text(bot, 'helper.followsLanguage', 'Helper Bot follows the selected language.');
     };
     selector.addEventListener('change', () => {

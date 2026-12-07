@@ -695,7 +695,7 @@ function handleRegisterSubmit(event) {
     return;
   }
 
-  disableRegisterButton(submitBtn, 'Creating account…');
+  disableAuthButton(submitBtn, 'Creating account…');
 
   registerUser({ display_name: displayName, email, password, neighborhood_id })
     .then(data => handleRegisterSuccess(data.user))
@@ -747,7 +747,7 @@ function handleRegisterError(error, submitBtn) {
     ? 'An account with that email already exists.'
     : (error.message || getErrorMessage(error.type));
   showRegisterError(message);
-  enableRegisterButton(submitBtn, 'Create Account');
+  enableAuthButton(submitBtn, 'Create Account');
 }
 
 // ─── Local DOM helpers ────────────────────────────────────────────────────────
@@ -755,14 +755,14 @@ function handleRegisterError(error, submitBtn) {
 function showRegisterError(message) {
   const el = document.getElementById('register-error');
   if (!el) return;
-  el.textContent = message;
+  window.PNECLocale.text(el, message);
   el.style.display = 'block';
 }
 
 function showLoginError(message) {
   const el = document.getElementById('login-error');
   if (!el) return;
-  el.textContent = message;
+  window.PNECLocale.text(el, message);
   el.style.display = 'block';
 }
 
@@ -776,24 +776,16 @@ function hideRegisterError() {
   if (el) el.style.display = 'none';
 }
 
-function disableRegisterButton(btn, label) {
-  disableAuthButton(btn, label);
-}
-
-function enableRegisterButton(btn, label) {
-  enableAuthButton(btn, label);
-}
-
 function disableAuthButton(btn, label) {
   if (!btn) return;
   btn.disabled = true;
-  btn.textContent = label;
+  window.PNECLocale.text(btn, label);
 }
 
 function enableAuthButton(btn, label) {
   if (!btn) return;
   btn.disabled = false;
-  btn.textContent = label;
+  window.PNECLocale.text(btn, label);
 }
 
 function _readSessionUser() {
