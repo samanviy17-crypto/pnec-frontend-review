@@ -6,6 +6,8 @@ The [Phase 6 report](ISSUE-59-PHASE-6.md) records local localization, stylesheet
 
 The [Phase 7 report](ISSUE-59-PHASE-7.md) records the updated catalogs, authenticated and interactive tests, and the dispositions for the inherited cleanup candidates.
 
+The [Phase 8 report](ISSUE-59-PHASE-8.md) records protected localization, compatible error codes, Helper Bot focus and the candidate integration sequence.
+
 ## Consolidation
 
 Read-only PR metadata and local merge-base checks confirmed this history.

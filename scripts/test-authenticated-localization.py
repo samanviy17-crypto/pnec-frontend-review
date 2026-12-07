@@ -11,6 +11,7 @@ parser.add_argument('--base-url', required=True)
 parser.add_argument('--api-url', required=True)
 parser.add_argument('--roles', type=Path, required=True)
 parser.add_argument('--output', type=Path, required=True)
+parser.add_argument('--language', choices=('en','es','hi','ko','ar','zh'))
 args = parser.parse_args()
 base = args.base_url.rstrip('/') + '/'
 api = args.api_url.rstrip('/')
@@ -37,7 +38,7 @@ with sync_playwright() as play:
     marker = request.get(api + '/api/local-review').json()
     assert marker['disposable'] and marker['external_providers'] is False
     browser = play.chromium.launch()
-    for language in ('en', 'es', 'hi', 'ko', 'ar', 'zh'):
+    for language in ((args.language,) if args.language else ('en', 'es', 'hi', 'ko', 'ar', 'zh')):
         catalog = {} if language == 'en' else json.loads((root / '_data' / f'pnec_{language}.json').read_text())
         for role, account in accounts.items():
             context = browser.new_context(viewport={'width':1440, 'height':900}, reduced_motion='reduce')

@@ -18,6 +18,8 @@ The [Phase 6 report](ISSUE-59-PHASE-6.md) adds physical-device test instructions
 
 The [Phase 7 report](ISSUE-59-PHASE-7.md) links the safety-review drafts. Native readers should verify the new catalog copy, and qualified reviewers should compare each emergency draft with the original in its page context.
 
+The [Phase 8 reviewer instructions](ISSUE-59-PHASE-8-REVIEW.md) add role-specific decisions, the emergency translation index and physical-device checks.
+
 ## Calendar and localization details to review
 
 Calendar template links now use backend-derived UTC instants when available. An optional end time still defaults to one editable hour in the exported calendar entry. The existing Pacific wall-clock model resolves repeated autumn hours to the earlier occurrence. Scheduling the later occurrence requires an explicit storage and input design. New spring-forward hours that do not exist in Pacific time are rejected.
