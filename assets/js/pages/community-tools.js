@@ -335,31 +335,67 @@
   }
 
   async function language(parent) {
-    const node = section(parent, 'Preparedness information / Información / Impormasyon');
+    const node = section(parent, 'Preparedness information');
     const copy = {
       en: {title:'Emergency preparedness', body:'Review your household kit and evacuation plan. Find your neighborhood for local resources. Risk Watch displays wildfire, flood and heat levels. Follow official local emergency alerts and evacuation instructions.', risk:'Risk Watch', fire:'Wildfire', flood:'Flood', heat:'Heat', unavailable:'Live risk data unavailable.', links:['Household checklist','Neighborhood and evacuation resources','Preparedness resources'], bot:'Helper Bot will respond in English.'},
       es: {title:'Preparación para emergencias', body:'Revise el kit y el plan de evacuación de su hogar. Busque su vecindario para consultar los recursos locales. Risk Watch muestra los niveles de riesgo de incendio, inundación y calor. Siga las alertas oficiales locales y las instrucciones de evacuación.', risk:'Riesgos actuales', fire:'Incendio', flood:'Inundación', heat:'Calor', unavailable:'Los datos de riesgo actuales no están disponibles.', links:['Lista de preparación del hogar','Recursos del vecindario y de evacuación','Recursos de preparación'], bot:'Helper Bot responderá en español.'},
       tl: {title:'Paghahanda sa emerhensiya', body:'Suriin ang emergency kit at plano sa paglikas ng inyong sambahayan. Hanapin ang inyong kapitbahayan para sa lokal na impormasyon. Ipinapakita ng Risk Watch ang panganib ng sunog, baha at init. Sundin ang opisyal na lokal na mga alerto at tagubilin sa paglikas.', risk:'Kasalukuyang panganib', fire:'Sunog', flood:'Baha', heat:'Init', unavailable:'Hindi available ang kasalukuyang datos ng panganib.', links:['Checklist ng sambahayan','Impormasyon ng kapitbahayan at paglikas','Mga sanggunian sa paghahanda'], bot:'Sasagot ang Helper Bot sa Tagalog.'}
     };
     const i18n = await import('../chatbot/i18n.js');
-    const selector = field(node, 'language', 'Language / Idioma / Wika', 'select', {choices:[['en','English'],['es','Español'],['tl','Tagalog']], value:i18n.getLang() === 'tl' ? 'tl' : locale.language});
-    const blockSelect = field(node, 'selected_neighborhood', 'Neighborhood / Vecindario / Kapitbahayan', 'select', {
+    const languageNames = [['en','English'],['es','Español'],['hi','हिन्दी'],['ko','한국어'],['ar','العربية'],['zh','普通话'],['tl','Tagalog']];
+    const selector = field(node, 'language', 'Language', 'select', {
+      choices:languageNames, value:i18n.getLang() === 'tl' ? 'tl' : locale.language
+    });
+    for (const option of selector.options) if (option.value) option.lang = option.value === 'tl' ? 'fil' : option.value;
+    const blockSelect = field(node, 'selected_neighborhood', 'Neighborhood', 'select', {
       required:false, value:user?.neighborhood_id || '', choices:neighborhoods.map(n => [n.id,n.name])
     });
     const content = el('div', undefined, node);
     let risk = null;
     const levels = {en:{LOW:'Low',MODERATE:'Moderate',HIGH:'High',CRITICAL:'Critical'},es:{LOW:'Bajo',MODERATE:'Moderado',HIGH:'Alto',CRITICAL:'Crítico'},tl:{LOW:'Mababa',MODERATE:'Katamtaman',HIGH:'Mataas',CRITICAL:'Kritikal'}};
     const render = () => {
-      const lang = selector.value || 'en', text = copy[lang]; content.replaceChildren(); content.lang = lang;
-      el('h3', text.title, content, false); el('p', text.body, content, false);
+      const lang = selector.value || 'en';
+      const authored = copy[lang];
+      const translate = value => authored ? value : locale.t(value);
+      const text = authored || copy.en;
+      content.replaceChildren();
+      content.lang = lang;
+      for (const [tag, value] of [['h3', text.title], ['p', text.body]]) {
+        const child = el(tag, undefined, content);
+        if (authored) child.textContent = value;
+        else locale.text(child, value);
+      }
       const block = neighborhoods.find(n => String(n.id) === blockSelect.value);
       if (block) {
-        const labels = {en:['Neighborhood','Evacuation zone','Coordinator','Not listed'],es:['Vecindario','Zona de evacuación','Coordinador','No indicado'],tl:['Kapitbahayan','Sona ng paglikas','Koordinator','Walang nakalista']}[lang];
-        el('p', `${labels[0]}: ${block.name}. ${labels[1]}: ${block.zone || labels[3]}. ${labels[2]}: ${block.coordinator_name || labels[3]} ${block.coordinator_email || ''}`, content);
+        const labels = ({en:['Neighborhood','Evacuation zone','Coordinator','Not listed'],es:['Vecindario','Zona de evacuación','Coordinador','No indicado'],tl:['Kapitbahayan','Sona ng paglikas','Koordinator','Walang nakalista']}[lang] || ['Neighborhood','Evacuation zone','Coordinator','Not listed']).map(translate);
+        const line = el('p', undefined, content);
+        for (const [label, value] of [
+          [labels[0], block.name], [labels[1], block.zone || labels[3]],
+          [labels[2], [block.coordinator_name || labels[3], block.coordinator_email].filter(Boolean).join(' ')],
+        ]) {
+          line.append(label, ': ');
+          el('bdi', value, line, false);
+          line.append(' · ');
+        }
+        line.lastChild.remove();
       }
-      el('p', risk ? `${text.risk}: ${text.fire}: ${levels[lang][risk.fire_level] || '—'}; ${text.flood}: ${levels[lang][risk.flood_level] || '—'}; ${text.heat}: ${levels[lang][risk.heat_level] || '—'}. ${risk.updated_at || ''}${risk.is_stale ? ' (cached)' : ''}` : text.unavailable, content);
+      const riskLevels = levels[lang] || levels.en;
+      const riskLabel = hazard => translate(riskLevels[risk[hazard + '_level']] || '—');
+      const riskLine = risk
+        ? `${translate(text.risk)}: ${translate(text.fire)}: ${riskLabel('fire')}; ${translate(text.flood)}: ${riskLabel('flood')}; ${translate(text.heat)}: ${riskLabel('heat')}. ${risk.updated_at || ''}${risk.is_stale ? ' (' + translate('Cached') + ')' : ''}`
+        : translate(text.unavailable);
+      el('p', riskLine, content, false);
       const paths = ['/pages/checklist.html','/pages/find-your-neighborhood.html','/pages/preparedness-resources.html'];
-      text.links.forEach((label,index) => {const p = el('p', undefined, content); const a = el('a', label, p); a.href = (window.PNEC_SITE_BASE || '') + paths[index];}); el('p', text.bot, content);
+      text.links.forEach((label,index) => {
+        const p = el('p', undefined, content);
+        const link = el('a', undefined, p);
+        if (authored) link.textContent = label;
+        else locale.text(link, label);
+        link.href = (window.PNEC_SITE_BASE || '') + paths[index];
+      });
+      const bot = el('p', undefined, content);
+      if (authored) bot.textContent = text.bot;
+      else locale.text(bot, 'helper.followsLanguage', 'Helper Bot follows the selected language.');
     };
     selector.addEventListener('change', () => {
       const language = selector.value || 'en';

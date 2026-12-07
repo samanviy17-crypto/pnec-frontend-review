@@ -1,5 +1,7 @@
 # Issue #59 local release candidate
 
+The [Phase 5 evidence report](ISSUE-59-PHASE-5.md) records the newer local localization, per-language voice preferences and extended SQLite restore.
+
 ## Consolidation
 
 Read-only PR metadata and local merge-base checks confirmed this history.
@@ -15,7 +17,7 @@ The stacked head already contains all earlier Phase 1–3 changes. There was no 
 ## Proposed integration and release sequence
 
 1. Obtain the approvals in the [review packet](ISSUE-59-REVIEW-PACKET.md). Review and test the local delta on top of the existing drafts after publication is authorized.
-2. Review frontend #8 first, then retarget stacked frontend #9 to main once the Phase 1 commits are reachable there. Review backend #3 independently against main. Preserve commit ancestry or explicitly rebase the frontend stack before retargeting if the Phase 1 integration strategy rewrites ancestry.
+2. Review frontend #8 first, then retarget stacked frontend #9 to main once the Phase 1 commits are reachable there. Review backend #3 independently against main. The draft references are [frontend #8](https://github.com/samanviy17-crypto/pnec-frontend-review/pull/8), [frontend #9](https://github.com/samanviy17-crypto/pnec-frontend-review/pull/9), and [backend #3](https://github.com/samanviy17-crypto/pnec-backend-review/pull/3). Preserve commit ancestry or explicitly rebase the frontend stack before retargeting if the Phase 1 integration strategy rewrites ancestry.
 3. Rehearse the exact approved backend commit against a new copy of the verified production SQLite and uploads backup under operator control. Back up and verify both stores. Confirm the approved commit SHA, read-only readiness preflight, and deployment schema expectation together. Production build scripts currently expect `0003_events_calendar`; advancing that gate requires coordinated release approval.
 4. Run the approved backend migration and deploy the backend before publishing a frontend that depends on account themes, event promotion, or the weekly editor. Verify readiness, auth, checklist persistence, calendar, and weekly feeds against the approved synthetic checks.
 5. In an application-only rollback, revert the frontend first. Use an older backend on the migrated schema only if the operator proves compatibility with its readiness gate. For a database rollback, quiesce writers, preserve the post-upgrade DB and uploads for reconciliation, restore the verified pre-upgrade backup into a separate target, and restart the matching previous backend. Confirm record/relationship checks and readiness before reopening traffic. Writes made after the backup require an explicit recovery decision.

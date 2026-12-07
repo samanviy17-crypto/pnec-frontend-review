@@ -62,11 +62,11 @@ The snapshot column is the read-only Issue #59 state. The candidate column recon
 | Add Korean. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
 | Add Arabic. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
 | Add Mandarin Chinese. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
-| Translate navigation, buttons, forms, settings, and interface messages. | Open | Expanded all six locale paths for major controls. Remaining legacy English corpus, editorial review and native-language sign-off are pending. |
+| Translate navigation, buttons, forms, settings, and interface messages. | Open | [Phase 5](ISSUE-59-PHASE-5.md) reduced marked English fallbacks in every non-English locale. Legacy and dynamic gaps and native review remain. |
 | Support right-to-left layouts for Arabic. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
-| Expand available audio-reader languages and voices. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
+| Expand available audio-reader languages and voices. | Open | Phase 5 verifies per-language selection, reload and reset. Physical-device voice availability remains open. |
 | Allow users to select available browser voices for the active language | Checked | Verified previously — see Issue #59 evidence |
-| Ensure text-to-speech follows the selected language. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
+| Ensure text-to-speech follows the selected language. | Open | Phase 5 verifies per-language preferences in browser fixtures. Audible speech and assistive technology remain open. |
 | Ensure Helper Bot speech supports the selected language where available. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
 | Provide fallback messaging for unavailable browser voices in read-aloud and Helper Bot | Checked | Verified previously — see Issue #59 evidence |
 | Verify missing-voice behavior across supported devices and additional languages. | Open | Simulated voice compatibility across three engines. Installed OS voices and human listening checks require devices. |
@@ -168,11 +168,11 @@ The snapshot column is the read-only Issue #59 state. The candidate column recon
 | Test new database models and migrations. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
 | Verify existing production data is preserved. | Open | Synthetic migration comparison passed for original tables and foreign keys. Actual production rows were outside the authorized scope. |
 | Test desktop and mobile functionality. | Open | Local Phase 1–3 regression or documentation evidence; see results |
-| Test themes, languages, and audio-reader functionality. | Open | Local Phase 1–3 regression or documentation evidence; see results |
+| Test themes, languages, and audio-reader functionality. | Open | Phase 5 ran 1,242 cross-browser route checks, 103 axe configurations and speech fixtures. Physical listening checks remain. |
 | Test calendar integration and event banners. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
 | Test administrator and resident permissions. | Open | Local Phase 1–3 regression or documentation evidence; see results |
 | Capture before-and-after screenshots. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
-| Verify database backups and rollback procedures before production deployment. | Open | Candidate SQLite backup/restore and previous backend rollback rehearsed with synthetic rows; actual production backup verification is an operator gate. |
+| Verify database backups and rollback procedures before production deployment. | Open | Phase 5 verified both pre-upgrade rollback restores and post-upgrade persistence restores using synthetic records. Production backups remain an operator gate. |
 | Verify production functionality after approved deployment. | Open | Open — acceptance or further work required |
 | Update project documentation. | Open | Local Phase 1–3 regression or documentation evidence; see results |
 | Obtain required team reviews and approvals. | Open | Open — acceptance or further work required |

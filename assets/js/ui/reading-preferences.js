@@ -19,16 +19,23 @@
   }
   function availableVoices() {
     const select=document.getElementById('speech-voice');if(!select || !supported)return;
-    const value=select.value || settings().voice;
+    const value=settings().voices[locale.language] || '';
     select.replaceChildren(new Option(locale.t('Automatic compatible voice'),''));
     const matching = compatibleVoices(locale.language);
     matching.forEach(voice=>{select.add(new Option(`${voice.name} (${voice.lang})`,voice.voiceURI));});
     if ([...select.options].some(option=>option.value===value))select.value=value;
     if (!active) status(matching.length ? '' : 'No compatible voice is available.');
   }
-  function formSettings() {
-    const form=document.getElementById('pnec-audio-form');
-    return form?{enabled:form.elements.enabled.checked,voice:form.elements.voice.value || (!compatibleVoices(locale.language).some(voice => voice.voiceURI === settings().voice) ? settings().voice : ''),rate:+form.elements.rate.value,pitch:+form.elements.pitch.value,volume:+form.elements.volume.value}:settings();
+  function formSettings(voiceChanged = false) {
+    const form = document.getElementById('pnec-audio-form');
+    const previous = settings();
+    if (!form) return previous;
+    const voices = {...previous.voices};
+    if (voiceChanged || form.elements.voice.value) voices[locale.language] = form.elements.voice.value;
+    return {
+      enabled:form.elements.enabled.checked, voice:form.elements.voice.value, voices,
+      rate:+form.elements.rate.value, pitch:+form.elements.pitch.value, volume:+form.elements.volume.value,
+    };
   }
   const languageOf = element => element?.closest('[lang]')?.lang || document.documentElement.lang || 'en';
   const baseLanguage = language => {
@@ -66,7 +73,7 @@
       const utterance = new SpeechSynthesisUtterance(chunk.text);
       const voices = compatibleVoices(chunk.lang);
       if (!voices.length) { stop(false); noVoice(chunk.lang); return; }
-      const voice = voices.find(voice => voice.voiceURI === audio.voice)
+      const voice = voices.find(voice => voice.voiceURI === audio.voices[baseLanguage(chunk.lang)])
         || voices.find(voice => /^(es-(mx|us)|en-us)$/i.test(voice.lang))
         || voices.find(voice => voice.default) || voices[0];
       utterance.voice = voice;
@@ -164,9 +171,9 @@
     form.addEventListener('input',()=>{
       ['rate','pitch','volume'].forEach(name=>{const input=form.elements[name];document.getElementById(`speech-${name}-value`).textContent=name==='volume'?Math.round(input.value*100)+'%':input.value+(name==='rate'?'×':'');});
     });
-    form.addEventListener('change',()=>{preferences.update({audio:formSettings()},'audio-status');});
+    form.addEventListener('change',event=>{preferences.update({audio:formSettings(event.target.name === 'voice')},'audio-status');});
     form.addEventListener('submit',event=>{event.preventDefault();preferences.update({audio:formSettings()},'audio-status');});
-    form.addEventListener('reset',event=>{event.preventDefault();stop();preferences.update({audio:{enabled:false,voice:'',rate:1,pitch:1,volume:1}},'audio-status');syncForm();});
+    form.addEventListener('reset',event=>{event.preventDefault();stop();preferences.update({audio:{enabled:false,voice:'',voices:{},rate:1,pitch:1,volume:1}},'audio-status');syncForm();});
   });
   window.addEventListener('pnec:appearance-changed',()=>{updateButtons();syncSample();});
   window.addEventListener('pnec:language-changed',()=>{selectedRange=null;if(active)stop(false);availableVoices();});

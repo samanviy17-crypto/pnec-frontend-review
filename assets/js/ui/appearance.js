@@ -3,7 +3,7 @@
 (() => {
   const key = 'pnec_appearance_v1';
   // A missing scheme is light. Only a saved, explicit system setting follows the OS.
-  const defaults = {savedThemes:[],primaryColor:'',secondaryColor:'',theme:'light',preset:'site-default',background:'plain',font:'sans',size:'standard',button:'rounded',spacing:false,motion:false,bgColor:'',textColor:'',accentColor:'',language:'en',audio:{enabled:false,voice:'',rate:1,pitch:1,volume:1}};
+  const defaults = {savedThemes:[],primaryColor:'',secondaryColor:'',theme:'light',preset:'site-default',background:'plain',font:'sans',size:'standard',button:'rounded',spacing:false,motion:false,bgColor:'',textColor:'',accentColor:'',language:'en',audio:{enabled:false,voice:'',voices:{},rate:1,pitch:1,volume:1}};
   const presets = ['site-default','midnight','light','green','sepia','cyberpunk','ocean','sunset'];
   const choices = {theme:['system','light','dark'],preset:presets,background:['plain','soft','grid'],font:['sans','serif','mono'],size:['standard','large','extra'],button:['rounded','square','pill'],language:window.PNECLocale.languages};
   const root = document.documentElement;
@@ -27,6 +27,13 @@
     }
     const a = value.audio;
     if (a && typeof a === 'object') clean.audio = {enabled:a.enabled === true,voice:typeof a.voice === 'string' ? a.voice.slice(0,200) : '',rate:numeric(a.rate,.5,2,1),pitch:numeric(a.pitch,.5,2,1),volume:numeric(a.volume,0,1,1)};
+    if (a?.voices && typeof a.voices === 'object') {
+      clean.audio.voices = Object.fromEntries(choices.language
+        .filter(lang => typeof a.voices[lang] === 'string')
+        .map(lang => [lang,a.voices[lang].slice(0,200)]));
+    } else {
+      clean.audio.voices = clean.audio.voice ? {[clean.language]:clean.audio.voice} : {};
+    }
     return clean;
   }
   let current;
