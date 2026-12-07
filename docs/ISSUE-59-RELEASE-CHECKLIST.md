@@ -62,8 +62,8 @@ The snapshot column is the read-only Issue #59 state. The candidate column recon
 | Add Korean. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
 | Add Arabic. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
 | Add Mandarin Chinese. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
-| Translate navigation, buttons, forms, settings, and interface messages. | Open | [Phase 5](ISSUE-59-PHASE-5.md) reduced marked English fallbacks in every non-English locale. Legacy and dynamic gaps and native review remain. |
-| Support right-to-left layouts for Arabic. | Open | Phase 2 tested in browser/axe fixtures; native copy and device/assistive-tech checks remain |
+| Translate navigation, buttons, forms, settings, and interface messages. | Open | [Phase 6](ISSUE-59-PHASE-6.md) verified 322 fewer desktop route-and-locale fallbacks. Remaining first-party strings, protected states and native review stay open. |
+| Support right-to-left layouts for Arabic. | Open | The three-engine route matrix and 40-route localization scans verified desktop, tablet and mobile RTL. Physical-device and assistive-technology checks remain. |
 | Expand available audio-reader languages and voices. | Open | Phase 5 verifies per-language selection, reload and reset. Physical-device voice availability remains open. |
 | Allow users to select available browser voices for the active language | Checked | Verified previously — see Issue #59 evidence |
 | Ensure text-to-speech follows the selected language. | Open | Phase 5 verifies per-language preferences in browser fixtures. Audible speech and assistive technology remain open. |
@@ -77,17 +77,17 @@ The snapshot column is the read-only Issue #59 state. The candidate column recon
 | Issue item | Snapshot | Reconciled status |
 | --- | --- | --- |
 | Audit the existing Role-Based Access Control implementation. | Open | Phase 2 protections tested; existing Events production guard verified by prior release |
-| Verify resident, volunteer, coordinator, and administrator permissions. | Open | Open — acceptance or further work required |
+| Verify resident, volunteer, coordinator, and administrator permissions. | Open | Tested guests and all four stored roles. Volunteer signup uses an authenticated resident account. Separate role policy needs Dylan and Rhudra. |
 | Enforce administrator authorization on backend event writes | Checked | Phase 2 protections tested; existing Events production guard verified by prior release |
-| Verify backend enforcement across the full role and operation matrix. | Open | Focused application and browser role regression verified independently. Proposed policy changes and full environment review require role-owner agreement. |
+| Verify backend enforcement across the full role and operation matrix. | Open | [Phase 6](ISSUE-59-PHASE-6.md) extends application tests for all four stored roles and guest. Volunteer is an activity, and a separate permission role needs stakeholder agreement. |
 | Verify administrative dashboard functionality. | Open | Role-gated dashboard access, staffing tools, CPT aggregates and weekly editor exercised locally. Final operator acceptance remains. |
 | Verify event and announcement management permissions. | Open | Phase 2 protections tested; existing Events production guard verified by prior release |
 | Test unauthorized access attempts. | Open | Phase 2 protections tested; existing Events production guard verified by prior release |
 | Ensure credentials and private account information are never committed to GitHub. | Open | Open — acceptance or further work required |
 | Coordinate RBAC improvements with Dylan and Rhudra. | Open | Open — acceptance or further work required |
-| Verify whether Terri already has an administrator account. | Open | Open — acceptance or further work required |
-| Verify whether Toby already has an administrator account. | Open | Open — acceptance or further work required |
-| Securely provision authorized administrator accounts if needed. | Open | Open — acceptance or further work required |
+| Verify whether Terri already has an administrator account. | Open | Authorized production operator verification required. |
+| Verify whether Toby already has an administrator account. | Open | Authorized production operator verification required. |
+| Securely provision authorized administrator accounts if needed. | Open | Account-owner and production-operator approval required. |
 
 ## Weekly Preparedness Tips
 
@@ -113,34 +113,34 @@ The snapshot column is the read-only Issue #59 state. The candidate column recon
 | Preserve checklist categories and checked items when printing. | Checked | Phase 2 tested print or persistence; existing production persistence evidence |
 | Verify printing on desktop and mobile. | Checked | Phase 2 tested print or persistence; existing production persistence evidence |
 | Verify checklist save and retrieval using the guest and authenticated implementation and existing persistence evidence | Checked | Phase 2 tested print or persistence; existing production persistence evidence |
-| Repeat guest reload and authorized synthetic-account save and retrieval checks on desktop and mobile. | Open | Open — acceptance or further work required |
+| Repeat guest reload and authorized synthetic-account save and retrieval checks on desktop and mobile. | Open | Prior release candidate verified guest reload and authenticated cross-context persistence in three browsers. Phase 6 release regressions passed against disposable data. |
 
 ## Social Media Integration
 
 | Issue item | Snapshot | Reconciled status |
 | --- | --- | --- |
-| Identify social media platforms used by PNEC. | Open | Open — separate social platform scope and approval |
-| Research official APIs and their requirements. | Open | Open — separate social platform scope and approval |
-| Investigate publishing events, announcements, and preparedness tips. | Open | Open — separate social platform scope and approval |
+| Identify social media platforms used by PNEC. | Open | Local Contact page links Facebook, LinkedIn and X. Account control still requires owner confirmation. |
+| Research official APIs and their requirements. | Open | [Provider documentation review](ISSUE-59-CPT-AND-SOCIAL.md#social-api-research) records API scope, access, restrictions and available pricing. |
+| Investigate publishing events, announcements, and preparedness tips. | Open | [Copy-only preview proposal](ISSUE-59-CPT-AND-SOCIAL.md#social-api-research) awaits workflow, account ownership and editorial approval. |
 | Create an administrator-controlled publishing workflow. | Open | Open — separate social platform scope and approval |
 | Include post previews and explicit approval before publishing. | Open | Open — separate social platform scope and approval |
 | Include links back to the PNEC website. | Open | Open — separate social platform scope and approval |
 | Securely handle API credentials and authorization tokens. | Open | Open — separate social platform scope and approval |
-| Document platform restrictions, costs, and required permissions. | Open | Open — separate social platform scope and approval |
+| Document platform restrictions, costs, and required permissions. | Open | [Research](ISSUE-59-CPT-AND-SOCIAL.md#social-api-research) records public limits and pricing. Account-specific terms need operator confirmation. |
 | Obtain organizational approval before connecting or posting to real accounts. | Open | Open — separate social platform scope and approval |
 
 ## CPT & Data Plan
 
 | Issue item | Snapshot | Reconciled status |
 | --- | --- | --- |
-| Verify that the existing CPT evaluation and data plan cover current features. | Open | Open — acceptance or further work required |
-| Document meaningful lists, parameters, procedures, sequencing, selection, and iteration. | Open | Open — acceptance or further work required |
-| Document inputs, outputs, data storage, and processing. | Open | Open — acceptance or further work required |
+| Verify that the existing CPT evaluation and data plan cover current features. | Open | [CPT evidence](ISSUE-59-CPT-AND-SOCIAL.md#cpt-data-and-implementation) maps real models and APIs to tests. Individual issue attribution needs source records. |
+| Document meaningful lists, parameters, procedures, sequencing, selection, and iteration. | Open | [CPT evidence](ISSUE-59-CPT-AND-SOCIAL.md#cpt-data-and-implementation) identifies Events validation and aggregate procedures and collection processing. |
+| Document inputs, outputs, data storage, and processing. | Open | [CPT evidence](ISSUE-59-CPT-AND-SOCIAL.md#cpt-data-and-implementation) records schema, endpoints, inputs and outputs. |
 | Collect calendar event counts. | Checked | Phase 2 database-backed metrics and Phase 3 API documentation; no production collection |
 | Collect saved custom theme counts. | Checked | Phase 2 database-backed metrics and Phase 3 API documentation; no production collection |
-| Identify other useful, privacy-conscious data metrics. | Open | Open — acceptance or further work required |
+| Identify other useful, privacy-conscious data metrics. | Open | Existing event category and status breakdowns and total saved themes are documented. New production collection would require a reviewed purpose and privacy scope. |
 | Update the database model and API documentation as features change. | Open | Phase 2 database-backed metrics and Phase 3 API documentation; no production collection |
-| Identify each team member's individual CPT-worthy code contributions. | Open | Open — acceptance or further work required |
+| Identify each team member's individual CPT-worthy code contributions. | Open | Local Git and portfolio evidence verified where available. Individual contribution issues and team-member attribution remain to verify. |
 | Verify Joan's Database Models homework against actual PNEC models. | Open | Open — acceptance or further work required |
 | Ensure each team member can explain their own code without notes or assistance. | Open | Open — acceptance or further work required |
 | Prepare individual CPT demonstration evidence. | Open | Open — acceptance or further work required |
@@ -167,12 +167,12 @@ The snapshot column is the read-only Issue #59 state. The candidate column recon
 | Run backend regression tests. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
 | Test new database models and migrations. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
 | Verify existing production data is preserved. | Open | Synthetic migration comparison passed for original tables and foreign keys. Actual production rows were outside the authorized scope. |
-| Test desktop and mobile functionality. | Open | Local Phase 1–3 regression or documentation evidence; see results |
+| Test desktop and mobile functionality. | Open | [Phase 6](ISSUE-59-PHASE-6.md) passed the 1,242 route matrix at three widths and the interaction regressions. |
 | Test themes, languages, and audio-reader functionality. | Open | Phase 5 ran 1,242 cross-browser route checks, 103 axe configurations and speech fixtures. Physical listening checks remain. |
 | Test calendar integration and event banners. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
-| Test administrator and resident permissions. | Open | Local Phase 1–3 regression or documentation evidence; see results |
+| Test administrator and resident permissions. | Open | [Phase 6](ISSUE-59-PHASE-6.md) passed expanded backend role assertions and local authenticated browser release tests. |
 | Capture before-and-after screenshots. | Checked | Local Phase 1–3 regression or documentation evidence; see results |
 | Verify database backups and rollback procedures before production deployment. | Open | Phase 5 verified both pre-upgrade rollback restores and post-upgrade persistence restores using synthetic records. Production backups remain an operator gate. |
-| Verify production functionality after approved deployment. | Open | Open — acceptance or further work required |
-| Update project documentation. | Open | Local Phase 1–3 regression or documentation evidence; see results |
+| Verify production functionality after approved deployment. | Open | Deployment-dependent and outside this local task. |
+| Update project documentation. | Open | [Phase 6](ISSUE-59-PHASE-6.md) updates local release evidence, CPT, checklist and approval packet. |
 | Obtain required team reviews and approvals. | Open | Open — acceptance or further work required |

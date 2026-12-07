@@ -2,6 +2,8 @@
 
 The [Phase 5 evidence report](ISSUE-59-PHASE-5.md) records the newer local localization, per-language voice preferences and extended SQLite restore.
 
+The [Phase 6 report](ISSUE-59-PHASE-6.md) records local localization, stylesheet deduplication, authorization checks and updated CPT and social research.
+
 ## Consolidation
 
 Read-only PR metadata and local merge-base checks confirmed this history.

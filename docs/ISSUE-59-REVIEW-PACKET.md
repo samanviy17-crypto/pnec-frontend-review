@@ -14,6 +14,8 @@ The release candidate keeps the existing navigation categories, URLs, and access
 
 Phase 5 screenshots, migration evidence, qualified translation review and device checks are cross-referenced in the [Phase 5 evidence report](ISSUE-59-PHASE-5.md). Review generated emergency guidance in each translation and preserve the language boundaries for proper names and user-entered copy.
 
+The [Phase 6 report](ISSUE-59-PHASE-6.md) adds physical-device test instructions, [safety translation drafts](ISSUE-59-SAFETY-TRANSLATION-DRAFTS.md) and [provider research](ISSUE-59-CPT-AND-SOCIAL.md).
+
 ## Calendar and localization details to review
 
 Calendar template links now use backend-derived UTC instants when available. An optional end time still defaults to one editable hour in the exported calendar entry. The existing Pacific wall-clock model resolves repeated autumn hours to the earlier occurrence. Scheduling the later occurrence requires an explicit storage and input design. New spring-forward hours that do not exist in Pacific time are rejected.
