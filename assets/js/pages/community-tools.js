@@ -317,10 +317,15 @@
       });
       field(f, 'source_url', 'HTTPS guidance source', 'url', {max:500, required:false, value:tip.source_url || ''});
       for (const [lang,name] of languages) {
-        const title = field(f, lang + '-title', name + ' · Title', 'text',
+        const title = field(f, lang + '-title', '', 'text',
           {max:200, required:false, value:tip.translations?.[lang]?.title || ''});
-        const body = field(f, lang + '-body', name + ' · Tip', 'textarea',
+        const body = field(f, lang + '-body', '', 'textarea',
           {max:3000, required:false, value:tip.translations?.[lang]?.body || ''});
+        for (const [input, kind] of [[title, 'Title'], [body, 'Tip']]) {
+          locale.text(input.labels[0], 'weekly.translationField', '{language} · {kind}', () => ({
+            language: name, kind: locale.t(kind),
+          }));
+        }
         title.lang = body.lang = lang;
         title.dir = body.dir = 'auto';
       }
@@ -334,7 +339,9 @@
       for (const tip of tips) {
         const row = el('article', undefined, list);
         el('h3', tip.title, row, false);
-        el('p', tip.week_start + ' · ' + locale.t(tip.published ? 'Publish in selected week' : 'Draft'), row, false);
+        locale.text(el('p', undefined, row), 'weekly.listStatus', '{date} · {status}', () => ({
+          date: tip.week_start, status: locale.t(tip.published ? 'Publish in selected week' : 'Draft'),
+        }));
         button(row, 'Edit weekly tip', () => {
           showEditor(tip);
           editor.querySelector('input').focus();
