@@ -75,5 +75,16 @@
   "Print Checklist": "जाँच-सूची प्रिंट करें",
   "Checked": "चुना गया",
   "Unchecked": "नहीं चुना गया",
-  "Upcoming events": "आगामी कार्यक्रम"
+  "Upcoming events": "आगामी कार्यक्रम",
+  "Upcoming event": "आगामी कार्यक्रम",
+  "Feature on homepage": "मुखपृष्ठ पर दिखाएँ",
+  "Tip source": "सुझाव का स्रोत",
+  "More weekly tips": "और साप्ताहिक सुझाव",
+  "Manage weekly preparedness tips": "साप्ताहिक तैयारी सुझाव प्रबंधित करें",
+  "Create weekly tip": "साप्ताहिक सुझाव बनाएँ",
+  "Edit weekly tip": "साप्ताहिक सुझाव संपादित करें",
+  "Save weekly tip": "साप्ताहिक सुझाव सहेजें",
+  "Publishing status": "प्रकाशन की स्थिति",
+  "Draft": "मसौदा",
+  "Publish in selected week": "चुने हुए सप्ताह में प्रकाशित करें"
 }

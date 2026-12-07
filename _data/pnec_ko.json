@@ -75,5 +75,16 @@
   "Print Checklist": "체크리스트 인쇄",
   "Checked": "선택됨",
   "Unchecked": "선택되지 않음",
-  "Upcoming events": "예정된 행사"
+  "Upcoming events": "예정된 행사",
+  "Upcoming event": "다가오는 행사",
+  "Feature on homepage": "홈페이지에 추천 행사로 표시",
+  "Tip source": "팁 출처",
+  "More weekly tips": "주간 팁 더 보기",
+  "Manage weekly preparedness tips": "주간 대비 팁 관리",
+  "Create weekly tip": "주간 팁 작성",
+  "Edit weekly tip": "주간 팁 수정",
+  "Save weekly tip": "주간 팁 저장",
+  "Publishing status": "게시 상태",
+  "Draft": "초안",
+  "Publish in selected week": "선택한 주에 게시"
 }

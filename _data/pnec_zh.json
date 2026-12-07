@@ -75,5 +75,16 @@
   "Print Checklist": "打印清单",
   "Checked": "已勾选",
   "Unchecked": "未勾选",
-  "Upcoming events": "即将举行的活动"
+  "Upcoming events": "即将举行的活动",
+  "Upcoming event": "即将举行的活动",
+  "Feature on homepage": "在首页推荐",
+  "Tip source": "提示来源",
+  "More weekly tips": "更多每周提示",
+  "Manage weekly preparedness tips": "管理每周应急准备提示",
+  "Create weekly tip": "新建每周提示",
+  "Edit weekly tip": "编辑每周提示",
+  "Save weekly tip": "保存每周提示",
+  "Publishing status": "发布状态",
+  "Draft": "草稿",
+  "Publish in selected week": "在选定的一周发布"
 }

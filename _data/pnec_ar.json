@@ -75,5 +75,16 @@
   "Print Checklist": "طباعة قائمة التحقق",
   "Checked": "تم التحديد",
   "Unchecked": "غير محدد",
-  "Upcoming events": "الفعاليات القادمة"
+  "Upcoming events": "الفعاليات القادمة",
+  "Upcoming event": "فعالية قادمة",
+  "Feature on homepage": "إبراز في الصفحة الرئيسية",
+  "Tip source": "مصدر النصيحة",
+  "More weekly tips": "المزيد من النصائح الأسبوعية",
+  "Manage weekly preparedness tips": "إدارة نصائح الاستعداد الأسبوعية",
+  "Create weekly tip": "إنشاء نصيحة أسبوعية",
+  "Edit weekly tip": "تعديل النصيحة الأسبوعية",
+  "Save weekly tip": "حفظ النصيحة الأسبوعية",
+  "Publishing status": "حالة النشر",
+  "Draft": "مسودة",
+  "Publish in selected week": "النشر في الأسبوع المحدد"
 }

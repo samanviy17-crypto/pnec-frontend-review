@@ -721,5 +721,16 @@
   "events.category.training": "Capacitación",
   "events.category.meeting": "Reunión",
   "events.category.drill": "Simulacro",
-  "events.category.other": "Otros"
+  "events.category.other": "Otros",
+  "Upcoming event": "Próximo evento",
+  "Feature on homepage": "Destacar en la página de inicio",
+  "Tip source": "Fuente del consejo",
+  "More weekly tips": "Más consejos semanales",
+  "Manage weekly preparedness tips": "Administrar consejos semanales de preparación",
+  "Create weekly tip": "Crear consejo semanal",
+  "Edit weekly tip": "Editar consejo semanal",
+  "Save weekly tip": "Guardar consejo semanal",
+  "Publishing status": "Estado de publicación",
+  "Draft": "Borrador",
+  "Publish in selected week": "Publicar en la semana seleccionada"
 }

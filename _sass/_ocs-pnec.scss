@@ -322,3 +322,13 @@ body.pnec-site .donate-cta-card a.donate-cta-btn {
   background: var(--pnec-brand);
   color: var(--pnec-brand-ink);
 }
+
+body.pnec-site #pnec-upcoming-banner:not([hidden]) {
+  @include inline-container(flex, $spacing-sm);
+  flex-wrap: wrap;
+  margin-block: $spacing-sm 0;
+  padding: $spacing-xs $spacing-sm;
+  background: var(--pnec-tint);
+  h2 { font-size: 1em; margin: 0; }
+  a { overflow-wrap: anywhere; }
+}
