@@ -46,6 +46,9 @@ with sync_playwright() as play:
             role = roles[(tuple(locales).index(language) + (390, 768, 1440).index(width)) % len(roles)]
             event_endpoints = ('/api/events', '/api/events/calendar')
             error_mode = False
+            week_writes = []
+            weekly_tip = {'id': 11, 'title': 'Synthetic weekly tip', 'body': 'Fixture text.',
+                          'week_start': '2030-04-22', 'threat': 'general', 'published': False}
 
             def calendar_fixture(route):
                 path = urlsplit(route.request.url).path
@@ -60,6 +63,11 @@ with sync_playwright() as play:
                         {'id': 7, 'message': 'Synthetic community notice', 'level': 'info'},
                         {'id': 8, 'message': 'Synthetic urgent notice', 'level': 'danger'},
                     ]})
+                if path == '/api/preparedness/weekly/manage':
+                    return route.fulfill(json={'tips': [weekly_tip]})
+                if path == '/api/preparedness/weekly/manage/11':
+                    week_writes.append(route.request.post_data_json)
+                    return route.fulfill(json={**weekly_tip, **week_writes[-1]})
                 if path in event_endpoints:
                     if error_mode:
                         return route.fulfill(status=503, json={})
@@ -99,6 +107,21 @@ with sync_playwright() as play:
             expect(urgent).to_be_visible()
             failure = 'Unable to load upcoming events.'
             expect(page.locator('#events-upcoming-status')).to_have_text(catalog.get(failure, failure))
+            if role in ('staff', 'admin'):
+                page.goto(base + 'pages/dashboard.html', wait_until='domcontentloaded')
+                edit_label = catalog.get('Edit weekly tip', 'Edit weekly tip')
+                page.get_by_role('button', name=edit_label, exact=True).click()
+                editor = page.locator('.pnec-preparedness-form').filter(has=page.locator('[name="ar-title"]'))
+                arabic_title = editor.locator('[name="ar-title"]')
+                expect(arabic_title).to_have_attribute('lang', 'ar')
+                label = f'العربية · {catalog.get("Title", "Title")}'
+                expect(arabic_title).to_have_accessible_name(label)
+                arabic_title.fill('عنوان تجريبي')
+                editor.locator('[name="ar-body"]').fill('نص تجريبي')
+                save_label = catalog.get('Save weekly tip', 'Save weekly tip')
+                editor.get_by_role('button', name=save_label, exact=True).click()
+                expect(page.get_by_role('status').filter(has_text=catalog.get('Saved.', 'Saved.'))).to_be_visible()
+                assert week_writes[-1]['translations']['ar']['title'] == 'عنوان تجريبي'
             context.unroute_all(behavior='wait')
             context.close()
-            print(f'PASS {language} {width}px ({role}): account controls, validation, calendar access, empty state and API failure.', flush=True)
+            print(f'PASS {language} {width}px ({role}): account, calendar and announcement states; weekly editor for staff roles.', flush=True)
