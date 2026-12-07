@@ -29,3 +29,16 @@ Staff and administrators can create drafts, edit tips, and mark a tip for public
 ## Approvals and attribution
 
 Terri’s navigation approval, Mr. Mortensen’s design review, and stakeholder role and editorial approval remain open. Coordinate the exchange proposal with Isha and Rigved and the Docs workflow with Mateo. No partner API, Google account connection, social publication, or production operation is part of this review. Existing individual commits and Event homework retain their attribution. The Phase 3 code and reports were AI-assisted, and the tests are project evidence rather than a claim of individual AP CSP authorship.
+
+## Verification evidence
+
+| Local suite | Result |
+| --- | --- |
+| Backend pytest | 217 passed, including promotion order, expiry, cancellation, staff authorization, drafts, scheduled publication, translation fallback and legacy data preservation |
+| Frontend JavaScript and release harness | 11 JavaScript checks and 10 release checks passed |
+| Browser regressions | 102 navigation and 160 redesign cases, eight appearance presets, English/Spanish speech, login and Helper Bot checks passed |
+| Calendar with disposable Flask | Public keyboard and layout checks at four widths, fixture create/edit/cancel/delete, refresh persistence, error/retry and Spanish passed |
+| Phase 3 browser smoke | 390 and 1440 px passed for the banner, no-events state, direct links, Google payload fields, Arabic RTL and translated tips, and weekly editor writes |
+| Accessibility | 103 configurations, zero axe violations and all 113 deferred nodes passed the supplemental contrast checks |
+
+The local sibling `pnec-phase-3-evidence` directory contains the original logs, release history, recovery checkpoints and screenshots. Browser editor screenshots use synthetic data. Calendar mutations ran through a disposable Flask database with a synthetic fixture identity. Operator review and rehearsal on the matching production database engine are separate release requirements.

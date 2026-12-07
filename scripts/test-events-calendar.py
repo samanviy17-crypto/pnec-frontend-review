@@ -41,6 +41,8 @@ def capture(page_or_locator, name):
 def block_external(route):
     if route.request.url.startswith((base, api + '/')):
         route.continue_()
+    elif route.request.url.startswith('http://127.0.0.1:8425/'):
+        route.continue_(url=route.request.url.replace('http://127.0.0.1:8425', api, 1))
     else:
         route.abort()
 
@@ -48,7 +50,7 @@ def block_external(route):
 with sync_playwright() as playwright:
     request = playwright.request.new_context()
     assert request.get(api + '/api/local-review').json()['disposable'] is True
-    assert request.get(api + '/api/ready').json()['schema_revision'] == '0002_events_calendar'
+    assert request.get(api + '/api/ready').json()['schema_revision'] == '0006_events_weekly_content'
     browser = playwright.chromium.launch()
     for width in (320, 390, 768, 1280):
         context = browser.new_context(viewport={'width': width, 'height': 850})
@@ -109,8 +111,8 @@ with sync_playwright() as playwright:
     expect(page.get_by_role('button', name='Create event')).to_be_visible()
     page.get_by_role('button', name='Create event').click()
     expect(page.get_by_label('Event title')).to_be_focused()
-    assert page.locator('#events-form label').all_text_contents() == [
-        'Event title', 'Start date and time', 'End date and time', 'Category', 'Location', 'Description',
+    assert [label.strip() for label in page.locator('#events-form label').all_text_contents()] == [
+        'Event title', 'Start date and time', 'End date and time', 'Category', 'Location', 'Description', 'Feature on homepage',
     ]
     assert page.locator('#events-category-filter option').all_text_contents() == [
         'All categories', 'Community', 'Training', 'Meeting', 'Drill', 'Other',
