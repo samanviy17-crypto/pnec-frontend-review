@@ -36,7 +36,7 @@ body.pnec-site {
   p { font-size: 1em; }
   :focus-visible { outline-color: var(--pnec-accent); }
   .ocs-card, .card, .community-tools > section, .kit-category-card, .pnec-footer,
-  .pnec-about-preview, .vol-role-card, .vol-why-card {
+  .pnec-about-preview {
     background: var(--pnec-surface); color: var(--pnec-text); border-color: var(--pnec-line);
     &:hover { background: var(--pnec-surface); }
   }
@@ -54,7 +54,6 @@ body.pnec-site {
 html[data-appearance-background="grid"] body.pnec-site { background-image: linear-gradient(rgba(100,140,160,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(100,140,160,.12) 1px,transparent 1px); background-size: 36px 36px; }
 // Hero presentation lives in its own partial; only photo classes change at runtime.
 @import "redesign-hero";
-.pnec-settings-form { display: grid !important; gap: $spacing-sm; max-width: 680px; padding: 24px; select { width: 100%; min-height: 44px; } }
 .pnec-task-panel { @include grid-card-cell; padding: $spacing-lg; margin-bottom: $spacing-lg; background: var(--pnec-surface); color: var(--pnec-text); border-color: var(--pnec-line); summary { cursor: pointer; min-height: 44px; font-weight: 700; } }
 .pnec-task-links { @include inline-container(flex, $spacing-sm); flex-wrap: wrap; }
 .pnec-resource-group > summary { align-content: center; }
