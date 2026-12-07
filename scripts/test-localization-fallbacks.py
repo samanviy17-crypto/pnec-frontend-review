@@ -7,12 +7,15 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
+languages = ('es', 'hi', 'ko', 'ar', 'zh')
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--base-url', required=True)
 parser.add_argument('--site', type=Path, required=True)
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--width', type=int, default=1440)
 parser.add_argument('--baseline', type=Path, help='Baseline JSON from a comparable route audit')
+parser.add_argument('--language', action='append', choices=languages, help='Run a targeted locale batch')
+parser.add_argument('--classification', type=Path, help='Reviewed source-string classification JSON')
 args = parser.parse_args()
 base = args.base_url.rstrip('/') + '/'
 assert urlsplit(base).scheme == 'http' and urlsplit(base).hostname in {'localhost', '127.0.0.1'}
@@ -29,6 +32,11 @@ for path in sorted(args.site.rglob('*.html')):
 report = {}
 unexpected = []
 inventory = []
+classification = {}
+if args.classification:
+    for row in json.loads(args.classification.read_text()):
+        assert row['source'] not in classification, row['source']
+        classification[row['source']] = row
 
 
 def content_category(route, source):
@@ -47,7 +55,7 @@ def content_category(route, source):
 
 with sync_playwright() as play:
     browser = play.chromium.launch()
-    for language in ('es', 'hi', 'ko', 'ar', 'zh'):
+    for language in args.language or languages:
         context = browser.new_context(viewport={'width':args.width,'height':900}, reduced_motion='reduce')
         context.add_init_script(f"localStorage.setItem('pnec_appearance_v1',JSON.stringify({{language:'{language}'}}))")
         context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
@@ -77,8 +85,12 @@ with sync_playwright() as play:
                 if key in seen or not entry['text']:
                     continue
                 seen.add(key)
-                inventory.append(dict(language=language, route=route,
-                                      category=content_category(route, entry['text']), **entry))
+                classified = classification.get(entry['text'])
+                inventory.append(dict(
+                    language=language, route=route,
+                    category=classified['category'] if classified else content_category(route, entry['text']),
+                    reason=classified['reason'] if classified else None, **entry,
+                ))
             report[language][route] = values
             for value in values:
                 fingerprint = sha256(json.dumps([language, route, value], ensure_ascii=False).encode()).hexdigest()
@@ -88,6 +100,11 @@ with sync_playwright() as play:
         context.close()
 
 report_data = {'fallbacks': report, 'unexpected': unexpected, 'inventory': inventory}
+if args.classification:
+    report_data['remaining_translatable'] = sorted({
+        entry['text'] for entry in inventory if entry['category'] in {'interface', 'informational'}
+    })
+    report_data['unclassified'] = sorted({entry['text'] for entry in inventory if not entry['reason']})
 if args.baseline:
     original = json.loads(args.baseline.read_text())['fallbacks']
     differences = {}
