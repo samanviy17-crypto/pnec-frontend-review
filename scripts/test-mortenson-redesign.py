@@ -175,6 +175,7 @@ with sync_playwright() as play:
     prepared.click()
     assert page.url == base + 'pages/preparedness-resources.html#preparedness-journey'
     cards = page.locator('.pnec-preparedness .ocs__nav-card')
+    cards.nth(2).wait_for()
     assert cards.count() == 3
     assert cards.evaluate_all('(links) => links.map(link => new URL(link.href).hash)') == [
         '#preparedness-quiz', '#household-plan', '#kit-checklist']

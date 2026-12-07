@@ -10,7 +10,8 @@
   function render() {
     const now = pacificClock.format(new Date()).replace(' ', 'T');
     const event = upcoming.find(item => item.status === 'scheduled' &&
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(item.start_datetime) && item.start_datetime >= now);
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(item.start_datetime) &&
+      (item.start_utc ? Date.parse(item.start_utc) >= Date.now() : item.start_datetime >= now));
     banner.hidden = !event;
     if (!event) return;
     const url = new URL(calendarUrl);
@@ -23,7 +24,16 @@
       dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
     }).format(new Date(event.start_datetime + 'Z')) + ' · ' + window.PNECLocale.t('Pacific Time');
   }
-  fetchPromotedEvents().then(events => { upcoming = events; render(); }).catch(() => {});
+  let loading = false;
+  async function refresh() {
+    if (document.hidden || loading) return;
+    loading = true;
+    try { upcoming = await fetchPromotedEvents(); }
+    catch { upcoming = []; }
+    finally { loading = false; render(); }
+  }
+  refresh();
+  document.addEventListener('visibilitychange', refresh);
   window.addEventListener('pnec:language-changed', render);
-  window.setInterval(render, 30000);
+  window.setInterval(() => { render(); refresh(); }, 30000);
 })();

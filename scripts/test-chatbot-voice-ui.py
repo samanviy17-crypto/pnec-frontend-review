@@ -13,7 +13,8 @@ def route_request(route):
     request = route.request
     if request.url.endswith('/api/gemini') and request.method == 'POST':
         question = request.post_data_json['text']
-        reply = {'Hola': 'Hola, Poway.', 'Hello': 'Hello, Poway.'}.get(question, '[]')
+        reply = {'Hola': 'Hola, Poway.', 'Hello': 'Hello, Poway.', 'नमस्ते': 'नमस्ते पोवे।',
+                 '안녕하세요': '포웨이, 안녕하세요.', 'مرحبًا': 'مرحبًا بواي.', '您好': '您好，波韦。'}.get(question, '[]')
         route.fulfill(json={'text': reply}, headers={'Access-Control-Allow-Origin': '*'})
     elif request.url.startswith(base):
         route.continue_()
@@ -229,4 +230,35 @@ with sync_playwright() as play:
 
         page.close()
         print(f'PASS 390px {mode}: settings, bilingual replies and replay, and deduplicated voice announcements')
+
+
+    context = browser.new_context(viewport={'width':768, 'height':900}, reduced_motion='reduce')
+    context.route('**/*', route_request)
+    context.add_init_script("""window.spoken = [];
+        window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+        Object.defineProperty(window, 'speechSynthesis', {value: {
+          getVoices: () => ['hi-IN','ko-KR','ar-SA','cmn-CN'].map(lang => ({lang})),
+          cancel() {}, speak(reply) { spoken.push([reply.text, reply.lang]); }
+        }});""")
+    page = context.new_page()
+    page.goto(base)
+    page.locator('#pnec-bot-fab').click()
+    for index, (code, tag, spoken_tag, greeting) in enumerate((
+        ('hi','hi-IN','hi-IN','नमस्ते'), ('ko','ko-KR','ko-KR','안녕하세요'),
+        ('ar','ar','ar-SA','مرحبًا'), ('zh','zh-CN','cmn-CN','您好'),
+    ), start=1):
+        page.locator('#pnec-bot-settings').click()
+        page.locator('#pnec-bot-pref-lang').select_option(code)
+        expect(page.locator('html')).to_have_attribute('lang', tag)
+        page.locator('#pnec-bot-pref-voice').check()
+        page.locator('#pnec-bot-settings-close').click()
+        page.locator('#pnec-bot-input').fill(greeting)
+        page.locator('#pnec-bot-send').click()
+        page.wait_for_function('index => spoken.length === index', arg=index)
+        assert page.evaluate('spoken.at(-1)[1]') == spoken_tag
+    page.reload()
+    expect(page.locator('html')).to_have_attribute('lang', 'zh-CN')
+    context.unroute_all(behavior='wait')
+    context.close()
+    print('PASS: Helper Bot selects, persists and speaks all four additional site locales.', flush=True)
     browser.close()

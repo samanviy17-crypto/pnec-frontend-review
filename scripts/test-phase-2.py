@@ -10,6 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--base-url', required=True)
 parser.add_argument('--output-dir', type=Path, required=True)
+parser.add_argument('--browser', choices=('chromium', 'firefox', 'webkit'), default='chromium')
 parser.add_argument('--resident-credentials', type=Path)
 args = parser.parse_args()
 base = args.base_url.rstrip('/') + '/'
@@ -18,8 +19,8 @@ args.output_dir.mkdir(parents=True, exist_ok=True)
 settings = base + 'pages/settings.html'
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
-    for width in [390, 1440]:
+    browser = getattr(p, args.browser).launch()
+    for width in (390, 768, 1440):
         context = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='reduce')
         context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
         context.add_init_script('''
@@ -77,10 +78,15 @@ with sync_playwright() as p:
             expect(page.locator('#pnec-site-header')).to_be_hidden()
             expect(page.locator('#pnec-bot-fab')).to_be_hidden()
             page.screenshot(path=args.output_dir/f'print-{route}-{width}.png', full_page=True)
-            if width == 1440:
+            if width == 1440 and args.browser == 'chromium':
                 page.pdf(path=args.output_dir/f'print-{route}.pdf')
             page.emulate_media(media='screen')
-        print(f'PASS {width}px: four locales and sample voices, Arabic flow, kit and checklist printing.', flush=True)
+        page.goto(base + 'pages/checklist.html')
+        guest_item = page.locator('#cb-water')
+        guest_item.set_checked(True)
+        page.reload()
+        expect(guest_item).to_be_checked()
+        print(f'PASS {width}px: four locales and sample voices, Arabic flow, print and guest persistence.', flush=True)
         context.unroute_all(behavior='wait')
         context.close()
 
@@ -106,12 +112,28 @@ with sync_playwright() as p:
             return context, page
 
         first, page = login()
+        checklist = base + 'pages/checklist.html'
+        page.goto(checklist)
+        expect(page.locator('#kit-sync-status')).to_have_text('Saved to your account.')
+        water = page.locator('#cb-water')
+        saved_water = not water.is_checked()
+        with page.expect_response(lambda response: response.url.endswith('/api/preparedness')
+                                  and response.request.method == 'PATCH') as save:
+            water.set_checked(saved_water)
+        assert save.value.ok
+        expect(page.locator('#kit-sync-status')).to_have_text('Saved to your account.')
+        page.goto(settings)
+        expect(page.locator('#appearance-save-account-theme')).to_be_visible()
         page.locator('#appearance-theme-name').fill('Cross-device fixture')
         page.locator('#appearance-save-account-theme').click()
         expect(page.locator('#appearance-status')).to_have_text('Named theme saved and applied.')
         first.unroute_all(behavior='wait')
         first.close()
         second, page = login()
+        page.goto(checklist)
+        expect(page.locator('#kit-sync-status')).to_have_text('Saved to your account.')
+        assert page.locator('#cb-water').is_checked() == saved_water
+        page.goto(settings)
         themes = page.locator('#appearance-saved-theme')
         themes.select_option(label='Cross-device fixture')
         page.locator('#appearance-theme-name').fill('Renamed fixture')
@@ -122,4 +144,4 @@ with sync_playwright() as p:
         expect(themes.locator('option')).to_have_count(1)
         second.unroute_all(behavior='wait')
         second.close()
-        print('PASS: save, retrieve, rename, and delete an account theme across two browser contexts.', flush=True)
+        print('PASS: account checklist persists and account theme CRUD works across two browser contexts.', flush=True)

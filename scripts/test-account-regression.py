@@ -79,7 +79,9 @@ with tempfile.TemporaryDirectory(prefix='pnec-account-regression-') as temp:
             page.goto(base + '/pages/register.html#register', wait_until='domcontentloaded')
             for field, value in [('name', 'Account Resident'), ('email', email), ('password', password), ('confirm-password', password)]:
                 page.locator('#register-' + field).fill(value)
-            page.locator('#register-form button[type=submit]').click()
+            with page.expect_response(lambda response: response.url.endswith('/api/auth/register')) as registration:
+                page.locator('#register-form button[type=submit]').click()
+            assert registration.value.ok, (registration.value.status, registration.value.json().get('error'))
             page.wait_for_url('**/pages/profile.html')
             expect(page.locator('#edit-neighborhood')).to_be_enabled()
             page.locator('#edit-neighborhood').select_option(index=1)

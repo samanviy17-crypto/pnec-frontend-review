@@ -100,8 +100,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setBusy(true);
     locale.text(actionStatus, 'Saving event…');
     locale.text(formError, '');
+    let result;
     try {
-      await writeEvent(method, id, data);
+      result = await writeEvent(method, id, data);
     } catch (error) {
       setBusy(false);
       const failure = [401, 403].includes(error.status)
@@ -115,6 +116,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (editor.hidden) add.focus();
     else closeEditor(add);
     locale.text(actionStatus, message);
+    if (linkedId && String(id) === linkedId) {
+      linkedEvent = result.event || null;
+      if (!linkedEvent) {
+        linked.lastElementChild.replaceChildren();
+        locale.text(linked.firstElementChild, 'This event is no longer available.');
+      }
+    }
     await loadEvents();
   }
 
@@ -159,9 +167,15 @@ document.addEventListener('DOMContentLoaded', () => {
         body.append(field);
       }
 
-      if (event.status !== 'cancelled') {
-        const end = event.end_datetime || new Date(asDate(start).getTime() + 3600000).toISOString().slice(0, 19);
-        const dates = [start, end].map(value => asDate(value).toISOString().slice(0,19).replace(/[-:]/g, ''));
+      const hasExportTimes = !Object.hasOwn(event, 'start_utc') ||
+        (event.start_utc && (!event.end_datetime || event.end_utc));
+      if (event.status !== 'cancelled' && hasExportTimes) {
+        const startInstant = event.start_utc ? new Date(event.start_utc) : asDate(start);
+        const endInstant = event.end_datetime
+          ? (event.end_utc ? new Date(event.end_utc) : asDate(event.end_datetime))
+          : new Date(startInstant.getTime() + 3600000);
+        const dates = [startInstant, endInstant].map(value =>
+          value.toISOString().slice(0, 19).replace(/[-:]/g, '') + (event.start_utc ? 'Z' : ''));
         const permalink = new URL(linked.dataset.eventPage, window.location.origin);
         permalink.searchParams.set('event', event.id);
         const params = new URLSearchParams({

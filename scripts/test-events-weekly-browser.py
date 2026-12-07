@@ -10,6 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--base-url', required=True)
 parser.add_argument('--output-dir', type=Path, required=True)
+parser.add_argument('--browser', choices=('chromium', 'firefox', 'webkit'), default='chromium')
 args = parser.parse_args()
 base = args.base_url.rstrip('/') + '/'
 assert urlsplit(base).hostname in ('localhost', '127.0.0.1')
@@ -18,9 +19,11 @@ future = (datetime.now(ZoneInfo('America/Los_Angeles')) + timedelta(days=2)).rep
 event = {'id':7, 'title':'Synthetic preparedness fair', 'description':'Meet local volunteers & learn.',
          'location':'Community center', 'status':'scheduled', 'featured':True,
          'start_datetime':future.isoformat(), 'end_datetime':(future + timedelta(hours=2)).isoformat(),
-         'timezone':'America/Los_Angeles', 'category':'community'}
+         'timezone':'America/Los_Angeles', 'category':'community',
+         'start_utc':future.replace(tzinfo=ZoneInfo('America/Los_Angeles')).astimezone(ZoneInfo('UTC')).isoformat(),
+         'end_utc':(future + timedelta(hours=2)).replace(tzinfo=ZoneInfo('America/Los_Angeles')).astimezone(ZoneInfo('UTC')).isoformat()}
 cancelled = {**event, 'id':8, 'title':'Cancelled fixture', 'status':'cancelled'}
-expired = {**event, 'id':9, 'title':'Expired fixture', 'start_datetime':'2000-01-01T12:00:00'}
+expired = {**event, 'id':9, 'title':'Expired fixture', 'start_datetime':'2000-01-01T12:00:00', 'start_utc':'2000-01-01T20:00:00+00:00'}
 empty = False
 writes = []
 
@@ -56,8 +59,8 @@ def fixture(route):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
-    for width in (390,1440):
+    browser = getattr(p, args.browser).launch()
+    for width in (390, 768, 1440):
         context = browser.new_context(viewport={'width':width,'height':940}, reduced_motion='reduce')
         context.route('**/*', fixture)
         page = context.new_page()
@@ -76,8 +79,8 @@ with sync_playwright() as p:
         google = linked.get_by_role('link', name='Add to Google Calendar')
         params = parse_qs(urlsplit(google.get_attribute('href')).query)
         assert params['ctz'] == ['America/Los_Angeles']
-        assert params['dates'] == ['/'.join(x.replace('-', '').replace(':','') for x in
-                                            (event['start_datetime'], event['end_datetime']))]
+        assert params['dates'] == ['/'.join(x[:19].replace('-', '').replace(':','') + 'Z' for x in
+                                            (event['start_utc'], event['end_utc']))]
         assert params['location'] == [event['location']]
         assert params['details'][0].startswith(event['description'])
         assert params['details'][0].endswith('?event=7')

@@ -230,7 +230,7 @@ class HelperBot {
 
     d.prefLang.addEventListener('change', (e) => {
       setPref('lang', e.target.value);
-      if (['en', 'es'].includes(e.target.value) && window.PNECPreferences) {
+      if (window.PNECLocale?.languages.includes(e.target.value) && window.PNECPreferences) {
         window.PNECPreferences.update({language:e.target.value});
       }
       this._applyLang(e.target.value);
