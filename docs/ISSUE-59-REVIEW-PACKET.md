@@ -20,6 +20,8 @@ The [Phase 7 report](ISSUE-59-PHASE-7.md) links the safety-review drafts. Native
 
 The [Phase 8 reviewer instructions](ISSUE-59-PHASE-8-REVIEW.md) add role-specific decisions, the emergency translation index and physical-device checks.
 
+The [Phase 9 admin inventory](ISSUE-59-ADMIN-LOCALIZATION.md) and [authorization matrix](ISSUE-59-RBAC-MATRIX.md) document what is ready for editorial and permission review and where fixture coverage is still open. The Events Portfolio owner should review the separate [redacted credential findings](ISSUE-59-CREDENTIAL-AUDIT.md).
+
 ## Calendar and localization details to review
 
 Calendar template links now use backend-derived UTC instants when available. An optional end time still defaults to one editable hour in the exported calendar entry. The existing Pacific wall-clock model resolves repeated autumn hours to the earlier occurrence. Scheduling the later occurrence requires an explicit storage and input design. New spring-forward hours that do not exist in Pacific time are rejected.

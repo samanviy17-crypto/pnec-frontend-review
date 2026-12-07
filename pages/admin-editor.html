@@ -425,7 +425,7 @@ function pnecAdminToken() {
   function setStatus(state, label) {
     var el = $('ae-status');
     el.className = 'ae-status-pill is-' + state;
-    el.textContent = label;
+    window.PNECLocale.text(el, label);
   }
   function setDirty(d) {
     dirty = d;
@@ -541,7 +541,7 @@ function pnecAdminToken() {
   function setPill(id, state, label) {
     var el = $(id);
     el.className = 'ae-health-pill is-' + state;
-    el.textContent = label;
+    window.PNECLocale.text(el, label);
   }
 
   function runHealthCheck() {
@@ -627,6 +627,7 @@ function pnecAdminToken() {
     if (footer) footer.insertAdjacentHTML('beforebegin', html);
     else sb.insertAdjacentHTML('beforeend', html);
 
+    window.PNECLocale.scanStatic(sb);
     sb.querySelectorAll('.ae-page-item').forEach(function(li) {
       li.addEventListener('click', function() {
         selectPage({
@@ -715,7 +716,7 @@ function pnecAdminToken() {
       li.classList.toggle('is-active', li.getAttribute('data-path') === p.path);
     });
     current = { path: p.path, preview: p.preview, label: p.label, originalContent: '' };
-    $('ae-editor-title').textContent = p.label;
+    window.PNECLocale.text($('ae-editor-title'), p.label);
     $('ae-editor-path').textContent  = p.path;
     $('ae-source').value = 'Loading…';
     setStatus('publishing', 'Loading from GitHub…');

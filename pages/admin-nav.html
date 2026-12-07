@@ -293,7 +293,7 @@ function pnecAdminToken() {
   function loadNav() {
     statusEl.classList.remove('is-dirty', 'is-saving');
     statusEl.classList.add('is-clean');
-    statusEl.textContent = 'Loading…';
+    window.PNECLocale.text(statusEl, 'Loading…');
 
     fetch(API_BASE + '/api/admin/publish/file?path=' + encodeURIComponent(FILE_PATH), { headers: apiHeaders() })
       .then(function (r) {
@@ -314,7 +314,7 @@ function pnecAdminToken() {
       })
       .catch(function (e) {
         toast(e.message || 'Failed to load nav.', true);
-        statusEl.textContent = 'Load failed';
+        window.PNECLocale.text(statusEl, 'Load failed');
       });
   }
 
@@ -327,7 +327,7 @@ function pnecAdminToken() {
     revBtn.disabled = true;
     statusEl.classList.remove('is-clean', 'is-dirty');
     statusEl.classList.add('is-saving');
-    statusEl.textContent = 'Saving…';
+    window.PNECLocale.text(statusEl, 'Saving…');
 
     var body = {
       path: FILE_PATH,
@@ -350,7 +350,7 @@ function pnecAdminToken() {
             toast('Someone else updated the nav file. Reloading.', true);
             statusEl.classList.remove('is-saving');
             statusEl.classList.add('is-dirty');
-            statusEl.textContent = 'Reloading…';
+            window.PNECLocale.text(statusEl, 'Reloading…');
             setTimeout(loadNav, 600);
             return;
           }
@@ -367,7 +367,7 @@ function pnecAdminToken() {
         revBtn.disabled = false;
         statusEl.classList.remove('is-saving', 'is-clean');
         statusEl.classList.add('is-dirty');
-        statusEl.textContent = 'Save failed';
+        window.PNECLocale.text(statusEl, 'Save failed');
         toast(e.message || 'Save failed.', true);
       });
   }
@@ -457,6 +457,7 @@ function pnecAdminToken() {
     } else {
       items.forEach(function (it, idx) { listEl.appendChild(rowEl(it, idx)); });
     }
+    window.PNECLocale.scanStatic(listEl);
     renderPreview();
   }
 
@@ -592,12 +593,12 @@ function pnecAdminToken() {
   function markDirty() {
     statusEl.classList.remove('is-clean', 'is-saving');
     statusEl.classList.add('is-dirty');
-    statusEl.textContent = 'Unsaved changes';
+    window.PNECLocale.text(statusEl, 'Unsaved changes');
   }
   function markClean() {
     statusEl.classList.remove('is-dirty', 'is-saving');
     statusEl.classList.add('is-clean');
-    statusEl.textContent = items.length ? 'No changes' : 'No nav items';
+    window.PNECLocale.text(statusEl, items.length ? 'No changes' : 'No nav items');
   }
 
   // ─── Helpers ──────────────────────────────────────────────────

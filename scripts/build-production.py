@@ -60,6 +60,13 @@ def main():
     if not checked or not re.search(pattern,(destination/'index.html').read_text()):raise SystemExit('Missing production runtime configuration.')
     for name in ['scripts','docs','deploy','.github','.env']:
         if (destination/name).exists():raise SystemExit('Non-product source included in artifact: '+name)
+    private_extensions = {'.db', '.sqlite', '.sqlite3', '.pem', '.key', '.bundle', '.log'}
+    for file in destination.rglob('*'):
+        if not file.is_file():
+            continue
+        relative = file.relative_to(destination)
+        if file.name.startswith('.env') or file.suffix.lower() in private_extensions or 'instance' in relative.parts:
+            raise SystemExit('Private artifact filename in production build: ' + str(relative))
     subprocess.run(['python3',str(root/'scripts/check-pages-paths.py'),'--site',str(destination),'--base-path',''],check=True)
     print(f'PASS: production root/API/preview configuration verified in {checked} rendered pages; artifact only, no publication.')
 

@@ -30,12 +30,14 @@ def local(route):
     if url.startswith(base):
         return route.continue_()
     path = urlsplit(url).path
+    headers = {'Access-Control-Allow-Origin': urlsplit(base).scheme + '://' + urlsplit(base).netloc,
+               'Access-Control-Allow-Credentials': 'true'}
     if path.endswith('/auth/me'):
-        return route.fulfill(status=401, json={'error': 'Fixture signed out'})
+        return route.fulfill(status=401, headers=headers, json={'error': 'Fixture signed out'})
     if path.endswith('/preparedness/weekly'):
-        return route.fulfill(json={'week_start':'2026-12-07', 'tips':[], 'events':[]})
+        return route.fulfill(headers=headers, json={'week_start':'2026-12-07', 'tips':[], 'events':[]})
     if path.endswith(('/events', '/events/calendar')):
-        return route.fulfill(json={'events':[]})
+        return route.fulfill(headers=headers, json={'events':[]})
     return route.abort()
 
 

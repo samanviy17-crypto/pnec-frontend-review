@@ -1,0 +1,148 @@
+Method	Route	Endpoint	guest	resident	coordinator	staff	admin
+GET	/	root_health	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/admin/accounts	admin.admin_accounts_page	302	302	302	302	Policy allows
+POST	/api/admin/ai/prompt-engineer	admin_publish.ai_prompt_engineer	401	401	401	401	Policy allows
+POST	/api/admin/ai/section	admin_publish.ai_section	401	401	401	401	Policy allows
+GET	/api/admin/login	admin.admin_login_page	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/admin/login	admin.admin_login_page	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/admin/logout	admin.admin_logout_page	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/admin/operations	admin.admin_operations_page	302	302	302	302	Policy allows
+GET	/api/admin/operations/data	admin.admin_operations_data	401	403	403	Policy allows	Policy allows
+POST	/api/admin/publish/diff	admin_publish.diff_file	401	401	401	401	Policy allows
+GET	/api/admin/publish/file	admin_publish.get_file	401	401	401	401	Policy allows
+POST	/api/admin/publish/file	admin_publish.publish_one_file	401	401	401	401	Policy allows
+GET	/api/admin/publish/file-at	admin_publish.file_at	401	401	401	401	Policy allows
+POST	/api/admin/publish/files	admin_publish.publish_many_files	401	401	401	401	Policy allows
+GET	/api/admin/publish/health	admin_publish.health	401	401	401	401	Policy allows
+GET	/api/admin/publish/history	admin_publish.file_history	401	401	401	401	Policy allows
+GET	/api/admin/publish/pages	admin_publish.list_pages	401	401	401	401	Policy allows
+POST	/api/admin/publish/rollback	admin_publish.rollback_file	401	401	401	401	Policy allows
+GET	/api/admin/publish/status	admin_publish.workflow_status	401	401	401	401	Policy allows
+POST	/api/admin/publish/upload	admin_publish.upload_binary	401	401	401	401	Policy allows
+GET	/api/admin/users	admin.list_users	401	403	403	Policy allows	Policy allows
+PATCH	/api/admin/users/<int:user_id>/deactivate	admin.deactivate_user	401	403	403	403	Policy allows
+PATCH	/api/admin/users/<int:user_id>/role	admin.update_role	401	403	403	403	Policy allows
+POST	/api/announcements	announcements.create_announcement	401	403	403	403	Policy allows
+GET	/api/announcements	announcements.get_active_announcements	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+DELETE	/api/announcements/<int:ann_id>	announcements.delete_announcement	401	403	403	403	Policy allows
+PATCH	/api/announcements/<int:ann_id>	announcements.update_announcement	401	403	403	403	Policy allows
+GET	/api/announcements/all	announcements.get_all_announcements	401	403	403	Policy allows	Policy allows
+GET	/api/auth/csrf	csrf_token	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/auth/forgot-password	auth.forgot_password	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/auth/login	auth.login	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/auth/logout	auth.logout	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/auth/me	auth.me	401	Policy allows	Policy allows	Policy allows	Policy allows
+PATCH	/api/auth/me/inactive	auth.mark_me_inactive	401	Policy allows	Policy allows	Policy allows	Policy allows
+PATCH	/api/auth/profile	auth.update_profile	401	Policy allows	Policy allows	Policy allows	Policy allows
+POST	/api/auth/register	auth.register	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/auth/reset-password	auth.reset_password	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/blog	blog.create_post	401	403	403	403	Policy allows
+GET	/api/blog	blog.list_posts	401	403	403	403	Policy allows
+DELETE	/api/blog/<int:post_id>	blog.delete_post	401	403	403	403	Policy allows
+PATCH	/api/blog/<int:post_id>	blog.update_post	401	403	403	403	Policy allows
+GET	/api/blog/<slug>	blog.get_post	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+DELETE	/api/check-ins	preparedness.check_ins	401	Policy allows	Policy allows	Policy allows	Policy allows
+GET	/api/check-ins	preparedness.check_ins	401	Policy allows	Policy allows	Policy allows	Policy allows
+PUT	/api/check-ins	preparedness.check_ins	401	Policy allows	Policy allows	Policy allows	Policy allows
+POST	/api/cms/ai/alt-text	cms_ai.generate_alt_text	401	403	403	403	Policy allows
+POST	/api/cms/ai/page	cms_ai.generate_page	401	403	403	403	Policy allows
+POST	/api/cms/ai/placeholder-image	cms_ai.generate_placeholder_image	401	403	403	403	Policy allows
+POST	/api/cms/ai/section	cms_ai.generate_section	401	403	403	403	Policy allows
+GET	/api/cms/audit	cms_v2.get_audit_log	401	403	403	403	Policy allows
+GET	/api/cms/page/<string:page_slug>	cms_v2.get_page	401	401	401	401	Policy allows
+POST	/api/cms/page/<string:page_slug>/create	cms_v2.create_blank_page	401	403	403	403	Policy allows
+GET	/api/cms/page/<string:page_slug>/diff	cms_v2.diff_page	401	403	403	403	Policy allows
+GET	/api/cms/page/<string:page_slug>/draft	cms_v2.get_page_draft	401	403	403	403	Policy allows
+PATCH	/api/cms/page/<string:page_slug>/draft	cms_v2.patch_page_draft	401	403	403	403	Policy allows
+GET	/api/cms/page/<string:page_slug>/export	cms_v2.export_page	401	403	403	403	Policy allows
+POST	/api/cms/page/<string:page_slug>/import	cms_v2.import_page	401	403	403	403	Policy allows
+POST	/api/cms/page/<string:page_slug>/preview-token	cms_v2.issue_preview_token	401	403	403	403	Policy allows
+POST	/api/cms/page/<string:page_slug>/publish	cms_v2.publish_page	401	403	403	403	Policy allows
+POST	/api/cms/page/<string:page_slug>/revert/<int:revision_id>	cms_v2.revert_revision	401	403	403	403	Policy allows
+GET	/api/cms/page/<string:page_slug>/revisions	cms_v2.list_revisions	401	403	403	403	Policy allows
+GET	/api/cms/page/<string:page_slug>/seo	cms_v2.get_page_seo	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+PATCH	/api/cms/page/<string:page_slug>/seo	cms_v2.patch_page_seo	401	403	403	403	Policy allows
+POST	/api/cms/page/<string:source_slug>/duplicate	cms_v2.duplicate_page	401	403	403	403	Policy allows
+GET	/api/cms/pages	cms_v2.list_pages	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/cms/render	cms_v2.render_one_section	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/cms/search	cms_v2.search_sections	401	403	403	403	Policy allows
+GET	/api/cms/sections-registry	cms_v2.get_sections_registry	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/cms/theme	cms_theme.get_theme	401	401	401	401	Policy allows
+GET	/api/cms/theme.css	cms_theme.get_theme_css	401	401	401	401	Policy allows
+PATCH	/api/cms/theme/draft	cms_theme.patch_theme_draft	401	403	403	403	Policy allows
+POST	/api/cms/theme/publish	cms_theme.publish_theme	401	403	403	403	Policy allows
+GET	/api/cms/theme/schema	cms_theme.get_theme_schema	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/cpt/stats	personalization.cpt_stats	401	403	403	Policy allows	Policy allows
+POST	/api/events	events.create_event	401	403	403	403	Policy allows
+GET	/api/events	events.get_events	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+DELETE	/api/events/<int:event_id>	events.delete_event	401	403	403	403	Policy allows
+GET	/api/events/<int:event_id>	events.get_event	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+PATCH	/api/events/<int:event_id>	events.update_event	401	403	403	403	Policy allows
+GET	/api/events/calendar	events.get_calendar_events	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/faq/categories	faq.get_categories	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/faq/feedback	faq.feedback_summary	401	403	403	Policy allows	Policy allows
+POST	/api/faq/helpful/<int:item_id>	faq.mark_helpful	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/faq/items	faq.get_items	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/faq/search	faq.search_faq	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/gemini	gemini.proxy_gemini	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/hazards	preparedness.hazards	401	Policy allows	Policy allows	Policy allows	Policy allows
+POST	/api/hazards	preparedness.hazards	401	Policy allows	Policy allows	Policy allows	Policy allows
+PATCH	/api/hazards/<int:report_id>	preparedness.hazard_update	401	403	Policy allows	Policy allows	Policy allows
+GET	/api/health	api_health	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/live/conditions	live.get_live_conditions	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/media	media.get_media	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/media	media.upload_media	401	403	Policy allows	Policy allows	Policy allows
+GET	/api/neighborhoods	neighborhoods.get_neighborhoods	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/neighborhoods/<int:neighborhood_id>	neighborhoods.get_neighborhood	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/neighborhoods/lookup	neighborhoods.lookup_neighborhood	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/news/search	news.search_recent_news	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/overrides/<string:page_slug>	page_overrides.get_overrides	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/overrides/<string:page_slug>	page_overrides.upsert_override	401	403	403	403	Policy allows
+DELETE	/api/overrides/<string:page_slug>/<string:element_id>	page_overrides.delete_override	401	403	403	403	Policy allows
+DELETE	/api/overrides/<string:page_slug>/all	page_overrides.delete_all_overrides_for_page	401	403	403	403	Policy allows
+POST	/api/overrides/<string:page_slug>/bulk	page_overrides.bulk_upsert_overrides	401	403	403	403	Policy allows
+GET	/api/overrides/all	page_overrides.list_all_overrides	401	403	403	403	Policy allows
+GET	/api/preferences/themes	personalization.list_themes	401	Policy allows	Policy allows	Policy allows	Policy allows
+DELETE	/api/preferences/themes/<uuid:theme_id>	personalization.delete_theme	401	Policy allows	Policy allows	Policy allows	Policy allows
+PUT	/api/preferences/themes/<uuid:theme_id>	personalization.save_theme	401	Policy allows	Policy allows	Policy allows	Policy allows
+GET	/api/preparedness	preparedness.household	401	Policy allows	Policy allows	Policy allows	Policy allows
+PATCH	/api/preparedness	preparedness.household	401	Policy allows	Policy allows	Policy allows	Policy allows
+GET	/api/preparedness/quiz	preparedness.quiz_questions	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/preparedness/quiz	preparedness.quiz_submit	401	Policy allows	Policy allows	Policy allows	Policy allows
+POST	/api/preparedness/weekly	preparedness.publish_tip	401	403	403	Policy allows	Policy allows
+GET	/api/preparedness/weekly	preparedness.weekly	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/preparedness/weekly/manage	preparedness.list_tips	401	403	403	Policy allows	Policy allows
+PATCH	/api/preparedness/weekly/manage/<int:tip_id>	preparedness.edit_tip	401	403	403	Policy allows	Policy allows
+GET	/api/questions	faq.get_questions	401	403	403	Policy allows	Policy allows
+PATCH	/api/questions/<int:question_id>/answer	faq.answer_question	401	403	403	Policy allows	Policy allows
+PATCH	/api/questions/<int:question_id>/claim	faq.claim_question	401	403	403	Policy allows	Policy allows
+POST	/api/questions/submit	faq.submit_question	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/ready	release_ready	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/risk	risk.get_risk	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/security/events	security.list_events	401	403	403	403	Policy allows
+POST	/api/security/events/prune	security.prune	401	403	403	403	Policy allows
+GET	/api/security/lockouts	security.lockouts	401	403	403	403	Policy allows
+GET	/api/security/summary	security.summary	401	403	403	403	Policy allows
+POST	/api/security/unlock	security.unlock_account	401	403	403	403	Policy allows
+GET	/api/site-config	site_config.get_site_config	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+DELETE	/api/site-config/<string:key>	site_config.reset_config_entry	401	403	403	403	Policy allows
+PATCH	/api/site-config/<string:key>	site_config.update_config_entry	401	403	403	403	Policy allows
+PATCH	/api/site-config/bulk	site_config.bulk_update_config	401	403	403	403	Policy allows
+POST	/api/site-config/upload-image	site_config.upload_cms_image	401	403	403	403	Policy allows
+POST	/api/supply-drives	preparedness.drive_create	401	403	403	Policy allows	Policy allows
+GET	/api/supply-drives	preparedness.drives	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+PATCH	/api/supply-drives/<int:drive_id>	preparedness.drive_close	401	403	403	Policy allows	Policy allows
+GET	/api/supply-drives/<int:drive_id>/pledges	preparedness.pledges	401	Policy allows	Policy allows	Policy allows	Policy allows
+POST	/api/supply-drives/<int:drive_id>/pledges	preparedness.pledges	401	Policy allows	Policy allows	Policy allows	Policy allows
+PATCH	/api/supply-pledges/<int:pledge_id>/receive	preparedness.receive_pledge	401	403	403	Policy allows	Policy allows
+POST	/api/user	legacy_user.create_legacy_user	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/api/volunteer/interests	volunteer.list_interests	401	401	401	401	Policy allows
+PATCH	/api/volunteer/interests/<int:vid>	volunteer.update_interest	401	401	401	401	Policy allows
+POST	/api/volunteer/submit	volunteer.submit_interest	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+POST	/api/volunteer/tasks	preparedness.task_create	401	403	Policy allows	Policy allows	Policy allows
+GET	/api/volunteer/tasks	preparedness.tasks	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+PATCH	/api/volunteer/tasks/<int:task_id>	preparedness.task_close	401	403	Policy allows	Policy allows	Policy allows
+DELETE	/api/volunteer/tasks/<int:task_id>/signup	preparedness.task_signup	401	Policy allows	Policy allows	Policy allows	Policy allows
+POST	/api/volunteer/tasks/<int:task_id>/signup	preparedness.task_signup	401	Policy allows	Policy allows	Policy allows	Policy allows
+GET	/static/<path:filename>	static	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+GET	/static/uploads/<path:filename>	serve_upload	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate

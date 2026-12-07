@@ -177,7 +177,7 @@ function pnecAdminToken() {
 
   // ─── Load + save ───────────────────────────────────────────────
   function loadData() {
-    statusEl.textContent = 'Loading…';
+    window.PNECLocale.text(statusEl, 'Loading…');
     fetch(API_BASE + '/api/admin/publish/file?path=' + encodeURIComponent(FILE_PATH), { headers: apiHeaders() })
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(j){
@@ -186,13 +186,13 @@ function pnecAdminToken() {
         initialData = JSON.parse(j.content);
         render(); markClean();
       })
-      .catch(function(e){ toast('Load failed: ' + e.message, true); statusEl.textContent = 'Load failed'; });
+      .catch(function(e){ toast('Load failed: ' + e.message, true); window.PNECLocale.text(statusEl, 'Load failed'); });
   }
 
   function save() {
     if (!dirty) { toast('Nothing to save.'); return; }
     saveBtn.disabled = true; revBtn.disabled = true;
-    statusEl.className = 'amh-status-pill is-saving'; statusEl.textContent = 'Saving…';
+    statusEl.className = 'amh-status-pill is-saving'; window.PNECLocale.text(statusEl, 'Saving…');
 
     var body = {
       path: FILE_PATH,
@@ -219,7 +219,7 @@ function pnecAdminToken() {
       })
       .catch(function(e){
         saveBtn.disabled = false; revBtn.disabled = false;
-        statusEl.className = 'amh-status-pill is-dirty'; statusEl.textContent = 'Save failed';
+        statusEl.className = 'amh-status-pill is-dirty'; window.PNECLocale.text(statusEl, 'Save failed');
         toast(e.message || 'Save failed.', true);
       });
   }
@@ -445,12 +445,12 @@ function pnecAdminToken() {
   function markDirty() {
     dirty = true;
     statusEl.className = 'amh-status-pill is-dirty';
-    statusEl.textContent = 'Unsaved changes';
+    window.PNECLocale.text(statusEl, 'Unsaved changes');
   }
   function markClean() {
     dirty = false;
     statusEl.className = 'amh-status-pill is-clean';
-    statusEl.textContent = 'No changes';
+    window.PNECLocale.text(statusEl, 'No changes');
   }
 
   function escapeHtml(s) {
