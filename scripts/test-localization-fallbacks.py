@@ -15,6 +15,7 @@ parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--width', type=int, default=1440)
 parser.add_argument('--baseline', type=Path, help='Baseline JSON from a comparable route audit')
 parser.add_argument('--language', action='append', choices=languages, help='Run a targeted locale batch')
+parser.add_argument('--route', action='append', help='Limit an incremental check to a built route (use / for the homepage)')
 parser.add_argument('--classification', type=Path, help='Reviewed source-string classification JSON')
 args = parser.parse_args()
 base = args.base_url.rstrip('/') + '/'
@@ -29,6 +30,10 @@ for path in sorted(args.site.rglob('*.html')):
         continue
     route = relative.as_posix().removesuffix('index.html') if relative.name == 'index.html' else relative.as_posix()
     routes.append(route)
+if args.route:
+    selected = {route.removeprefix('/') for route in args.route}
+    assert selected <= set(routes), sorted(selected - set(routes))
+    routes = [route for route in routes if route in selected]
 report = {}
 unexpected = []
 inventory = []
@@ -109,7 +114,7 @@ if args.baseline:
     original = json.loads(args.baseline.read_text())['fallbacks']
     differences = {}
     for language, pages in report.items():
-        before = {(route, value) for route, values in original[language].items() for value in values}
+        before = {(route, value) for route, values in original[language].items() if route in pages for value in values}
         after = {(route, value) for route, values in pages.items() for value in values}
         differences[language] = {'original': len(before), 'remaining': len(after),
                                  'absent_from_current_snapshot': len(before - after),
