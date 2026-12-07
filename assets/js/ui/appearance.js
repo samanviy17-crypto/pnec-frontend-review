@@ -268,8 +268,8 @@
           if (!existing) pendingAccountId = null;
           accountThemes = accountThemes.filter(item => item.id !== theme.id).concat(theme);
           selectedTheme = theme.id;
-        } catch {
-          if (generation === accountGeneration) report('Account theme could not be saved. Try again.');
+        } catch (error) {
+          if (generation === accountGeneration) report(requestErrorKey(error, 'Account theme could not be saved. Try again.'));
           return;
         } finally {
           if (generation === accountGeneration) {

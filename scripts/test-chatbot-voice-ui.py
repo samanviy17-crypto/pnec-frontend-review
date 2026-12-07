@@ -28,11 +28,21 @@ def verify_settings_layout(browser, width, mode):
     page = browser.new_page(viewport={'width': width, 'height': 640},
                             has_touch=mobile, is_mobile=mobile, reduced_motion='reduce')
     page.route('**/*', route_request)
+    page.clock.install()
     page.goto(base)
-    page.locator('#pnec-bot-fab').click()
     if mode == 'expanded':
-        page.locator('#pnec-bot-expand').click()
-    elif mode == 'maximized':
+        # Enter settings before the former panel-open timer could fire.
+        page.evaluate("""() => {
+            document.getElementById('pnec-bot-fab').click();
+            document.getElementById('pnec-bot-expand').click();
+            document.getElementById('pnec-bot-settings').click();
+        }""")
+        page.clock.run_for(100)
+        expect(page.locator('#pnec-bot-settings-close')).to_be_focused()
+        page.locator('#pnec-bot-settings-close').click()
+    else:
+        page.locator('#pnec-bot-fab').click()
+    if mode == 'maximized':
         page.locator('#pnec-bot-modal').click()
 
     panel = page.locator('#pnec-bot-panel')
@@ -43,6 +53,8 @@ def verify_settings_layout(browser, width, mode):
     conversation = page.locator('.pnec-bot-main')
     rail = page.locator('.pnec-bot-rail')
     settings.click()
+    expect(close).to_be_focused()
+    page.clock.run_for(100)
     expect(close).to_be_focused()
 
     panel_box = panel.bounding_box()

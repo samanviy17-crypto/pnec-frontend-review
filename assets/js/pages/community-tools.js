@@ -16,7 +16,7 @@
     const node = el('button', title, parent); node.type = 'button';
     node.addEventListener('click', async () => {
       node.disabled = true;
-      try {await action();} catch(error) {const message = status(parent); message.textContent = error.message; message.className = 'community-error';}
+      try {await action();} catch(error) {const message = status(parent); locale.text(message, requestErrorKey(error)); message.className = 'community-error';}
       finally {node.disabled = false;}
     }); return node;
   };
@@ -47,7 +47,7 @@
     node.addEventListener('submit', async event => {
       event.preventDefault(); send.disabled = true; locale.text(message,'Saving…');
       try {await submit(Object.fromEntries(new FormData(node))); locale.text(message,'Saved.');}
-      catch(error) {message.textContent = error.message; message.className = 'community-error';}
+      catch(error) {locale.text(message, requestErrorKey(error)); message.className = 'community-error';}
       finally {send.disabled = false;}
     });
     // Add fields before the submit button, then call finish().
@@ -449,7 +449,13 @@
   async function coordination(parent) {
     if (!managing()) {const node = section(parent, 'Neighborhood coordination'); loginNote(node); return;}
     const node = section(parent, 'Neighborhood coordination');
-    el('p', user.role === 'coordinator' ? `Reports for ${neighborhoodName(user.neighborhood_id)}.` : 'Reports across all neighborhoods.', node);
+    if (user.role === 'coordinator') {
+      locale.text(el('p', undefined, node), 'community.reportsFor', 'Reports for {name}.', {
+        name: neighborhoodName(user.neighborhood_id),
+      });
+    } else {
+      el('p', 'Reports across all neighborhoods.', node);
+    }
     await checkins(node); await hazards(node);
     if (staff()) {
       const feedback = section(node, 'FAQ answers needing review');
@@ -472,7 +478,7 @@
       );
       root.replaceChildren();
       for (const name of root.dataset.communityTools.split(' ')) {
-        try {await builders[name]?.(root, presentations);} catch(error) {const message = status(root); message.textContent = `Could not load ${name}: ${error.message} Use Reload to try again.`; message.className = 'community-error'; message.setAttribute('role','alert'); button(root,'Reload these tools',()=>location.reload());}
+        try {await builders[name]?.(root, presentations);} catch(error) {const message = status(root); locale.text(message, 'Could not load this tool. Reload to try again.'); message.className = 'community-error'; message.setAttribute('role','alert'); button(root,'Reload these tools',()=>location.reload());}
       }
     }
   }

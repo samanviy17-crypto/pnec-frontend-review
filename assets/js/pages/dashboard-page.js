@@ -66,7 +66,7 @@ async function loadCptStats() {
       const term = document.createElement('dt');
       const value = document.createElement('dd');
       const plainLabel = label.startsWith('events.category.') ? label.split('.').at(-1) : label;
-      locale.text(term, label, plainLabel[0].toUpperCase() + plainLabel.slice(1));
+      locale.text(term, plainLabel[0].toUpperCase() + plainLabel.slice(1));
       value.textContent = formatter.format(count);
       cell.append(term,value);
       metrics.append(cell);

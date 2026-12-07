@@ -54,7 +54,7 @@ use_poway_live_styles: false
       <div class="adm-sidebar-footer">
         <div class="adm-sidebar-user">
           Signed in as<br>
-          <strong id="adm-user-name">—</strong>
+          <strong id="adm-user-name" translate="no">—</strong>
         </div>
       </div>
     </nav>
@@ -512,19 +512,27 @@ function admLoadOverview() {
 
 function admLoadAlerts() {
   const tbody = document.getElementById('alerts-tbody');
-  tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:var(--adm-muted);"></td></tr>';
+  window.PNECLocale.text(tbody.querySelector('td'), 'Loading…');
   adminFetchAnnouncements().then(alerts => {
     admAlertsCache = alerts;
     admRenderAlerts(alerts);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:#e57373;">Failed to load alerts.</td></tr>'; });
+  }).catch(() => {
+    tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:#e57373;"></td></tr>';
+    window.PNECLocale.text(tbody.querySelector('td'), 'Failed to load alerts.');
+  });
 }
 
 function admRenderAlerts(alerts) {
   const tbody = document.getElementById('alerts-tbody');
-  if (!alerts.length) { tbody.innerHTML = `<tr><td colspan="5"><div class="adm-empty"><div class="adm-empty-icon">📢</div>No announcements yet. Post your first alert!</div></td></tr>`; return; }
+  if (!alerts.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="adm-empty"><div class="adm-empty-icon">📢</div><span></span></div></td></tr>`;
+    window.PNECLocale.text(tbody.querySelector('span'), 'No announcements yet. Post your first alert!');
+    return;
+  }
   tbody.innerHTML = alerts.map(a => `
     <tr>
-      <td style="max-width:320px;">${escHtml(a.message)}</td>
+      <td style="max-width:320px;" translate="no">${escHtml(a.message)}</td>
       <td><span class="chip chip-${a.level}">${a.level.toUpperCase()}</span></td>
       <td><span class="chip ${a.is_active ? 'chip-active' : 'chip-inactive'}">${a.is_active ? 'Active' : 'Off'}</span></td>
       <td style="color:var(--adm-muted);font-size:.82rem;">${a.expires_at ? new Date(a.expires_at).toLocaleDateString() : '—'}</td>
@@ -535,10 +543,11 @@ function admRenderAlerts(alerts) {
       </td>
     </tr>
   `).join('');
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admOpenAlertModal(existingId) {
-  document.getElementById('alert-modal-title').textContent = existingId ? 'Edit Alert' : 'New Alert';
+  window.PNECLocale.text(document.getElementById('alert-modal-title'), existingId ? 'Edit Alert' : 'New Alert');
   document.getElementById('alert-modal-id').value   = existingId || '';
   document.getElementById('alert-message').value    = '';
   document.getElementById('alert-level').value      = 'info';
@@ -578,20 +587,20 @@ function admSaveAlert() {
     admCloseModal('alert-modal');
     admToast(id ? 'Alert updated.' : 'Alert posted!', 'success');
     admLoadAlerts();
-  }).catch(e => admToast(e.message || 'Failed to save alert.', 'error'))
+  }).catch(e => admToast(requestErrorKey(e, 'Failed to save alert.'), 'error'))
     .finally(() => { btn.disabled = false; btn.textContent = 'Post Alert'; });
 }
 
 function admToggleAlert(id, newActive) {
   adminUpdateAnnouncement(id, { is_active: newActive })
     .then(() => { admToast(newActive ? 'Alert activated.' : 'Alert deactivated.', 'success'); admLoadAlerts(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 function admConfirmDeleteAlert(id) {
   if (!confirm('Delete this alert? It will disappear from the site immediately.')) return;
   adminDeleteAnnouncement(id).then(() => { admToast('Alert deleted.', 'success'); admLoadAlerts(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 // ── Events ────────────────────────────────────────────────────────────────────
@@ -622,7 +631,7 @@ function admRenderEvents(events) {
 }
 
 function admOpenEventModal(existingId) {
-  document.getElementById('event-modal-title').textContent = existingId ? 'Edit Event' : 'New Event';
+  window.PNECLocale.text(document.getElementById('event-modal-title'), existingId ? 'Edit Event' : 'New Event');
   document.getElementById('event-modal-id').value      = existingId || '';
   document.getElementById('event-title').value         = '';
   document.getElementById('event-date').value          = '';
@@ -669,14 +678,14 @@ function admSaveEvent() {
     admCloseModal('event-modal');
     admToast(id ? 'Event updated.' : 'Event created!', 'success');
     admLoadEvents();
-  }).catch(e => admToast(e.message || 'Failed to save event.', 'error'))
+  }).catch(e => admToast(requestErrorKey(e, 'Failed to save event.'), 'error'))
     .finally(() => { btn.disabled = false; btn.textContent = 'Save Event'; });
 }
 
 function admConfirmDeleteEvent(id) {
   if (!confirm('Delete this event? This cannot be undone.')) return;
   adminDeleteEvent(id).then(() => { admToast('Event deleted.', 'success'); admLoadEvents(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 // ── Users ─────────────────────────────────────────────────────────────────────
@@ -728,13 +737,13 @@ function admSaveRole() {
   const role   = document.getElementById('role-modal-select').value;
   adminUpdateUserRole(parseInt(userId), role)
     .then(() => { admCloseModal('user-role-modal'); admToast('Role updated.', 'success'); admLoadUsers(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 function admConfirmDeactivate(userId) {
   if (!confirm('Deactivate this user? They will no longer be able to log in.')) return;
   adminDeactivateUser(userId).then(() => { admToast('User deactivated.', 'success'); admLoadUsers(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 // ── FAQ ───────────────────────────────────────────────────────────────────────
@@ -765,7 +774,7 @@ function admRenderFaq(faqs) {
 function admConfirmDeleteFaq(id) {
   if (!confirm('Delete this FAQ entry?')) return;
   adminDeleteFaq(id).then(() => { admToast('FAQ entry deleted.', 'success'); admLoadFaq(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 // ── Media ─────────────────────────────────────────────────────────────────────
@@ -797,7 +806,7 @@ function admRenderMedia(items) {
 function admConfirmDeleteMedia(id) {
   if (!confirm('Delete this media post? This cannot be undone.')) return;
   adminDeleteMedia(id).then(() => { admToast('Media deleted.', 'success'); admLoadMedia(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 // ── Settings ──────────────────────────────────────────────────────────────────
@@ -845,7 +854,7 @@ function admSaveConfigEntry(key) {
   const value = input.value;
   adminUpdateConfigEntry(key, value)
     .then(() => admToast('Setting saved.', 'success'))
-    .catch(e => admToast(e.message || 'Failed to save.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed to save.'), 'error'));
 }
 
 // ── Blog ──────────────────────────────────────────────────────────────────────
@@ -941,21 +950,21 @@ function admSaveBlogPost() {
     admCloseModal('blog-modal');
     admToast(id ? 'Post updated.' : 'Post created!', 'success');
     admLoadBlog();
-  }).catch(e => admToast(e.message || 'Failed to save post.', 'error'))
+  }).catch(e => admToast(requestErrorKey(e, 'Failed to save post.'), 'error'))
     .finally(() => { btn.disabled = false; btn.textContent = id ? 'Update Post' : 'Save Post'; });
 }
 
 function admToggleBlogPublish(id, publish) {
   adminUpdateBlogPost(id, { published: publish })
     .then(() => { admToast(publish ? 'Post published.' : 'Post unpublished.', 'success'); admLoadBlog(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 function admConfirmDeleteBlogPost(id) {
   const p = admBlogCache.find(x => x.id === id);
   if (!confirm(`Delete "${p ? p.title : 'this post'}"? This cannot be undone.`)) return;
   adminDeleteBlogPost(id).then(() => { admToast('Post deleted.', 'success'); admLoadBlog(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -964,7 +973,7 @@ function admCloseModal(id) { document.getElementById(id)?.classList.remove('open
 
 function admToast(msg, type) {
   const t = document.getElementById('adm-toast');
-  t.textContent = msg;
+  window.PNECLocale.text(t, msg);
   t.className = `adm-toast show ${type || ''}`;
   setTimeout(() => t.classList.remove('show'), 3000);
 }

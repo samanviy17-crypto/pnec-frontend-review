@@ -26,12 +26,12 @@ async function handleForgotSubmit(e) {
   btn.textContent = 'Sending…';
 
   try {
-    const data = await requestPasswordReset(email);
-    successBox.textContent = data.message;
+    await requestPasswordReset(email);
+    window.PNECLocale.text(successBox, 'If that email is registered, a reset link has been sent.');
     successBox.style.display = 'block';
     document.getElementById('forgot-form').style.display = 'none';
   } catch (error) {
-    errorBox.textContent = error.message || 'Unable to connect. Please check your connection and try again.';
+    window.PNECLocale.text(errorBox, requestErrorKey(error));
   } finally {
     btn.disabled = false;
     btn.textContent = 'Send Reset Link';

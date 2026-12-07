@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setBusy(false);
       const failure = [401, 403].includes(error.status)
         ? 'Administrator access is required to manage events.'
-        : 'Unable to save the event. Check the dates and refresh to confirm its status.';
+        : requestErrorKey(error, 'Unable to save the event. Check the dates and refresh to confirm its status.');
       locale.text(actionStatus, failure);
       if (!editor.hidden) locale.text(formError, failure);
       return;

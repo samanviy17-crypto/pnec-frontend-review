@@ -157,7 +157,8 @@ try:
                 box.checked = value; box.dispatchEvent(new Event('change'));
             }
         }""")
-        expect(resident.locator('#kit-sync-status')).to_contain_text('queued save unavailable')
+        expect(resident.locator('#kit-sync-status')).to_contain_text('Browser changes are pending. Use Retry account save.')
+        expect(resident.locator('#kit-sync-status')).not_to_contain_text('queued save unavailable')
         resident.wait_for_function("JSON.parse(localStorage.getItem('pnec_kit_' + JSON.parse(localStorage.getItem('pnec_user')).id + '_pending')).water === false")
         resident.evaluate('window.pnecCommunityRequest = window.originalChecklistRequest; pnecRetryKit()')
         expect(resident.locator('#kit-sync-status')).to_have_text('Saved to your account.')

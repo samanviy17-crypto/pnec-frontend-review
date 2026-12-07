@@ -13,7 +13,11 @@ async function pnecJsonRequest(url, options = {}, timeoutMs = 15000) {
     try { data = response.status === 204 ? null : await response.json(); }
     catch (error) {
       if (controller.signal.aborted) throw error;
-      if (response.ok) throw new Error('Server returned an unreadable response. Please retry.');
+      if (response.ok) {
+        const invalid = new Error('Server returned an unreadable response. Please retry.');
+        invalid.code = 'UNREADABLE_RESPONSE';
+        throw invalid;
+      }
       data = {};
     }
     if (!response.ok) {
@@ -22,6 +26,7 @@ async function pnecJsonRequest(url, options = {}, timeoutMs = 15000) {
       const error = new Error(response.status >= 500 || response.status === 404 ? getErrorMessage(type) : [401,403].includes(response.status) ? (detail === 'CSRF_REJECTED' ? 'This request was blocked by the origin/CSRF security check. Use the approved local preview origin; do not disable CSRF.' : getErrorMessage(type)) :
         (typeof detail === 'string' ? detail : getErrorMessage(type)));
       error.status = response.status; error.type = type;
+      error.code = detail === 'CSRF_REJECTED' ? 'CSRF_REJECTED' : data?.code || data?.error;
       throw error;
     }
     return data;

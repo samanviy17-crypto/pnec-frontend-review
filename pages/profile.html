@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function() {
       renderProfile(user);
     }).catch(function(error) {
       container.innerHTML = '<section class="ocs-card pnec-profile-welcome"><h1>Your PNEC dashboard</h1><p role="alert" id="profile-load-error"></p><button class="ocs-button" type="button" id="profile-retry-btn">Retry profile</button><a class="ocs-button" href="' + siteBase + '/pages/settings.html">Open Preferences</a><a class="ocs-button" href="' + siteBase + '/pages/register.html#login">Log In / Sign Up</a></section>';
-      document.getElementById('profile-load-error').textContent = 'Unable to load your profile. ' + error.message;
+      window.PNECLocale.text(document.getElementById('profile-load-error'), 'Unable to load your profile.');
       document.getElementById('profile-retry-btn').addEventListener('click', loadProfile);
     });
   }
@@ -321,7 +321,7 @@ document.addEventListener('DOMContentLoaded', function() {
         renderProfile(updated);
         document.getElementById('profile-success').style.display = 'block';
       } catch (error) {
-        errorEl.textContent = error.status === 401 ? 'Your session expired. Sign in again to save changes.' : error.message;
+        window.PNECLocale.text(errorEl, error.status === 401 ? 'Your session expired. Sign in again to save changes.' : requestErrorKey(error));
         errorEl.style.display = 'block';
       } finally {
         saveBtn.disabled = false; saveBtn.textContent = 'Save Changes';

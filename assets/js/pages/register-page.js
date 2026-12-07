@@ -66,9 +66,9 @@ function handleLoginSuccess(user) {
 }
 
 function handleLoginError(error, submitBtn) {
-  const message = error.type === ERROR_TYPES.AUTH_REQUIRED
+  const message = error.type === ERROR_TYPES.AUTH_REQUIRED && error.code !== 'CSRF_REJECTED'
     ? 'Incorrect email or password. Please try again.'
-    : (error.message || getErrorMessage(error.type));
+    : requestErrorKey(error);
   showLoginError(message);
   enableAuthButton(submitBtn, 'Sign In');
 }
@@ -743,9 +743,7 @@ function handleRegisterSuccess(user) {
  * @returns {void}
  */
 function handleRegisterError(error, submitBtn) {
-  const message = error.status === 409
-    ? 'An account with that email already exists.'
-    : (error.message || getErrorMessage(error.type));
+  const message = requestErrorKey(error);
   showRegisterError(message);
   enableAuthButton(submitBtn, 'Create Account');
 }

@@ -63,13 +63,15 @@
     // keep both windows side-by-side.
     btn.target = '_blank';
     btn.rel    = 'noopener';
-    btn.title = 'Open this page in the live theme editor (opens in a new tab — admin-only)';
-    btn.setAttribute('aria-label', 'Edit this page in a new tab');
+    const action = 'Edit this page in a new tab';
+    window.PNECLocale.attribute(btn, 'title', action);
+    window.PNECLocale.attribute(btn, 'aria-label', action);
     btn.innerHTML =
       '<span class="pnec-edit-icon" aria-hidden="true" style="font-size:1.25em;line-height:1">✏️</span>' +
       '<span class="pnec-edit-label">Edit this page</span>' +
       '<span class="pnec-edit-shortcut" aria-hidden="true" style="font-size:0.72em;opacity:0.78;padding:2px 6px;border:1px solid rgba(255,253,246,0.45);border-radius:5px;margin-left:2px;letter-spacing:0.05em">E</span>' +
       '<span class="pnec-edit-newtab" aria-hidden="true" style="font-size:1.05em">↗</span>';
+    window.PNECLocale.text(btn.querySelector('.pnec-edit-label'), 'Edit this page');
     // v3.20: moved to bottom-LEFT so it never overlaps the chatbot FAB,
     // and sized up so an admin can spot it instantly. Adds a small "E"
     // pill to surface the keyboard shortcut.

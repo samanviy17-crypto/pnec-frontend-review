@@ -99,3 +99,40 @@ function validateResponse(response) {
   }
   return response;
 }
+
+
+// Only recognized identifiers and status classes select text for the user interface.
+const requestErrorCopy = Object.freeze({
+  RESET_LINK_INVALID: 'This reset link is invalid or expired. Request a new link.',
+  INVALID_CREDENTIALS: 'Incorrect email or password. Please try again.',
+  DUPLICATE_EMAIL: 'An account with that email already exists.',
+  ACCOUNT_LOCKED: 'This account is temporarily locked. Wait and try signing in again.',
+  RATE_LIMITED: 'Too many requests. Please wait before trying again.',
+  CSRF_REJECTED: 'This request could not be verified. Refresh the page and try again.',
+  EVENT_INVALID: 'Unable to save the event. Check the dates and refresh to confirm its status.',
+  THEME_FIELDS_REQUIRED: 'A theme name and five colors are required.',
+  THEME_INVALID: 'Use a readable palette and a name of up to 60 characters.',
+  THEME_CONFLICT: 'The theme changed in another request. Refresh and retry.',
+  TIMEOUT: 'Request timed out. Keep your changes and retry when connected.',
+  UNREADABLE_RESPONSE: 'Server returned an unreadable response. Please retry.',
+  NETWORK_ERROR: 'Cannot reach the PNEC service. The service or network may be unavailable; retry shortly.',
+  QUIZ_INCOMPLETE: 'Answer all ten questions with yes or no.',
+  CHECKLIST_INVALID: 'The checklist could not be saved. Check your selections and try again.',
+  WEEKLY_TIP_INVALID: 'Check the tip fields, publication week, and source link.',
+  ANNOUNCEMENT_INVALID: 'Check the announcement message, level, and expiry date.',
+});
+
+function requestErrorKey(error, fallback) {
+  for (const id of [error?.code, error?.type]) {
+    if (typeof id === 'string' && Object.hasOwn(requestErrorCopy, id)) return requestErrorCopy[id];
+  }
+  if (error?.status === 429) return requestErrorCopy.RATE_LIMITED;
+  if (error?.status === 409) return 'This record changed or already exists. Refresh and try again.';
+  if (error?.status || error?.type) return getErrorMessage(error.type || classifyHttpError(error.status));
+  return fallback || ERROR_MESSAGES.DEFAULT;
+}
+
+function localizeRequestError(error, fallback) {
+  const key = requestErrorKey(error, fallback);
+  return window.PNECLocale?.t(key) || key;
+}

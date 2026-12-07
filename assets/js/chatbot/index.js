@@ -333,7 +333,9 @@ class HelperBot {
   open() {
     this.dom.panel.hidden = false;
     this.dom.fab.setAttribute('aria-expanded', 'true');
-    setTimeout(() => this.dom.input?.focus({ preventScroll: true }), 80);
+    const target = this.dom.panel.classList.contains('is-settings-open')
+      ? this.dom.settingsClose : this.dom.input;
+    target?.focus({ preventScroll: true });
     this._updateBackdrop();
   }
 
