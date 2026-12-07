@@ -51,14 +51,14 @@
       "block": 8,
       "entry": "assets/css/beasts/pages-about-8.scss",
       "url": "assets/css/beasts/pages-about-8.css",
-      "partial": "_sass/beasts/static-pages/_pages-about-8.scss"
+      "partial": "_sass/beasts/static-pages/_elementor-lazy-backgrounds.scss"
     },
     {
       "file": "pages/about.html",
       "block": 9,
       "entry": "assets/css/beasts/pages-about-9.scss",
       "url": "assets/css/beasts/pages-about-9.css",
-      "partial": "_sass/beasts/static-pages/_pages-about-9.scss"
+      "partial": "_sass/beasts/static-pages/_elementor-mobile-chrome.scss"
     },
     {
       "file": "pages/contact.html",
@@ -72,14 +72,14 @@
       "block": 7,
       "entry": "assets/css/beasts/pages-contact-7.scss",
       "url": "assets/css/beasts/pages-contact-7.css",
-      "partial": "_sass/beasts/static-pages/_pages-contact-7.scss"
+      "partial": "_sass/beasts/static-pages/_elementor-lazy-backgrounds.scss"
     },
     {
       "file": "pages/contact.html",
       "block": 8,
       "entry": "assets/css/beasts/pages-contact-8.scss",
       "url": "assets/css/beasts/pages-contact-8.css",
-      "partial": "_sass/beasts/static-pages/_pages-contact-8.scss"
+      "partial": "_sass/beasts/static-pages/_elementor-mobile-chrome.scss"
     },
     {
       "file": "pages/programs-and-services.html",
@@ -100,14 +100,14 @@
       "block": 8,
       "entry": "assets/css/beasts/pages-programs-and-services-8.scss",
       "url": "assets/css/beasts/pages-programs-and-services-8.css",
-      "partial": "_sass/beasts/static-pages/_pages-programs-and-services-8.scss"
+      "partial": "_sass/beasts/static-pages/_elementor-lazy-backgrounds.scss"
     },
     {
       "file": "pages/programs-and-services.html",
       "block": 9,
       "entry": "assets/css/beasts/pages-programs-and-services-9.scss",
       "url": "assets/css/beasts/pages-programs-and-services-9.css",
-      "partial": "_sass/beasts/static-pages/_pages-programs-and-services-9.scss"
+      "partial": "_sass/beasts/static-pages/_elementor-mobile-chrome.scss"
     }
   ]
 }
