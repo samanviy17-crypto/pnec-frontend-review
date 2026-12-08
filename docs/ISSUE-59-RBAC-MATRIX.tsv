@@ -1,148 +1,148 @@
-Method	Route	Endpoint	guest	resident	coordinator	staff	admin
-GET	/	root_health	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/admin/accounts	admin.admin_accounts_page	302	302	302	302	Policy allows
-POST	/api/admin/ai/prompt-engineer	admin_publish.ai_prompt_engineer	401	401	401	401	Policy allows
-POST	/api/admin/ai/section	admin_publish.ai_section	401	401	401	401	Policy allows
-GET	/api/admin/login	admin.admin_login_page	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/admin/login	admin.admin_login_page	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/admin/logout	admin.admin_logout_page	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/admin/operations	admin.admin_operations_page	302	302	302	302	Policy allows
-GET	/api/admin/operations/data	admin.admin_operations_data	401	403	403	Policy allows	Policy allows
-POST	/api/admin/publish/diff	admin_publish.diff_file	401	401	401	401	Policy allows
-GET	/api/admin/publish/file	admin_publish.get_file	401	401	401	401	Policy allows
-POST	/api/admin/publish/file	admin_publish.publish_one_file	401	401	401	401	Policy allows
-GET	/api/admin/publish/file-at	admin_publish.file_at	401	401	401	401	Policy allows
-POST	/api/admin/publish/files	admin_publish.publish_many_files	401	401	401	401	Policy allows
-GET	/api/admin/publish/health	admin_publish.health	401	401	401	401	Policy allows
-GET	/api/admin/publish/history	admin_publish.file_history	401	401	401	401	Policy allows
-GET	/api/admin/publish/pages	admin_publish.list_pages	401	401	401	401	Policy allows
-POST	/api/admin/publish/rollback	admin_publish.rollback_file	401	401	401	401	Policy allows
-GET	/api/admin/publish/status	admin_publish.workflow_status	401	401	401	401	Policy allows
-POST	/api/admin/publish/upload	admin_publish.upload_binary	401	401	401	401	Policy allows
-GET	/api/admin/users	admin.list_users	401	403	403	Policy allows	Policy allows
-PATCH	/api/admin/users/<int:user_id>/deactivate	admin.deactivate_user	401	403	403	403	Policy allows
-PATCH	/api/admin/users/<int:user_id>/role	admin.update_role	401	403	403	403	Policy allows
-POST	/api/announcements	announcements.create_announcement	401	403	403	403	Policy allows
-GET	/api/announcements	announcements.get_active_announcements	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-DELETE	/api/announcements/<int:ann_id>	announcements.delete_announcement	401	403	403	403	Policy allows
-PATCH	/api/announcements/<int:ann_id>	announcements.update_announcement	401	403	403	403	Policy allows
-GET	/api/announcements/all	announcements.get_all_announcements	401	403	403	Policy allows	Policy allows
-GET	/api/auth/csrf	csrf_token	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/auth/forgot-password	auth.forgot_password	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/auth/login	auth.login	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/auth/logout	auth.logout	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/auth/me	auth.me	401	Policy allows	Policy allows	Policy allows	Policy allows
-PATCH	/api/auth/me/inactive	auth.mark_me_inactive	401	Policy allows	Policy allows	Policy allows	Policy allows
-PATCH	/api/auth/profile	auth.update_profile	401	Policy allows	Policy allows	Policy allows	Policy allows
-POST	/api/auth/register	auth.register	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/auth/reset-password	auth.reset_password	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/blog	blog.create_post	401	403	403	403	Policy allows
-GET	/api/blog	blog.list_posts	401	403	403	403	Policy allows
-DELETE	/api/blog/<int:post_id>	blog.delete_post	401	403	403	403	Policy allows
-PATCH	/api/blog/<int:post_id>	blog.update_post	401	403	403	403	Policy allows
-GET	/api/blog/<slug>	blog.get_post	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-DELETE	/api/check-ins	preparedness.check_ins	401	Policy allows	Policy allows	Policy allows	Policy allows
-GET	/api/check-ins	preparedness.check_ins	401	Policy allows	Policy allows	Policy allows	Policy allows
-PUT	/api/check-ins	preparedness.check_ins	401	Policy allows	Policy allows	Policy allows	Policy allows
-POST	/api/cms/ai/alt-text	cms_ai.generate_alt_text	401	403	403	403	Policy allows
-POST	/api/cms/ai/page	cms_ai.generate_page	401	403	403	403	Policy allows
-POST	/api/cms/ai/placeholder-image	cms_ai.generate_placeholder_image	401	403	403	403	Policy allows
-POST	/api/cms/ai/section	cms_ai.generate_section	401	403	403	403	Policy allows
-GET	/api/cms/audit	cms_v2.get_audit_log	401	403	403	403	Policy allows
-GET	/api/cms/page/<string:page_slug>	cms_v2.get_page	401	401	401	401	Policy allows
-POST	/api/cms/page/<string:page_slug>/create	cms_v2.create_blank_page	401	403	403	403	Policy allows
-GET	/api/cms/page/<string:page_slug>/diff	cms_v2.diff_page	401	403	403	403	Policy allows
-GET	/api/cms/page/<string:page_slug>/draft	cms_v2.get_page_draft	401	403	403	403	Policy allows
-PATCH	/api/cms/page/<string:page_slug>/draft	cms_v2.patch_page_draft	401	403	403	403	Policy allows
-GET	/api/cms/page/<string:page_slug>/export	cms_v2.export_page	401	403	403	403	Policy allows
-POST	/api/cms/page/<string:page_slug>/import	cms_v2.import_page	401	403	403	403	Policy allows
-POST	/api/cms/page/<string:page_slug>/preview-token	cms_v2.issue_preview_token	401	403	403	403	Policy allows
-POST	/api/cms/page/<string:page_slug>/publish	cms_v2.publish_page	401	403	403	403	Policy allows
-POST	/api/cms/page/<string:page_slug>/revert/<int:revision_id>	cms_v2.revert_revision	401	403	403	403	Policy allows
-GET	/api/cms/page/<string:page_slug>/revisions	cms_v2.list_revisions	401	403	403	403	Policy allows
-GET	/api/cms/page/<string:page_slug>/seo	cms_v2.get_page_seo	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-PATCH	/api/cms/page/<string:page_slug>/seo	cms_v2.patch_page_seo	401	403	403	403	Policy allows
-POST	/api/cms/page/<string:source_slug>/duplicate	cms_v2.duplicate_page	401	403	403	403	Policy allows
-GET	/api/cms/pages	cms_v2.list_pages	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/cms/render	cms_v2.render_one_section	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/cms/search	cms_v2.search_sections	401	403	403	403	Policy allows
-GET	/api/cms/sections-registry	cms_v2.get_sections_registry	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/cms/theme	cms_theme.get_theme	401	401	401	401	Policy allows
-GET	/api/cms/theme.css	cms_theme.get_theme_css	401	401	401	401	Policy allows
-PATCH	/api/cms/theme/draft	cms_theme.patch_theme_draft	401	403	403	403	Policy allows
-POST	/api/cms/theme/publish	cms_theme.publish_theme	401	403	403	403	Policy allows
-GET	/api/cms/theme/schema	cms_theme.get_theme_schema	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/cpt/stats	personalization.cpt_stats	401	403	403	Policy allows	Policy allows
-POST	/api/events	events.create_event	401	403	403	403	Policy allows
-GET	/api/events	events.get_events	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-DELETE	/api/events/<int:event_id>	events.delete_event	401	403	403	403	Policy allows
-GET	/api/events/<int:event_id>	events.get_event	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-PATCH	/api/events/<int:event_id>	events.update_event	401	403	403	403	Policy allows
-GET	/api/events/calendar	events.get_calendar_events	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/faq/categories	faq.get_categories	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/faq/feedback	faq.feedback_summary	401	403	403	Policy allows	Policy allows
-POST	/api/faq/helpful/<int:item_id>	faq.mark_helpful	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/faq/items	faq.get_items	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/faq/search	faq.search_faq	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/gemini	gemini.proxy_gemini	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/hazards	preparedness.hazards	401	Policy allows	Policy allows	Policy allows	Policy allows
-POST	/api/hazards	preparedness.hazards	401	Policy allows	Policy allows	Policy allows	Policy allows
-PATCH	/api/hazards/<int:report_id>	preparedness.hazard_update	401	403	Policy allows	Policy allows	Policy allows
-GET	/api/health	api_health	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/live/conditions	live.get_live_conditions	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/media	media.get_media	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/media	media.upload_media	401	403	Policy allows	Policy allows	Policy allows
-GET	/api/neighborhoods	neighborhoods.get_neighborhoods	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/neighborhoods/<int:neighborhood_id>	neighborhoods.get_neighborhood	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/neighborhoods/lookup	neighborhoods.lookup_neighborhood	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/news/search	news.search_recent_news	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/overrides/<string:page_slug>	page_overrides.get_overrides	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/overrides/<string:page_slug>	page_overrides.upsert_override	401	403	403	403	Policy allows
-DELETE	/api/overrides/<string:page_slug>/<string:element_id>	page_overrides.delete_override	401	403	403	403	Policy allows
-DELETE	/api/overrides/<string:page_slug>/all	page_overrides.delete_all_overrides_for_page	401	403	403	403	Policy allows
-POST	/api/overrides/<string:page_slug>/bulk	page_overrides.bulk_upsert_overrides	401	403	403	403	Policy allows
-GET	/api/overrides/all	page_overrides.list_all_overrides	401	403	403	403	Policy allows
-GET	/api/preferences/themes	personalization.list_themes	401	Policy allows	Policy allows	Policy allows	Policy allows
-DELETE	/api/preferences/themes/<uuid:theme_id>	personalization.delete_theme	401	Policy allows	Policy allows	Policy allows	Policy allows
-PUT	/api/preferences/themes/<uuid:theme_id>	personalization.save_theme	401	Policy allows	Policy allows	Policy allows	Policy allows
-GET	/api/preparedness	preparedness.household	401	Policy allows	Policy allows	Policy allows	Policy allows
-PATCH	/api/preparedness	preparedness.household	401	Policy allows	Policy allows	Policy allows	Policy allows
-GET	/api/preparedness/quiz	preparedness.quiz_questions	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/preparedness/quiz	preparedness.quiz_submit	401	Policy allows	Policy allows	Policy allows	Policy allows
-POST	/api/preparedness/weekly	preparedness.publish_tip	401	403	403	Policy allows	Policy allows
-GET	/api/preparedness/weekly	preparedness.weekly	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/preparedness/weekly/manage	preparedness.list_tips	401	403	403	Policy allows	Policy allows
-PATCH	/api/preparedness/weekly/manage/<int:tip_id>	preparedness.edit_tip	401	403	403	Policy allows	Policy allows
-GET	/api/questions	faq.get_questions	401	403	403	Policy allows	Policy allows
-PATCH	/api/questions/<int:question_id>/answer	faq.answer_question	401	403	403	Policy allows	Policy allows
-PATCH	/api/questions/<int:question_id>/claim	faq.claim_question	401	403	403	Policy allows	Policy allows
-POST	/api/questions/submit	faq.submit_question	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/ready	release_ready	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/risk	risk.get_risk	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/security/events	security.list_events	401	403	403	403	Policy allows
-POST	/api/security/events/prune	security.prune	401	403	403	403	Policy allows
-GET	/api/security/lockouts	security.lockouts	401	403	403	403	Policy allows
-GET	/api/security/summary	security.summary	401	403	403	403	Policy allows
-POST	/api/security/unlock	security.unlock_account	401	403	403	403	Policy allows
-GET	/api/site-config	site_config.get_site_config	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-DELETE	/api/site-config/<string:key>	site_config.reset_config_entry	401	403	403	403	Policy allows
-PATCH	/api/site-config/<string:key>	site_config.update_config_entry	401	403	403	403	Policy allows
-PATCH	/api/site-config/bulk	site_config.bulk_update_config	401	403	403	403	Policy allows
-POST	/api/site-config/upload-image	site_config.upload_cms_image	401	403	403	403	Policy allows
-POST	/api/supply-drives	preparedness.drive_create	401	403	403	Policy allows	Policy allows
-GET	/api/supply-drives	preparedness.drives	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-PATCH	/api/supply-drives/<int:drive_id>	preparedness.drive_close	401	403	403	Policy allows	Policy allows
-GET	/api/supply-drives/<int:drive_id>/pledges	preparedness.pledges	401	Policy allows	Policy allows	Policy allows	Policy allows
-POST	/api/supply-drives/<int:drive_id>/pledges	preparedness.pledges	401	Policy allows	Policy allows	Policy allows	Policy allows
-PATCH	/api/supply-pledges/<int:pledge_id>/receive	preparedness.receive_pledge	401	403	403	Policy allows	Policy allows
-POST	/api/user	legacy_user.create_legacy_user	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/api/volunteer/interests	volunteer.list_interests	401	401	401	401	Policy allows
-PATCH	/api/volunteer/interests/<int:vid>	volunteer.update_interest	401	401	401	401	Policy allows
-POST	/api/volunteer/submit	volunteer.submit_interest	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-POST	/api/volunteer/tasks	preparedness.task_create	401	403	Policy allows	Policy allows	Policy allows
-GET	/api/volunteer/tasks	preparedness.tasks	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-PATCH	/api/volunteer/tasks/<int:task_id>	preparedness.task_close	401	403	Policy allows	Policy allows	Policy allows
-DELETE	/api/volunteer/tasks/<int:task_id>/signup	preparedness.task_signup	401	Policy allows	Policy allows	Policy allows	Policy allows
-POST	/api/volunteer/tasks/<int:task_id>/signup	preparedness.task_signup	401	Policy allows	Policy allows	Policy allows	Policy allows
-GET	/static/<path:filename>	static	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
-GET	/static/uploads/<path:filename>	serve_upload	Outside role gate	Outside role gate	Outside role gate	Outside role gate	Outside role gate
+Method	Route	Endpoint	guest	resident	coordinator	staff	admin	Positive test reference
+GET	/	root_health	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/admin/accounts	admin.admin_accounts_page	302	302	302	302	Verified 2xx	test_positive_role_operations.py::test_administrator_changes_only_the_selected_account
+POST	/api/admin/ai/prompt-engineer	admin_publish.ai_prompt_engineer	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_content_assistance_returns_offline_provider_results
+POST	/api/admin/ai/section	admin_publish.ai_section	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_content_assistance_returns_offline_provider_results
+GET	/api/admin/login	admin.admin_login_page	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/admin/login	admin.admin_login_page	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/admin/logout	admin.admin_logout_page	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/admin/operations	admin.admin_operations_page	302	302	302	302	Verified 2xx	test_positive_role_operations.py::test_administrator_changes_only_the_selected_account
+GET	/api/admin/operations/data	admin.admin_operations_data	401	403	403	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_staff_reads_populated_operational_and_feedback_aggregates
+POST	/api/admin/publish/diff	admin_publish.diff_file	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+GET	/api/admin/publish/file	admin_publish.get_file	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+POST	/api/admin/publish/file	admin_publish.publish_one_file	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+GET	/api/admin/publish/file-at	admin_publish.file_at	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+POST	/api/admin/publish/files	admin_publish.publish_many_files	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+GET	/api/admin/publish/health	admin_publish.health	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+GET	/api/admin/publish/history	admin_publish.file_history	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+GET	/api/admin/publish/pages	admin_publish.list_pages	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+POST	/api/admin/publish/rollback	admin_publish.rollback_file	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+GET	/api/admin/publish/status	admin_publish.workflow_status	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+POST	/api/admin/publish/upload	admin_publish.upload_binary	401	401	401	401	Verified 2xx	test_positive_provider_operations.py::test_authorized_editor_repository_operations
+GET	/api/admin/users	admin.list_users	401	403	403	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_administrator_changes_only_the_selected_account
+PATCH	/api/admin/users/<int:user_id>/deactivate	admin.deactivate_user	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_administrator_changes_only_the_selected_account
+PATCH	/api/admin/users/<int:user_id>/role	admin.update_role	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_administrator_changes_only_the_selected_account
+POST	/api/announcements	announcements.create_announcement	401	403	403	403	Verified 2xx	test_rbac_audit.py::test_announcement_and_staff_route_guards[admin]
+GET	/api/announcements	announcements.get_active_announcements	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+DELETE	/api/announcements/<int:ann_id>	announcements.delete_announcement	401	403	403	403	Verified 2xx	test_rbac_audit.py::test_announcement_update_and_delete_with_existing_target[admin]
+PATCH	/api/announcements/<int:ann_id>	announcements.update_announcement	401	403	403	403	Verified 2xx	test_rbac_audit.py::test_announcement_update_and_delete_with_existing_target[admin]
+GET	/api/announcements/all	announcements.get_all_announcements	401	403	403	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_staff_announcement_list_includes_inactive_rows
+GET	/api/auth/csrf	csrf_token	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/auth/forgot-password	auth.forgot_password	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/auth/login	auth.login	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/auth/logout	auth.logout	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/auth/me	auth.me	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_account_profile_and_deactivation
+PATCH	/api/auth/me/inactive	auth.mark_me_inactive	401	Verified 2xx	Verified 2xx	Verified 2xx	403	test_positive_role_operations.py::test_account_profile_and_deactivation
+PATCH	/api/auth/profile	auth.update_profile	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_account_profile_and_deactivation
+POST	/api/auth/register	auth.register	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/auth/reset-password	auth.reset_password	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/blog	blog.create_post	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_blog_draft_crud_visibility_and_unrelated_record
+GET	/api/blog	blog.list_posts	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_blog_draft_crud_visibility_and_unrelated_record
+DELETE	/api/blog/<int:post_id>	blog.delete_post	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_blog_draft_crud_visibility_and_unrelated_record
+PATCH	/api/blog/<int:post_id>	blog.update_post	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_blog_draft_crud_visibility_and_unrelated_record
+GET	/api/blog/<slug>	blog.get_post	404 (draft hidden)	404 (draft hidden)	404 (draft hidden)	404 (draft hidden)	Verified 2xx	test_positive_role_operations.py::test_blog_draft_crud_visibility_and_unrelated_record
+DELETE	/api/check-ins	preparedness.check_ins	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_checkins_hazard_visibility_and_owned_signups
+GET	/api/check-ins	preparedness.check_ins	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_checkins_hazard_visibility_and_owned_signups
+PUT	/api/check-ins	preparedness.check_ins	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_checkins_hazard_visibility_and_owned_signups
+POST	/api/cms/ai/alt-text	cms_ai.generate_alt_text	401	403	403	403	Verified 2xx	test_positive_provider_operations.py::test_authorized_content_assistance_returns_offline_provider_results
+POST	/api/cms/ai/page	cms_ai.generate_page	401	403	403	403	Verified 2xx	test_positive_provider_operations.py::test_authorized_content_assistance_returns_offline_provider_results
+POST	/api/cms/ai/placeholder-image	cms_ai.generate_placeholder_image	401	403	403	403	Verified 2xx	test_positive_provider_operations.py::test_authorized_content_assistance_returns_offline_provider_results
+POST	/api/cms/ai/section	cms_ai.generate_section	401	403	403	403	Verified 2xx	test_positive_provider_operations.py::test_authorized_content_assistance_returns_offline_provider_results
+GET	/api/cms/audit	cms_v2.get_audit_log	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_cms_page_revisions_restore_only_the_requested_page
+GET	/api/cms/page/<string:page_slug>	cms_v2.get_page	401	401	401	401	Verified 2xx	test_positive_role_operations.py::test_cms_page_revisions_restore_only_the_requested_page
+POST	/api/cms/page/<string:page_slug>/create	cms_v2.create_blank_page	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_cms_page_revisions_restore_only_the_requested_page
+GET	/api/cms/page/<string:page_slug>/diff	cms_v2.diff_page	401	403	403	403	Verified 2xx	test_cms_v2.py::test_diff_detects_added_removed_modified
+GET	/api/cms/page/<string:page_slug>/draft	cms_v2.get_page_draft	401	403	403	403	Verified 2xx	test_cms_v2.py::test_draft_convenience_endpoint_returns_draft_not_published
+PATCH	/api/cms/page/<string:page_slug>/draft	cms_v2.patch_page_draft	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_cms_page_revisions_restore_only_the_requested_page
+GET	/api/cms/page/<string:page_slug>/export	cms_v2.export_page	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_cms_page_revisions_restore_only_the_requested_page
+POST	/api/cms/page/<string:page_slug>/import	cms_v2.import_page	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_cms_page_revisions_restore_only_the_requested_page
+POST	/api/cms/page/<string:page_slug>/preview-token	cms_v2.issue_preview_token	401	403	403	403	Verified 2xx	test_cms_v2.py::test_admin_can_issue_preview_token
+POST	/api/cms/page/<string:page_slug>/publish	cms_v2.publish_page	401	403	403	403	Verified 2xx	test_cms_v2.py::test_publish_copies_draft_to_published
+POST	/api/cms/page/<string:page_slug>/revert/<int:revision_id>	cms_v2.revert_revision	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_cms_page_revisions_restore_only_the_requested_page
+GET	/api/cms/page/<string:page_slug>/revisions	cms_v2.list_revisions	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_cms_page_revisions_restore_only_the_requested_page
+GET	/api/cms/page/<string:page_slug>/seo	cms_v2.get_page_seo	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+PATCH	/api/cms/page/<string:page_slug>/seo	cms_v2.patch_page_seo	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_cms_page_revisions_restore_only_the_requested_page
+POST	/api/cms/page/<string:source_slug>/duplicate	cms_v2.duplicate_page	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_cms_page_revisions_restore_only_the_requested_page
+GET	/api/cms/pages	cms_v2.list_pages	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/cms/render	cms_v2.render_one_section	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/cms/search	cms_v2.search_sections	401	403	403	403	Verified 2xx	test_cms_v2.py::test_search_finds_section_by_text
+GET	/api/cms/sections-registry	cms_v2.get_sections_registry	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/cms/theme	cms_theme.get_theme	401	401	401	401	Verified 2xx	test_positive_role_operations.py::test_administrator_reads_persisted_draft_theme
+GET	/api/cms/theme.css	cms_theme.get_theme_css	401	401	401	401	Verified 2xx	test_positive_role_operations.py::test_administrator_reads_persisted_draft_theme
+PATCH	/api/cms/theme/draft	cms_theme.patch_theme_draft	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_administrator_reads_persisted_draft_theme
+POST	/api/cms/theme/publish	cms_theme.publish_theme	401	403	403	403	Verified 2xx	test_cms_theme.py::test_publish_copies_draft_to_published
+GET	/api/cms/theme/schema	cms_theme.get_theme_schema	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/cpt/stats	personalization.cpt_stats	401	403	403	Verified 2xx	Verified 2xx	test_personalization.py::test_cpt_statistics_use_saved_rows_and_enforce_staff_scope
+POST	/api/events	events.create_event	401	403	403	403	Verified 2xx	test_events.py::test_crud_status_and_filters
+GET	/api/events	events.get_events	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+DELETE	/api/events/<int:event_id>	events.delete_event	401	403	403	403	Verified 2xx	test_events.py::test_crud_status_and_filters
+GET	/api/events/<int:event_id>	events.get_event	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+PATCH	/api/events/<int:event_id>	events.update_event	401	403	403	403	Verified 2xx	test_events.py::test_crud_status_and_filters
+GET	/api/events/calendar	events.get_calendar_events	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/faq/categories	faq.get_categories	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/faq/feedback	faq.feedback_summary	401	403	403	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_staff_reads_populated_operational_and_feedback_aggregates
+POST	/api/faq/helpful/<int:item_id>	faq.mark_helpful	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/faq/items	faq.get_items	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/faq/search	faq.search_faq	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/gemini	gemini.proxy_gemini	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/hazards	preparedness.hazards	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_checkins_hazard_visibility_and_owned_signups
+POST	/api/hazards	preparedness.hazards	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_checkins_hazard_visibility_and_owned_signups
+PATCH	/api/hazards/<int:report_id>	preparedness.hazard_update	401	403	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_task_management_and_hazard_updates
+GET	/api/health	api_health	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/live/conditions	live.get_live_conditions	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/media	media.get_media	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/media	media.upload_media	401	403	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_authorized_upload_persists_media_and_uses_disposable_folder
+GET	/api/neighborhoods	neighborhoods.get_neighborhoods	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/neighborhoods/<int:neighborhood_id>	neighborhoods.get_neighborhood	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/neighborhoods/lookup	neighborhoods.lookup_neighborhood	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/news/search	news.search_recent_news	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/overrides/<string:page_slug>	page_overrides.get_overrides	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/overrides/<string:page_slug>	page_overrides.upsert_override	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_admin_override_and_site_configuration_writes_are_scoped
+DELETE	/api/overrides/<string:page_slug>/<string:element_id>	page_overrides.delete_override	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_admin_override_and_site_configuration_writes_are_scoped
+DELETE	/api/overrides/<string:page_slug>/all	page_overrides.delete_all_overrides_for_page	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_admin_override_and_site_configuration_writes_are_scoped
+POST	/api/overrides/<string:page_slug>/bulk	page_overrides.bulk_upsert_overrides	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_admin_override_and_site_configuration_writes_are_scoped
+GET	/api/overrides/all	page_overrides.list_all_overrides	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_admin_override_and_site_configuration_writes_are_scoped
+GET	/api/preferences/themes	personalization.list_themes	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_theme_mutations_are_account_scoped
+DELETE	/api/preferences/themes/<uuid:theme_id>	personalization.delete_theme	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_theme_mutations_are_account_scoped
+PUT	/api/preferences/themes/<uuid:theme_id>	personalization.save_theme	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_theme_mutations_are_account_scoped
+GET	/api/preparedness	preparedness.household	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_household_plan_and_quiz_are_account_scoped
+PATCH	/api/preparedness	preparedness.household	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_household_plan_and_quiz_are_account_scoped
+GET	/api/preparedness/quiz	preparedness.quiz_questions	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/preparedness/quiz	preparedness.quiz_submit	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_household_plan_and_quiz_are_account_scoped
+POST	/api/preparedness/weekly	preparedness.publish_tip	401	403	403	Verified 2xx	Verified 2xx	test_events_weekly_content.py::test_tip_staff_draft_schedule_translation_and_edit
+GET	/api/preparedness/weekly	preparedness.weekly	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/preparedness/weekly/manage	preparedness.list_tips	401	403	403	Verified 2xx	Verified 2xx	test_events_weekly_content.py::test_tip_staff_draft_schedule_translation_and_edit
+PATCH	/api/preparedness/weekly/manage/<int:tip_id>	preparedness.edit_tip	401	403	403	Verified 2xx	Verified 2xx	test_events_weekly_content.py::test_tip_staff_draft_schedule_translation_and_edit
+GET	/api/questions	faq.get_questions	401	403	403	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_answer_queue_claims_and_updates_the_correct_question
+PATCH	/api/questions/<int:question_id>/answer	faq.answer_question	401	403	403	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_answer_queue_claims_and_updates_the_correct_question
+PATCH	/api/questions/<int:question_id>/claim	faq.claim_question	401	403	403	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_answer_queue_claims_and_updates_the_correct_question
+POST	/api/questions/submit	faq.submit_question	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/ready	release_ready	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/risk	risk.get_risk	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/security/events	security.list_events	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_administrator_security_events_and_lockout_lifecycle
+POST	/api/security/events/prune	security.prune	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_administrator_security_events_and_lockout_lifecycle
+GET	/api/security/lockouts	security.lockouts	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_administrator_security_events_and_lockout_lifecycle
+GET	/api/security/summary	security.summary	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_administrator_security_events_and_lockout_lifecycle
+POST	/api/security/unlock	security.unlock_account	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_administrator_security_events_and_lockout_lifecycle
+GET	/api/site-config	site_config.get_site_config	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+DELETE	/api/site-config/<string:key>	site_config.reset_config_entry	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_admin_override_and_site_configuration_writes_are_scoped
+PATCH	/api/site-config/<string:key>	site_config.update_config_entry	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_admin_override_and_site_configuration_writes_are_scoped
+PATCH	/api/site-config/bulk	site_config.bulk_update_config	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_admin_override_and_site_configuration_writes_are_scoped
+POST	/api/site-config/upload-image	site_config.upload_cms_image	401	403	403	403	Verified 2xx	test_positive_role_operations.py::test_admin_override_and_site_configuration_writes_are_scoped
+POST	/api/supply-drives	preparedness.drive_create	401	403	403	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_pledge_visibility_and_receipt_permissions
+GET	/api/supply-drives	preparedness.drives	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+PATCH	/api/supply-drives/<int:drive_id>	preparedness.drive_close	401	403	403	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_pledge_visibility_and_receipt_permissions
+GET	/api/supply-drives/<int:drive_id>/pledges	preparedness.pledges	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_pledge_visibility_and_receipt_permissions
+POST	/api/supply-drives/<int:drive_id>/pledges	preparedness.pledges	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_pledge_visibility_and_receipt_permissions
+PATCH	/api/supply-pledges/<int:pledge_id>/receive	preparedness.receive_pledge	401	403	403	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_pledge_visibility_and_receipt_permissions
+POST	/api/user	legacy_user.create_legacy_user	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/api/volunteer/interests	volunteer.list_interests	401	401	401	401	Verified 2xx	test_positive_role_operations.py::test_private_volunteer_details_and_targeted_updates
+PATCH	/api/volunteer/interests/<int:vid>	volunteer.update_interest	401	401	401	401	Verified 2xx	test_positive_role_operations.py::test_private_volunteer_details_and_targeted_updates
+POST	/api/volunteer/submit	volunteer.submit_interest	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+POST	/api/volunteer/tasks	preparedness.task_create	401	403	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_task_management_and_hazard_updates
+GET	/api/volunteer/tasks	preparedness.tasks	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+PATCH	/api/volunteer/tasks/<int:task_id>	preparedness.task_close	401	403	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_task_management_and_hazard_updates
+DELETE	/api/volunteer/tasks/<int:task_id>/signup	preparedness.task_signup	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_checkins_hazard_visibility_and_owned_signups
+POST	/api/volunteer/tasks/<int:task_id>/signup	preparedness.task_signup	401	Verified 2xx	Verified 2xx	Verified 2xx	Verified 2xx	test_positive_role_operations.py::test_checkins_hazard_visibility_and_owned_signups
+GET	/static/<path:filename>	static	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant
+GET	/static/uploads/<path:filename>	serve_upload	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	Public or session entry; no role-specific grant	N/A — no role-specific grant

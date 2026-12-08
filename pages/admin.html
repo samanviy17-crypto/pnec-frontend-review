@@ -683,7 +683,7 @@ function admSaveEvent() {
 }
 
 function admConfirmDeleteEvent(id) {
-  if (!confirm('Delete this event? This cannot be undone.')) return;
+  if (!confirm(window.PNECLocale.t('Delete this event? This cannot be undone.'))) return;
   adminDeleteEvent(id).then(() => { admToast('Event deleted.', 'success'); admLoadEvents(); })
     .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
@@ -701,20 +701,27 @@ function admLoadUsers() {
 
 function admRenderUsers(users) {
   const tbody = document.getElementById('users-tbody');
-  if (!users.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="adm-empty"><div class="adm-empty-icon">👥</div>No users found.</div></td></tr>`; return; }
+  if (!users.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="adm-empty"><div class="adm-empty-icon">👥</div>No users found.</div></td></tr>`; window.PNECLocale.scanStatic(tbody); return; }
   tbody.innerHTML = users.map(u => `
     <tr>
-      <td><strong>${escHtml(u.display_name)}</strong></td>
-      <td style="color:var(--adm-muted);font-size:.85rem;">${escHtml(u.email)}</td>
+      <td><strong translate="no">${escHtml(u.display_name)}</strong></td>
+      <td translate="no" style="color:var(--adm-muted);font-size:.85rem;">${escHtml(u.email)}</td>
       <td><span class="chip chip-${u.role}">${u.role}</span></td>
       <td><span class="chip ${u.is_active ? 'chip-active' : 'chip-inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
-      <td style="color:var(--adm-muted);font-size:.82rem;">${u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}</td>
+      <td style="color:var(--adm-muted);font-size:.82rem;">${u.created_at ? new Date(u.created_at).toLocaleDateString(document.documentElement.lang) : '—'}</td>
       <td style="white-space:nowrap;">
-        <button class="btn btn-ghost btn-sm" onclick="admOpenRoleModal(${u.id},'${escHtml(u.display_name)}','${u.role}')">Change Role</button>
+        <button class="btn btn-ghost btn-sm" data-role-target="${u.id}">Change Role</button>
         ${!u.is_active ? '' : `<button class="btn btn-danger btn-sm" onclick="admConfirmDeactivate(${u.id})">Deactivate</button>`}
       </td>
     </tr>
   `).join('');
+  for (const button of tbody.querySelectorAll('[data-role-target]')) {
+    button.addEventListener('click', () => {
+      const user = users.find(item => String(item.id) === button.dataset.roleTarget);
+      if (user) admOpenRoleModal(user.id, user.display_name, user.role);
+    });
+  }
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admFilterUsers(query) {
@@ -727,7 +734,8 @@ function admFilterUsers(query) {
 
 function admOpenRoleModal(userId, name, currentRole) {
   document.getElementById('role-modal-user-id').value = userId;
-  document.getElementById('role-modal-desc').textContent = `Updating role for: ${name}`;
+  window.PNECLocale.text(document.getElementById('role-modal-desc'), 'admin.users.roleTarget',
+    'Updating role for {name}', {name});
   document.getElementById('role-modal-select').value = currentRole;
   document.getElementById('user-role-modal').classList.add('open');
 }
@@ -741,7 +749,7 @@ function admSaveRole() {
 }
 
 function admConfirmDeactivate(userId) {
-  if (!confirm('Deactivate this user? They will no longer be able to log in.')) return;
+  if (!confirm(window.PNECLocale.t('Deactivate this user? They will no longer be able to log in.'))) return;
   adminDeactivateUser(userId).then(() => { admToast('User deactivated.', 'success'); admLoadUsers(); })
     .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }

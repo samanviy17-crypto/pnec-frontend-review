@@ -544,18 +544,25 @@ function pnecAdminToken() {
     window.PNECLocale.text(el, label);
   }
 
+  function updateCharacterCount() {
+    window.PNECLocale.text($('ae-counter'), 'admin.editor.characters', '{count} chars', function() {
+      return {count: $('ae-source').value.length.toLocaleString(document.documentElement.lang)};
+    });
+  }
+
   function runHealthCheck() {
     setPill('ae-pill-auth', 'pending', 'Auth');
     setPill('ae-pill-github', 'pending', 'GitHub');
     setPill('ae-pill-groq', 'pending', 'Groq AI');
-    $('ae-health-msg').textContent = 'Checking…';
+    window.PNECLocale.text($('ae-health-msg'), 'Checking…');
 
     return fetch(API_BASE + '/api/admin/publish/health', {
       method: 'GET', headers: apiHeaders(),
     }).then(function(r) {
       if (r.status === 401) {
         setPill('ae-pill-auth', 'fail', 'Auth · 401');
-        $('ae-health-msg').innerHTML = '<span class="err">Administrator session expired — sign in again.</span>';
+        window.PNECLocale.text($('ae-health-msg'), 'Administrator session expired — sign in again.');
+        $('ae-health-msg').classList.add('err');
         return { auth: { ok: false } };
       }
       return r.json();
@@ -577,21 +584,21 @@ function pnecAdminToken() {
       if (h.groq && h.groq.ok) setPill('ae-pill-groq', 'ok', 'Groq AI · ' + (h.groq.model || 'ready'));
       else setPill('ae-pill-groq', 'fail', 'Groq · disabled');
 
-      // Combine errors into the message
-      var msgs = [];
-      if (h.github && !h.github.ok && h.github.error) msgs.push('<span class="err"><strong>GitHub:</strong> ' + esc(h.github.error) + '</span>');
-      if (h.groq && !h.groq.ok && h.groq.error)       msgs.push('<span class="err"><strong>Groq:</strong> ' + esc(h.groq.error) + '</span>');
-      if (msgs.length) {
-        $('ae-health-msg').innerHTML = msgs.join(' ');
-      } else if (h.github && h.github.ok) {
-        $('ae-health-msg').innerHTML = 'Editing branch <strong>' + esc(h.github.branch || 'main') + '</strong> on <strong>' + esc(h.github.full_name) + '</strong>. Last push ' + esc(h.github.pushed_at || '—') + '.';
+      var health = $('ae-health-msg');
+      health.classList.toggle('err', !h.github?.ok || !h.groq?.ok);
+      if (h.github?.ok) {
+        window.PNECLocale.text(health, 'admin.editor.branch', 'Editing branch {branch} on {repository}. Last push {date}.', {
+          branch: h.github.branch || 'main', repository: h.github.full_name || 'GitHub', date: h.github.pushed_at || '—'
+        });
+      } else if (h.auth?.ok) {
+        window.PNECLocale.text(health, 'GitHub is unavailable. Contact a site administrator.');
       }
       return h;
     }).catch(function(err) {
       setPill('ae-pill-auth', 'fail', 'Auth · err');
       setPill('ae-pill-github', 'fail', 'GitHub · err');
       setPill('ae-pill-groq', 'fail', 'Groq · err');
-      $('ae-health-msg').innerHTML = '<span class="err">Couldn\'t reach the PNEC API at ' + esc(API_BASE) + '. Is the Flask server up?</span>';
+      window.PNECLocale.text($('ae-health-msg'), 'Could not reach the PNEC API.');
       return null;
     });
   }
@@ -600,6 +607,7 @@ function pnecAdminToken() {
   // Sidebar
   // ──────────────────────────────────────────────────────────────────
   function renderSidebar() {
+    updateCharacterCount();
     var sb = $('ae-sidebar');
     // Insert groups before the footer (which is the last child)
     var existing = sb.querySelectorAll('.ae-sidebar-section');
@@ -618,7 +626,7 @@ function pnecAdminToken() {
               + 'data-label="' + esc(it.label) + '" '
               + 'data-text="' + esc(it.label.toLowerCase() + ' ' + it.path.toLowerCase()) + '">'
               + '<svg class="ae-page-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'
-              + '<span class="ae-page-item-text">' + esc(it.label) + '</span>'
+              + '<span class="ae-page-item-text"' + (it.label === 'Jekyll _config.yml' ? ' translate="no"' : '') + '>' + esc(it.label) + '</span>'
               + '<span class="ae-page-item-test" data-test-status></span>'
               + '</li>';
       });
@@ -642,7 +650,7 @@ function pnecAdminToken() {
     $('ae-page-filter').addEventListener('input', function(ev) {
       var q = (ev.target.value || '').trim().toLowerCase();
       sb.querySelectorAll('.ae-page-item').forEach(function(li) {
-        var hit = !q || li.getAttribute('data-text').indexOf(q) !== -1;
+        var hit = !q || (li.getAttribute('data-text') + ' ' + li.querySelector('.ae-page-item-text').textContent.toLowerCase()).includes(q);
         li.classList.toggle('is-hidden', !hit);
       });
       // hide group titles whose items all hidden
@@ -744,7 +752,7 @@ function pnecAdminToken() {
         $('ae-source').value = current.originalContent;
       }
       savedDigest = digest(current.originalContent);
-      $('ae-counter').textContent = $('ae-source').value.length.toLocaleString() + ' chars';
+      updateCharacterCount();
       setDirty(digest($('ae-source').value) !== savedDigest);
       // Mark the page as test-ok since the load worked
       var dot = document.querySelector('.ae-page-item.is-active .ae-page-item-test');
@@ -883,7 +891,7 @@ function pnecAdminToken() {
   var draftSaveT;
   $('ae-source').addEventListener('input', function() {
     var v = $('ae-source').value;
-    $('ae-counter').textContent = v.length.toLocaleString() + ' chars';
+    updateCharacterCount();
     if (current) setDirty(digest(v) !== savedDigest);
     clearTimeout(draftSaveT);
     draftSaveT = setTimeout(saveDraft, 400);
@@ -964,7 +972,7 @@ function pnecAdminToken() {
       p.classList.toggle('is-active', p.getAttribute('data-pane') === name);
     });
     if (name === 'diff') computeDiff();
-    if (name === 'history') loadHistory();
+    if (name === 'history') loadRevisionHistory();
   }
 
   // ──────────────────────────────────────────────────────────────────
@@ -975,7 +983,9 @@ function pnecAdminToken() {
   function computeDiff() {
     if (!current) return;
     var content = $('ae-source').value;
-    $('ae-diff-summary').innerHTML = 'Computing…';
+    $('ae-diff-summary').replaceChildren();
+    var computing = $('ae-diff-summary').appendChild(document.createElement('span'));
+    window.PNECLocale.text(computing, 'Computing…');
     $('ae-diff-pre').style.display = 'none';
 
     // Skip diff for very large files (>500KB) — server-side diff
@@ -1002,7 +1012,7 @@ function pnecAdminToken() {
         } else if (j.new_file) {
           summary = '<strong>New file.</strong> ' + (content.split('\n').length).toLocaleString() + ' lines will be created at <code>' + esc(j.path) + '</code>.';
         } else {
-          summary = '<strong>' + j.path + '</strong> &middot; '
+          summary = '<strong translate="no">' + esc(j.path) + '</strong> &middot; '
                   + '<span class="added">+' + j.lines_added + '</span> '
                   + '<span class="removed">-' + j.lines_removed + '</span> lines';
         }
@@ -1039,10 +1049,12 @@ function pnecAdminToken() {
   // ──────────────────────────────────────────────────────────────────
   // History
   // ──────────────────────────────────────────────────────────────────
-  function loadHistory() {
+  function loadRevisionHistory() {
     if (!current) return;
     var el = $('ae-history-pane');
-    el.innerHTML = 'Loading commits…';
+    el.replaceChildren();
+    var loading = el.appendChild(document.createElement('p'));
+    window.PNECLocale.text(loading, 'Loading commits…');
     fetch(API_BASE + '/api/admin/publish/history?path=' + encodeURIComponent(current.path) + '&per_page=15', {
       method: 'GET', headers: apiHeaders(),
     }).then(function(r) { return r.json().then(function(j) { return {ok:r.ok,status:r.status,j:j}; }); })
@@ -1050,19 +1062,20 @@ function pnecAdminToken() {
         if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'fetch history'));
         var items = res.j.items || [];
         if (!items.length) {
-          el.innerHTML = '<p style="color:#5a6470;">No commits found for this file.</p>';
+          window.PNECLocale.text(loading, 'No commits found for this file.');
           return;
         }
         el.innerHTML = items.map(function(c) {
-          var when = c.author_date ? new Date(c.author_date).toLocaleString() : '';
+          var when = c.author_date ? new Date(c.author_date).toLocaleString(document.documentElement.lang) : '';
           return '<div class="ae-history-row">'
               +   '<a class="ae-history-sha" href="' + esc(c.html_url || '#') + '" target="_blank" rel="noopener">' + esc(c.short_sha) + '</a>'
-              +   '<div class="ae-history-msg" title="' + esc(c.message) + '">' + esc(c.message) + '</div>'
+              +   '<div class="ae-history-msg" translate="no" title="' + esc(c.message) + '">' + esc(c.message) + '</div>'
               +   '<span class="ae-history-when">' + esc(when) + '</span>'
               +   '<button type="button" class="ae-btn" data-action="preview" data-sha="' + esc(c.sha) + '" title="Load this commit\'s content into the source editor (read-only preview — won\'t publish anything)">Preview</button>'
               +   '<button type="button" class="ae-btn is-danger" data-action="restore" data-sha="' + esc(c.sha) + '">Restore</button>'
               + '</div>';
         }).join('');
+        window.PNECLocale.scanStatic(el);
         el.querySelectorAll('[data-sha]').forEach(function(btn) {
           btn.addEventListener('click', function() {
             var action = btn.getAttribute('data-action');
@@ -1087,7 +1100,7 @@ function pnecAdminToken() {
       .then(function(res) {
         if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'load commit'));
         $('ae-source').value = res.j.content || '';
-        $('ae-counter').textContent = $('ae-source').value.length.toLocaleString() + ' chars';
+        updateCharacterCount();
         // Mark dirty since the source no longer matches savedDigest
         // (savedDigest is the latest-on-main version, not this older sha).
         setDirty(digest($('ae-source').value) !== savedDigest);
@@ -1161,7 +1174,7 @@ function pnecAdminToken() {
         if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'diff'));
         var j = res.j;
         if (j.identical) {
-          $('ae-pub-summary').innerHTML = '<strong>No diff.</strong> Editor matches GitHub. Nothing to publish.';
+          window.PNECLocale.text($('ae-pub-summary'), 'Editor matches GitHub. Nothing to publish.');
           return;
         }
         var s = '<strong>Editing ' + esc(current.label) + '</strong> · '

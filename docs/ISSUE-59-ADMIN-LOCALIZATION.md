@@ -16,3 +16,21 @@ The loopback Chromium audit renders eight dedicated administration routes in Eng
 | Events, announcements and weekly tips | Existing authenticated route audit and structured API-error assertions. Announcement editor opens under the administrator account. | Complete form, confirmation, success and failure interactions for all six locales |
 
 The final Chromium report records 55 distinct visible source-language strings in the Live Theme Editor across the five non-English locales, four in Navigation Manager, three each in Blog Manager and Map Hotspot Editor, and one neighborhood proper name in Map Alignment. Zero markers appeared in the sampled Volunteer, Security and Chatbot Analytics states. These counts apply only to the captured states. The browser inventory does not count every first-party string rendered after an interaction. Remaining CMS, map and navigation states can be reproduced with the dedicated audit and instrumented with the same catalog bindings. No fallback exception was added. The 890 emergency translation drafts remain unchanged and excluded from activation.
+
+## Phase 9B
+
+The 55 previously recorded Live Theme Editor fallbacks were addressed with catalog entries, template bindings, localized numeric counts, and a localized provider-status summary. The filename `Jekyll _config.yml` is a literal identifier. The editor’s six-language fixture covers source filtering, draft edits, diff display, populated revision history, canceling the publish confirmation, and a simulated provider failure.
+
+| Tool | Phase 9B interaction evidence | Scope still open |
+| --- | --- | --- |
+| Volunteer dashboard | Revalidated search, role filters, empty results, notes, status mutations, API errors and resident denial | Preservation of expanded details across a failed refresh and retry |
+| Blog manager | Revalidated validation and draft creation, then exercised editing the saved draft, offline cover upload, rejected write, confirmation and deletion | Real provider availability stays with operators. Remaining upload/loading copy needs full catalog coverage. |
+| Map hotspot editor | Synthetic marker drag, coordinate feedback, rejected write and discard confirmation | Warning-marker validation and successful offline save |
+| Map alignment | Keyboard previous/next, pointer alignment and drag-mode switch | Drag-mode pointer reposition, reset and export feedback in each locale |
+| Navigation manager | Synthetic row editing, validation, reorder, rejected write, discard confirmation | Remaining edit and provider states, including successful offline save. Terri’s navigation approval remains separate. |
+| Live Theme Editor | Source search, draft edit, diff, revision history, publish confirmation cancellation and unavailable provider | Additional validation, save/restore/upload feedback, AI and provider detail states |
+| Security console | Populated event, search, empty filter, provider error | Unlock confirmation and remaining labels in populated lockout and relative-time states |
+| Chatbot analytics | Chart, download, refresh and empty fallback | Remaining parameterized labels and local-data scenarios |
+| Admin hub | Synthetic user detail and role editor, role update, announcement validation | Coordinator workflow, event and announcement mutations and notifications, weekly tip management across all locales |
+
+The pre-change browser string inventory, tool interaction checklist and source candidates are in the local Phase 9B evidence directory. Counts from the captured states do not establish complete localization for every interaction. Provider names, file paths, authored text, neighborhood names and account identifiers retain their source form. The public fallback allowlist and emergency translation drafts were preserved.

@@ -241,7 +241,11 @@ function pnecAdminToken() {
         if (!res.ok) throw new Error('list failed');
         posts = res.j.posts || [];
         renderList();
-        setStatus('published', posts.length + ' posts');
+        var status = $('ab-status');
+        status.className = 'ab-status-pill is-published';
+        window.PNECLocale.text(status, 'admin.blog.posts', 'Posts: {count}', function() {
+          return {count: posts.length.toLocaleString(document.documentElement.lang)};
+        });
       })
       .catch(function() {
         toast('Could not load posts.', { error: true });

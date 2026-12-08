@@ -68,7 +68,7 @@ permalink: /pages/admin-map-hotspots.html
       <ul id="amh-list" class="amh-list" role="listbox"></ul>
 
       <div id="amh-card" class="amh-card" hidden>
-        <h3 id="amh-card-title">—</h3>
+        <h3 id="amh-card-title" translate="no">—</h3>
         <div class="coords"><span id="amh-card-coords">—</span></div>
         <div class="actions">
           <button id="amh-card-center"  class="amh-btn" type="button">Center on map</button>
@@ -138,7 +138,7 @@ function pnecAdminToken() {
   // ─── Toast ─────────────────────────────────────────────────────
   var toastTimer;
   function toast(msg, isErr) {
-    toastEl.textContent = msg;
+    window.PNECLocale.text(toastEl, msg);
     toastEl.classList.toggle('is-err', !!isErr);
     toastEl.classList.add('is-shown');
     clearTimeout(toastTimer);
@@ -156,7 +156,7 @@ function pnecAdminToken() {
   function tryUnlock(key) {
     key = pnecAdminToken();
     if (!key) { showGate('Please sign in with an administrator account first.'); return; }
-    adminKey = key; keyErr.textContent = 'Checking…'; keyBtn.disabled = true;
+    adminKey = key; window.PNECLocale.text(keyErr, 'Checking…'); keyBtn.disabled = true;
     fetch(API_BASE + '/api/admin/publish/health', { headers: apiHeaders() })
       .then(function(r){
         if (r.status === 401 || r.status === 403) throw new Error('Administrator login required.');
@@ -186,7 +186,7 @@ function pnecAdminToken() {
         initialData = JSON.parse(j.content);
         render(); markClean();
       })
-      .catch(function(e){ toast('Load failed: ' + e.message, true); window.PNECLocale.text(statusEl, 'Load failed'); });
+      .catch(function(e){ toast('Load failed', true); window.PNECLocale.text(statusEl, 'Load failed'); });
   }
 
   function save() {
@@ -220,13 +220,13 @@ function pnecAdminToken() {
       .catch(function(e){
         saveBtn.disabled = false; revBtn.disabled = false;
         statusEl.className = 'amh-status-pill is-dirty'; window.PNECLocale.text(statusEl, 'Save failed');
-        toast(e.message || 'Save failed.', true);
+        toast('Save failed', true);
       });
   }
   saveBtn.addEventListener('click', save);
   revBtn.addEventListener('click', function(){
     if (!dirty) return;
-    if (!confirm('Discard your unsaved hotspot changes?')) return;
+    if (!confirm(window.PNECLocale.t('Discard your unsaved hotspot changes?'))) return;
     data = JSON.parse(JSON.stringify(initialData));
     render(); markClean();
   });

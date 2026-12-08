@@ -62,7 +62,7 @@ permalink: /pages/admin-map-align.html
 
       <div id="ama-quick-card" class="ama-quick-card">
         <div class="num" id="ama-quick-num">—</div>
-        <div class="name" id="ama-quick-name">Loading…</div>
+        <div class="name" id="ama-quick-name" translate="no">Loading…</div>
         <div class="prompt">Click on this painted number on the map ↑</div>
       </div>
 
@@ -151,7 +151,7 @@ permalink: /pages/admin-map-align.html
   // ─── Toast ─────────────────────────────────────────────────────
   let toastTimer;
   function toast(msg, isErr) {
-    toastEl.textContent = msg;
+    window.PNECLocale.text(toastEl, msg);
     toastEl.classList.toggle('is-err', !!isErr);
     toastEl.classList.add('is-shown');
     clearTimeout(toastTimer);
@@ -171,6 +171,7 @@ permalink: /pages/admin-map-align.html
     helpEl.innerHTML = m === 'quick'
       ? '<strong>Quick mode:</strong> Look at the map for the painted number shown in the side panel, then <strong>click that spot on the map</strong>. The tool auto-advances after each click. ~30 seconds for all 60.'
       : '<strong>Drag mode:</strong> Click any list entry to highlight its marker (red, pulsing). Drag the marker on the map to reposition. Drag any marker, any order, any time.';
+    window.PNECLocale.scanStatic(helpEl);
     refreshQuickPanel();
     refreshList();
   }
@@ -346,7 +347,7 @@ permalink: /pages/admin-map-align.html
       if (alignedIds.has(n.id)) li.classList.add('is-aligned');
       const numClass = alignedIds.has(n.id) ? 'amh-list-num' : 'amh-list-num';
       li.innerHTML = '<span class="ama-list-num" style="' + (alignedIds.has(n.id) ? 'background:#16a34a' : '') + '">#' + n.number + '</span>' +
-                     '<span>' + escapeHtml(n.name) + '</span>';
+                     '<span translate="no">' + escapeHtml(n.name) + '</span>';
       li.addEventListener('click', () => {
         selectedId = n.id;
         try { hotspotEls[n.id].circle.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(_) {}
@@ -404,7 +405,7 @@ permalink: /pages/admin-map-align.html
       render();
       refreshQuickPanel();
       refreshList();
-      statusEl.textContent = 'Reset';
+      window.PNECLocale.text(statusEl, 'Reset');
     });
     $('ama-export').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });

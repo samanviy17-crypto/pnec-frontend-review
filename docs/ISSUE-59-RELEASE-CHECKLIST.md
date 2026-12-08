@@ -3,7 +3,7 @@
 The snapshot column is the read-only Issue #59 state. The candidate column reconciles evidence from the prior phases and this local release candidate. Technical findings and human release gates remain separate.
 
 
-Phase 9 reconciliation records 74 implemented and locally verified, 6 awaiting editorial review, 26 awaiting stakeholder approval, 5 awaiting physical-device testing, 5 awaiting production operator verification, 1 deployment-dependent and 2 technically incomplete. [Phase 9 evidence](ISSUE-59-PHASE-9.md)
+Phase 9B reconciliation records 75 implemented and locally verified, 6 awaiting editorial review, 26 awaiting stakeholder approval, 5 awaiting physical-device testing, 5 awaiting production operator verification, 1 deployment-dependent and 1 technically incomplete. [Phase 9B evidence](ISSUE-59-PHASE-9B.md)
 
 ## Website Design & User Experience
 
@@ -64,7 +64,7 @@ Phase 9 reconciliation records 74 implemented and locally verified, 6 awaiting e
 | Add Korean. | Open | **Implemented but awaiting editorial review.** Phase 7 catalog and browser coverage verify audited Korean content. Safety drafts and native review remain. |
 | Add Arabic. | Open | **Implemented but awaiting editorial review.** Phase 7 catalog and browser coverage verify audited Arabic content and RTL. Safety drafts and native review remain. |
 | Add Mandarin Chinese. | Open | **Implemented but awaiting editorial review.** Phase 7 catalog and browser coverage verify audited Mandarin content. Safety drafts and native review remain. |
-| Translate navigation, buttons, forms, settings, and interface messages. | Open | **Incomplete technical implementation.** Phase 9 verifies the six-language volunteer workflow and inventories eight dedicated tools. Dedicated CMS, map, analytics and other administrative interactions still require full catalog and fixture coverage. [Inventory](ISSUE-59-ADMIN-LOCALIZATION.md) |
+| Translate navigation, buttons, forms, settings, and interface messages. | Open | **Incomplete technical implementation.** Phase 9B resolves the 55 sampled editor fallbacks and exercises populated interactions across the dedicated tools. The inventory still lists specific unverified paths and dynamic copy. [Inventory](ISSUE-59-ADMIN-LOCALIZATION.md) |
 | Support right-to-left layouts for Arabic. | Open | **Implemented and locally verified.** The three-engine route matrix and 40-route localization scans verified desktop, tablet and mobile RTL. Physical-device and assistive-technology checks remain. |
 | Expand available audio-reader languages and voices. | Open | **Awaiting physical-device testing.** Phase 5 verifies per-language selection, reload and reset. Physical-device voice availability remains open. |
 | Allow users to select available browser voices for the active language | Checked | **Implemented and locally verified.** Verified previously — see Issue #59 evidence |
@@ -81,7 +81,7 @@ Phase 9 reconciliation records 74 implemented and locally verified, 6 awaiting e
 | Audit the existing Role-Based Access Control implementation. | Open | **Implemented and locally verified.** Phase 2 protections tested; existing Events production guard verified by prior release |
 | Verify resident, volunteer, coordinator, and administrator permissions. | Open | **Implemented and locally verified.** Tested guests and all four stored roles. Volunteer signup uses an authenticated resident account. Separate role policy needs Dylan and Rhudra. |
 | Enforce administrator authorization on backend event writes | Checked | **Implemented and locally verified.** Phase 2 protections tested; existing Events production guard verified by prior release |
-| Verify backend enforcement across the full role and operation matrix. | Open | **Incomplete technical implementation.** Phase 9 records direct denials and database immutability across the registered role-gated routes. Permitted role-operation combinations still require resource fixtures for full verification. [Matrix](ISSUE-59-RBAC-MATRIX.md) |
+| Verify backend enforcement across the full role and operation matrix. | Open | **Implemented and locally verified.** Phase 9B maps all 178 permitted role-operation cells to successful local fixtures and records denials, state immutability and conditional draft visibility. [Matrix](ISSUE-59-RBAC-MATRIX.md) |
 | Verify administrative dashboard functionality. | Open | **Implemented and locally verified.** Phase 7 tested localized staff/editor workflows, separate administrative routes and real synthetic calendar CRUD. Operator acceptance remains. |
 | Verify event and announcement management permissions. | Open | **Implemented and locally verified.** Local role guards, actual calendar writes and announcement regressions exercise resident, coordinator, staff and administrator boundaries. |
 | Test unauthorized access attempts. | Open | **Implemented and locally verified.** Phase 2 protections tested; existing Events production guard verified by prior release |

@@ -12,11 +12,7 @@ The PNEC frontend and backend release candidate had no confirmed credential find
 
 ## Events Portfolio operator follow-up
 
-- Review tracked `.env` and commit `9c1d270`. Confirm the key and password values with their owners through a private channel. For any real values, revoke or rotate them, review their access logs, remove them from source, add ignore coverage and use empty templates.
-- Six Google Cloud API-key matches occur in `_layouts/lessonbasecapture.html:204`, `_layouts/lessonbase.html:204`, `_layouts/chatbot.html:321`, `_layouts/certchatbot.html:318`, `_layouts/base_chatadpt.html:406` and `_layouts/base_chatog.html:406`. Treat them as potentially client-visible. Have the owner verify published exposure, project restrictions and rotation needs.
-- Four additional generic matches occur in `_includes/slim_sidebar.html:482`, `assets/js/GameEnginev1/GameLevelSiliconValley.js:145`, `assets/js/GameEnginev1.1/GameLevelSiliconValley.js:145` and `scripts/github_api_funcs.py:450`. Confirm whether each is a credential, an identifier or example code before closing the finding.
-
-- The bounded history scan added generic matches in `_includes/ai_comprehension.html:62`, `assets/js/adventureGame/GameLevelSiliconValley.js:145` and `_posts/Foundation/C-github_pages/2025-06-12-github-pages-webdev_java_spring.md:79` and `:98`. These are unverified historical matches for the owner to classify.
+The redacted locations and remediation actions are in the private local owner report in the Phase 9B evidence directory. The candidate keeps only the audit classification. Historical local commits and recovery checkpoints remain intact.
 
 ## Limits
 

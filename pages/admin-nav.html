@@ -131,7 +131,7 @@ function pnecAdminToken() {
   // ─── Toast ─────────────────────────────────────────────────────
   var toastTimer;
   function toast(msg, isErr) {
-    toastEl.textContent = msg;
+    window.PNECLocale.text(toastEl, msg);
     toastEl.classList.toggle('is-err', !!isErr);
     toastEl.classList.add('is-shown');
     clearTimeout(toastTimer);
@@ -255,7 +255,7 @@ function pnecAdminToken() {
     key = pnecAdminToken();
     if (!key) { showGate('Please sign in with an administrator account first.'); return; }
     adminKey = key;
-    keyErr.textContent = 'Checking…';
+    window.PNECLocale.text(keyErr, 'Checking…');
     keyBtn.disabled = true;
     fetch(API_BASE + '/api/admin/publish/health', { headers: apiHeaders() })
       .then(function (r) {
@@ -313,7 +313,7 @@ function pnecAdminToken() {
         loadSuggestions();
       })
       .catch(function (e) {
-        toast(e.message || 'Failed to load nav.', true);
+        toast('Load failed', true);
         window.PNECLocale.text(statusEl, 'Load failed');
       });
   }
@@ -368,14 +368,14 @@ function pnecAdminToken() {
         statusEl.classList.remove('is-saving', 'is-clean');
         statusEl.classList.add('is-dirty');
         window.PNECLocale.text(statusEl, 'Save failed');
-        toast(e.message || 'Save failed.', true);
+        toast('Save failed', true);
       });
   }
 
   saveBtn.addEventListener('click', save);
   revBtn.addEventListener('click', function () {
     if (!isDirty()) return;
-    if (!confirm('Discard your unsaved changes?')) return;
+    if (!confirm(window.PNECLocale.t('Discard your unsaved changes?'))) return;
     items = deepClone(initialItems);
     render();
     markClean();
@@ -567,7 +567,12 @@ function pnecAdminToken() {
     items.forEach(function (it) {
       var li = document.createElement('li');
       var a = document.createElement('a');
-      a.textContent = it.title || '(untitled)';
+      if (it.title) {
+        a.translate = false;
+        a.textContent = it.title;
+      } else {
+        window.PNECLocale.text(a, '(untitled)');
+      }
       a.href = it.external ? (it.url || '#')
                            : ((SITE_PREFIX || '') + (it.url || '/').replace(/^\/+/, '/'));
       if (it.external) { a.target = '_blank'; a.rel = 'noopener'; }
@@ -579,12 +584,9 @@ function pnecAdminToken() {
   // ─── Validation + dirty tracking ───────────────────────────────
   function validate() {
     var errs = [];
-    items.forEach(function (it, i) {
-      var label = it.title ? '"' + it.title + '"' : 'item #' + (i + 1);
-      if (!it.title || !it.title.trim())
-        errs.push('Title is required for ' + label + '.');
-      if (!it.url || !it.url.trim())
-        errs.push('URL is required for ' + label + '.');
+    items.forEach(function (it) {
+      if (!it.title || !it.title.trim()) errs.push('Title is required.');
+      if (!it.url || !it.url.trim()) errs.push('URL is required.');
     });
     return errs;
   }

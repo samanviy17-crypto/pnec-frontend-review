@@ -54,6 +54,7 @@ if (!isAdmin()) {
       <h2>Admins only</h2>
       <p>Sign in with an admin account to see Helper Bot analytics.</p>
     </div>`;
+  window.PNECLocale.scanStatic(root);
 } else {
   // Try server endpoint first; fall back to local aggregation.
   const apiBase = window.PNEC_API_BASE || ((location.hostname === 'localhost' || location.hostname === '127.0.0.1')
@@ -128,6 +129,7 @@ function render(d, isServer) {
         <h3>No data yet</h3>
         <p>Once people chat with Helper Bot, their interactions will appear here.</p>
       </div>`;
+    window.PNECLocale.scanStatic(root);
     return;
   }
 
@@ -140,7 +142,7 @@ function render(d, isServer) {
   const upPct   = totalFb ? Math.round(100 * (d.fbUp || 0) / totalFb) : 0;
 
   const lastActive = d.lastActive
-    ? new Date(d.lastActive).toLocaleString()
+    ? new Date(d.lastActive).toLocaleString(document.documentElement.lang)
     : '—';
 
   const maxHour = d.hours ? Math.max(...d.hours, 1) : 1;
@@ -149,7 +151,7 @@ function render(d, isServer) {
     <header class="aa-head">
       <div>
         <h1>Helper Bot Analytics</h1>
-        <p>Topics, feedback, and timing of conversations${isServer ? ' across all users' : ' on this device'}.</p>
+        <p>${isServer ? 'Topics, feedback, and timing across all users.' : 'Topics, feedback, and timing on this device.'}</p>
       </div>
       <span class="aa-source-pill ${isServer ? 'is-server' : ''}">
         ${isServer ? 'Server-aggregated' : 'Local (this browser only)'}
@@ -184,7 +186,7 @@ function render(d, isServer) {
         <h2>Top topics <span class="aa-card-sub">${topicEntries.length} clusters</span></h2>
         ${topicEntries.length ? topicEntries.map(([t, n]) => `
           <div class="aa-bar-row">
-            <span class="aa-bar-label">${escapeHtml(t)}</span>
+            <span class="aa-bar-label" translate="no">${escapeHtml(t)}</span>
             <span class="aa-bar-track"><span class="aa-bar-fill" style="width:${Math.round(100 * n / maxTopic)}%"></span></span>
             <span class="aa-bar-count">${n}</span>
           </div>`).join('') : '<p class="aa-stat-trend">No topics tagged yet.</p>'}
@@ -209,8 +211,8 @@ function render(d, isServer) {
           <ul class="aa-recent">
             ${d.recentDown.map(m => `
               <li>
-                <div class="meta">${escapeHtml(new Date(m.timestamp).toLocaleString())}</div>
-                ${escapeHtml((m.content || '').slice(0, 220))}${(m.content || '').length > 220 ? '…' : ''}
+                <div class="meta">${escapeHtml(new Date(m.timestamp).toLocaleString(document.documentElement.lang))}</div>
+                <span translate="no">${escapeHtml((m.content || '').slice(0, 220))}${(m.content || '').length > 220 ? '…' : ''}</span>
               </li>`).join('')}
           </ul>` : ''}
       </div>
@@ -236,6 +238,7 @@ function render(d, isServer) {
     </div>
   `;
 
+  window.PNECLocale.scanStatic(root);
   document.getElementById('aa-refresh').addEventListener('click', () => location.reload());
   document.getElementById('aa-export-data').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
