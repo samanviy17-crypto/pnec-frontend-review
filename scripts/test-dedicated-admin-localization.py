@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--base-url', required=True)
@@ -30,9 +30,14 @@ results = []
 
 def local_request(route):
     url = route.request.url
-    if url.startswith('http://127.0.0.1:8425/'):
-        return route.continue_(url=api + url.removeprefix('http://127.0.0.1:8425'))
-    return route.continue_() if url.startswith((base, api + '/')) else route.abort()
+    try:
+        if url.startswith('http://127.0.0.1:8425/'):
+            return route.continue_(url=api + url.removeprefix('http://127.0.0.1:8425'))
+        return route.continue_() if url.startswith((base, api + '/')) else route.abort()
+    except Error as error:
+        # Chromium can report a canceled navigation request to both route levels.
+        if 'Route is already handled!' not in str(error):
+            raise
 
 
 def exercise_editor(page, catalog, original):
