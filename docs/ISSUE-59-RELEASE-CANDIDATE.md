@@ -1,5 +1,7 @@
 # Issue #59 local release candidate
 
+The [Phase 9D report](ISSUE-59-PHASE-9D.md) records the pre-edit source audit and expanded six-locale verification. The complete admin localization requirement remains open.
+
 The [Phase 9C report](ISSUE-59-PHASE-9C.md) records the localized native dialogs and offline interaction coverage. Dedicated admin localization remains a technical release item.
 
 The [Phase 9B report](ISSUE-59-PHASE-9B.md) verifies the positive authorization matrix, fixes two CMS regressions and records the remaining localization scope.

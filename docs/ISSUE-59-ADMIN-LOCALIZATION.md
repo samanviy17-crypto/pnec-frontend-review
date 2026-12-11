@@ -40,3 +40,7 @@ The pre-change browser string inventory, tool interaction checklist and source c
 [Phase 9C evidence](ISSUE-59-PHASE-9C.md) adds localized native Restore, map reset, unlock and announcement deletion confirmations. Interactive fixtures cover canceling and submitting Restore, simulated accepted and rejected restores, successful offline navigation and hotspot saves, map export, unlocking a synthetic account, and announcement creation and deletion.
 
 Open branches include volunteer refresh recovery with details expanded, complete upload outcomes and tooltips, hotspot marker warnings, map drag repositioning, navigation conflict and removal feedback, editor unsaved-change prompts and AI/provider states, unlock failure and lockout summary labels, analytics local-data interactions, and full coordinator, event, announcement and weekly-tip workflows in all six locales.
+
+## Phase 9D
+
+The [source and interaction matrix](ISSUE-59-ADMIN-INTERACTION-MATRIX.md) supersedes the open-branch summary above. It adds six-locale mutation fixtures for Events and weekly tips, native editor dialog and provider timeout checks, navigation conflict and removal coverage, Blog Manager accessibility attributes and prompts, and volunteer refresh recovery. The matrix lists source candidates and remaining branches explicitly. [Phase 9D report](ISSUE-59-PHASE-9D.md)

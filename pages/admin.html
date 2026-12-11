@@ -780,7 +780,7 @@ function admRenderFaq(faqs) {
 }
 
 function admConfirmDeleteFaq(id) {
-  if (!confirm('Delete this FAQ entry?')) return;
+  if (!confirm(window.PNECLocale.t('Delete this FAQ entry?'))) return;
   adminDeleteFaq(id).then(() => { admToast('FAQ entry deleted.', 'success'); admLoadFaq(); })
     .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
@@ -812,7 +812,7 @@ function admRenderMedia(items) {
 }
 
 function admConfirmDeleteMedia(id) {
-  if (!confirm('Delete this media post? This cannot be undone.')) return;
+  if (!confirm(window.PNECLocale.t('Delete this media post? This cannot be undone.'))) return;
   adminDeleteMedia(id).then(() => { admToast('Media deleted.', 'success'); admLoadMedia(); })
     .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
@@ -970,7 +970,9 @@ function admToggleBlogPublish(id, publish) {
 
 function admConfirmDeleteBlogPost(id) {
   const p = admBlogCache.find(x => x.id === id);
-  if (!confirm(`Delete "${p ? p.title : 'this post'}"? This cannot be undone.`)) return;
+  const question = p ? window.PNECLocale.t('admin.blog.deleteNamed', 'Delete “{title}”? This cannot be undone.', {title: p.title})
+    : window.PNECLocale.t('Delete this post? This action cannot be undone.');
+  if (!confirm(question)) return;
   adminDeleteBlogPost(id).then(() => { admToast('Post deleted.', 'success'); admLoadBlog(); })
     .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }

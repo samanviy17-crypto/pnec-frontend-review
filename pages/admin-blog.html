@@ -94,20 +94,20 @@ permalink: /pages/admin-blog.html
         </div>
 
         <div class="ab-toolbar" role="toolbar" aria-label="Formatting toolbar">
-          <button type="button" class="ab-tool" data-wrap="<strong>|</strong>" title="Bold (Cmd/Ctrl-B)"><b>B</b></button>
-          <button type="button" class="ab-tool" data-wrap="<em>|</em>" title="Italic (Cmd/Ctrl-I)"><i>I</i></button>
-          <button type="button" class="ab-tool" data-wrap="<u>|</u>" title="Underline">U</button>
+          <button type="button" class="ab-tool" data-wrap="<strong>|</strong>" title="Bold (Cmd/Ctrl-B)" aria-label="Bold (Cmd/Ctrl-B)"><b>B</b></button>
+          <button type="button" class="ab-tool" data-wrap="<em>|</em>" title="Italic (Cmd/Ctrl-I)" aria-label="Italic (Cmd/Ctrl-I)"><i>I</i></button>
+          <button type="button" class="ab-tool" data-wrap="<u>|</u>" title="Underline" aria-label="Underline">U</button>
           <span class="ab-tool" aria-hidden="true" style="cursor:default;padding:6px 4px;color:#d8d4c4;">|</span>
-          <button type="button" class="ab-tool" data-insert='&lt;h2&gt;Heading&lt;/h2&gt;' title="Heading 2">H2</button>
-          <button type="button" class="ab-tool" data-insert='&lt;h3&gt;Subheading&lt;/h3&gt;' title="Heading 3">H3</button>
-          <button type="button" class="ab-tool" data-wrap="<p>|</p>" title="Paragraph">¶</button>
+          <button type="button" class="ab-tool" data-insert='&lt;h2&gt;Heading&lt;/h2&gt;' title="Heading 2" aria-label="Heading 2">H2</button>
+          <button type="button" class="ab-tool" data-insert='&lt;h3&gt;Subheading&lt;/h3&gt;' title="Heading 3" aria-label="Heading 3">H3</button>
+          <button type="button" class="ab-tool" data-wrap="<p>|</p>" title="Paragraph" aria-label="Paragraph">¶</button>
           <span class="ab-tool" aria-hidden="true" style="cursor:default;padding:6px 4px;color:#d8d4c4;">|</span>
-          <button type="button" class="ab-tool" data-action="link" title="Insert link (Cmd/Ctrl-K)">🔗 Link</button>
-          <button type="button" class="ab-tool" data-action="image" title="Upload + insert image">📷 Image</button>
-          <button type="button" class="ab-tool" data-insert='&lt;ul&gt;&#10;  &lt;li&gt;Item&lt;/li&gt;&#10;  &lt;li&gt;Item&lt;/li&gt;&#10;&lt;/ul&gt;' title="Bullet list">• List</button>
-          <button type="button" class="ab-tool" data-insert='&lt;ol&gt;&#10;  &lt;li&gt;Step&lt;/li&gt;&#10;  &lt;li&gt;Step&lt;/li&gt;&#10;&lt;/ol&gt;' title="Numbered list">1. List</button>
-          <button type="button" class="ab-tool" data-insert='&lt;blockquote&gt;Quote&lt;/blockquote&gt;' title="Quote">❝</button>
-          <button type="button" class="ab-tool" data-insert='&lt;hr&gt;' title="Horizontal rule">—</button>
+          <button type="button" class="ab-tool" data-action="link" title="Insert link (Cmd/Ctrl-K)" aria-label="Insert link (Cmd/Ctrl-K)">🔗 Link</button>
+          <button type="button" class="ab-tool" data-action="image" title="Upload + insert image" aria-label="Upload + insert image">📷 Image</button>
+          <button type="button" class="ab-tool" data-insert='&lt;ul&gt;&#10;  &lt;li&gt;Item&lt;/li&gt;&#10;  &lt;li&gt;Item&lt;/li&gt;&#10;&lt;/ul&gt;' title="Bullet list" aria-label="Bullet list">• List</button>
+          <button type="button" class="ab-tool" data-insert='&lt;ol&gt;&#10;  &lt;li&gt;Step&lt;/li&gt;&#10;  &lt;li&gt;Step&lt;/li&gt;&#10;&lt;/ol&gt;' title="Numbered list" aria-label="Numbered list">1. List</button>
+          <button type="button" class="ab-tool" data-insert='&lt;blockquote&gt;Quote&lt;/blockquote&gt;' title="Quote" aria-label="Quote">❝</button>
+          <button type="button" class="ab-tool" data-insert='&lt;hr&gt;' title="Horizontal rule" aria-label="Horizontal rule">—</button>
           <span class="ab-tool" aria-hidden="true" style="cursor:default;padding:6px 4px;color:#d8d4c4;">|</span>
           <button type="button" class="ab-tool" id="ab-delete" title="Delete post" style="margin-left:auto;color:#80261b;">🗑 Delete</button>
         </div>
@@ -443,9 +443,9 @@ function pnecAdminToken() {
   }
 
   function insertLink() {
-    var url = prompt('Link URL (https://…)');
+    var url = prompt(window.PNECLocale.t('Link URL (https://…)'));
     if (!url) return;
-    var text = prompt('Link text', url) || url;
+    var text = prompt(window.PNECLocale.t('Link text'), url) || url;
     wrap('<a href="' + url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">|</a>');
     // After wrap, if no selection was active, paste text now
     var ta = $('ab-content');

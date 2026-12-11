@@ -504,7 +504,7 @@ function pnecAdminToken() {
     del.type = 'button'; del.className = 'an-btn is-small is-danger'; del.textContent = 'Delete';
     del.setAttribute('aria-label', 'Delete this nav item');
     del.addEventListener('click', function () {
-      if (!confirm('Remove "' + (it.title || it.url) + '" from the nav?')) return;
+      if (!confirm(window.PNECLocale.t('admin.nav.remove', 'Remove “{item}” from navigation?', {item: it.title || it.url}))) return;
       items.splice(idx, 1);
       render(); markDirty(); loadSuggestions();
     });

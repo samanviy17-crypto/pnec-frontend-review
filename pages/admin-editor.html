@@ -719,7 +719,7 @@ function pnecAdminToken() {
   // Page selection + load
   // ──────────────────────────────────────────────────────────────────
   function selectPage(p) {
-    if (dirty && !confirm('Discard unsaved changes and load ' + p.label + '?')) return;
+    if (dirty && !confirm(window.PNECLocale.t('admin.editor.switchDiscard', 'Discard unsaved changes and open “{page}”?', {page: window.PNECLocale.t(p.label)}))) return;
     document.querySelectorAll('.ae-page-item').forEach(function(li) {
       li.classList.toggle('is-active', li.getAttribute('data-path') === p.path);
     });
@@ -736,13 +736,13 @@ function pnecAdminToken() {
       return r.json().then(function(j) { return { ok: r.ok, status: r.status, j: j }; });
     }).then(function(res) {
       if (!res.ok || !res.j.ok) {
-        throw new Error(humanizeError(res.j, res.status, 'load'));
+        throw new EditorRequestError(humanizeError(res.j, res.status));
       }
       current.originalContent = res.j.content || '';
       current.expectedSha = res.j.sha || null;   // for conflict detection on publish
       var draft = loadDraft(p.path);
       if (draft && draft !== current.originalContent) {
-        if (confirm('You have an unsaved draft for "' + p.label + '". Load it instead of the GitHub copy?')) {
+        if (confirm(window.PNECLocale.t('admin.editor.loadDraft', 'You have a draft for “{page}”. Load it instead of the GitHub version?', {page: window.PNECLocale.t(p.label)}))) {
           $('ae-source').value = draft;
         } else {
           $('ae-source').value = current.originalContent;
@@ -767,7 +767,7 @@ function pnecAdminToken() {
     }).catch(function(err) {
       $('ae-source').value = '';
       setStatus('error', 'Load failed');
-      toast(esc(String(err.message || err)), { error: true, ms: 9000 });
+      toast(esc(editorErrorMessage(err)), { error: true, ms: 9000 });
       // Mark this page as test-fail
       var dot = document.querySelector('.ae-page-item.is-active .ae-page-item-test');
       if (dot) dot.className = 'ae-page-item-test is-fail';
@@ -781,6 +781,7 @@ function pnecAdminToken() {
   // self-closing patterns.
   function lintHtml(html) {
     var warnings = [];
+    const t = window.PNECLocale.t;
     var VOID = {
       area:1, base:1, br:1, col:1, embed:1, hr:1, img:1, input:1,
       link:1, meta:1, param:1, source:1, track:1, wbr:1,
@@ -805,11 +806,11 @@ function pnecAdminToken() {
           if (stack[i].tag === tag) { found = i; break; }
         }
         if (found < 0) {
-          warnings.push('Stray </' + tag + '> on line ' + lineNo + ' (no matching open tag)');
+          warnings.push(t('admin.editor.lintStray', 'The closing tag {tag} on line {line} has no matching opening tag.', {tag: '</' + tag + '>', line: lineNo}));
         } else {
           // Warn about any tags between found+1 and top that got skipped
           for (var j = found + 1; j < stack.length; j++) {
-            warnings.push('Implicitly closed <' + stack[j].tag + '> from line ' + stack[j].line + ' (closed by </' + tag + '> on line ' + lineNo + ')');
+            warnings.push(t('admin.editor.lintImplicit', '{close} on line {line} implicitly closes {open} from line {start}.', {close: '</' + tag + '>', line: lineNo, open: '<' + stack[j].tag + '>', start: stack[j].line}));
           }
           stack.length = found;
         }
@@ -819,7 +820,7 @@ function pnecAdminToken() {
     }
     // Anything left on stack at EOF = unclosed
     stack.forEach(function(s) {
-      warnings.push('Unclosed <' + s.tag + '> tag opened on line ' + s.line);
+      warnings.push(t('admin.editor.lintUnclosed', 'The tag {tag} opened on line {line} is unclosed.', {tag: '<' + s.tag + '>', line: s.line}));
     });
     // De-dup
     var seen = {}, out = [];
@@ -827,62 +828,37 @@ function pnecAdminToken() {
     return out;
   }
 
-  function humanizeError(j, status, action) {
-    if (status === 401) return 'Administrator session expired. Sign in again.';
-    if (status === 404) return 'File not found in the repo. The page list may be out of date.';
-    if (status === 409) {
-      return 'Conflict — someone else committed an edit to this file while you had it open. Click <strong>↻ Reload</strong> to load their version, then re-apply your edits.';
-    }
-    if (status === 504) return 'Server timed out. Try again — if it keeps happening, the upstream service (GitHub or Groq) may be down.';
+  class EditorRequestError extends Error {}
 
-    // Prompt-engineer-specific error codes from Beasts_Flask
-    var code = j && j.error;
-    var detail = (j && j.detail) || '';
-    if (code === 'GROQ_RATE_LIMITED' || detail.indexOf('rate-limit') !== -1) {
-      return 'Groq rate-limit hit (free-tier is 12000 tokens/minute). Wait ~60s and try again — large pages use about 5500 tokens per generation.';
+  function editorErrorMessage(error) {
+    return error instanceof EditorRequestError ? error.message : window.PNECLocale.t('Could not reach the PNEC API.');
+  }
+
+  function humanizeError(result, status) {
+    const locale = window.PNECLocale;
+    const code = result?.error;
+    if (status === 401 || status === 403) return locale.t('Administrator session expired — sign in again.');
+    if (status === 404 || code === 'PAGE_NOT_FOUND') {
+      return locale.t('admin.editor.repositoryFileMissing', 'File not found in the repository. Check its path or refresh the list.');
     }
-    if (code === 'GROQ_AUTH') {
-      return 'The Groq API key on the server is invalid or revoked. Get a new one at console.groq.com and update GROQ_API_KEY in the Flask .env, then redeploy.';
+    if (status === 409) return locale.t('admin.editor.conflict', 'The file changed on GitHub. Reload it and reapply your edits.');
+    if (status === 504 || code === 'GROQ_TIMEOUT') {
+      return locale.t('admin.editor.providerTimeout', 'The service took too long to respond. Try again.');
     }
-    if (code === 'GROQ_TIMEOUT') {
-      return 'Groq took longer than 45s to respond. Usually transient — try again, or pick a smaller page.';
-    }
-    if (code === 'GROQ_NETWORK') {
-      return 'Server could not reach Groq. Check Flask host network or status.groq.com.';
-    }
-    if (code === 'GROQ_NO_CONTENT' || code === 'GROQ_NO_CHOICES' || code === 'GROQ_BAD_SHAPE' || code === 'GROQ_BAD_JSON') {
-      return 'Groq returned an empty/malformed response. Hit "↻ Re-engineer" — these errors are usually transient.';
-    }
-    if (code === 'GROQ_API_ERROR') {
-      return 'Groq API error: ' + (detail || 'unknown') + '. If this persists, the model may be down.';
-    }
-    if (code === 'PAGE_NOT_FOUND') {
-      return 'That page is not in the repo. Pick a path from the autocomplete or check spelling.';
+    if (code === 'GROQ_RATE_LIMITED') {
+      return locale.t('admin.editor.providerQuota', 'The AI provider limited requests. Wait briefly and try again.');
     }
     if (code === 'INVALID_PATH') {
-      return 'Path looks wrong. Use a repo-relative path like "pages/about.html" (no leading slash, no "..").';
+      return locale.t('admin.editor.invalidPath', 'Enter a repository-relative path such as pages/about.html.');
     }
     if (code === 'INVALID_DESCRIPTION') {
-      return 'Description is required and must be ≤ 4000 chars.';
+      return locale.t('admin.editor.invalidDescription', 'Enter a description of up to 4,000 characters.');
     }
-    if (code === 'INVALID_TARGET_AI') {
-      return 'Target AI must be Claude, Gemini, or ChatGPT.';
+    if (code === 'GROQ_AUTH' || code === 'GROQ_NOT_CONFIGURED') {
+      return locale.t('admin.editor.aiUnavailable', 'AI is unavailable. Contact a site administrator.');
     }
-    if (code === 'GITHUB_ERROR') {
-      return 'GitHub returned an error fetching the page — usually a stale token. Check GITHUB_TOKEN on the Flask server.';
-    }
-
-    if (detail) {
-      // Specific known error patterns from older codepaths
-      if (detail.indexOf('GITHUB_TOKEN') !== -1) {
-        return 'Server is missing GITHUB_TOKEN env var. Set a fine-grained PAT with Contents:read+write on the repo, then restart the Flask server.';
-      }
-      if (detail.indexOf('GROQ_API_KEY') !== -1) {
-        return 'Server is missing GROQ_API_KEY env var. Set a Groq API key on the Flask host to enable AI generation.';
-      }
-      return 'Failed to ' + action + ': ' + detail;
-    }
-    return 'Failed to ' + action + ' (server ' + status + ').';
+    if (code === 'GITHUB_ERROR') return locale.t('GitHub is unavailable. Contact a site administrator.');
+    return locale.t('admin.editor.providerRetry', 'The editor service could not complete the request. Try again.');
   }
 
   // ──────────────────────────────────────────────────────────────────
@@ -949,7 +925,7 @@ function pnecAdminToken() {
   });
   $('ae-reload').addEventListener('click', function() {
     if (!current) return;
-    if (dirty && !confirm('Reload from GitHub will discard your unsaved changes. Continue?')) return;
+    if (dirty && !confirm(window.PNECLocale.t('admin.editor.reloadDiscard', 'Reloading from GitHub will discard your unsaved changes. Continue?'))) return;
     localStorage.removeItem(draftKey(current.path));
     selectPage(current);
   });
@@ -1004,7 +980,7 @@ function pnecAdminToken() {
       body: JSON.stringify({ path: current.path, content: content })
     }).then(function(r) { return r.json().then(function(j) { return {ok:r.ok,status:r.status,j:j}; }); })
       .then(function(res) {
-        if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'diff'));
+        if (!res.ok || !res.j.ok) throw new EditorRequestError(humanizeError(res.j, res.status));
         var j = res.j;
         var summary = '';
         if (j.identical) {
@@ -1027,7 +1003,7 @@ function pnecAdminToken() {
         return j;
       })
       .catch(function(err) {
-        $('ae-diff-summary').innerHTML = '<span style="color:#80261b">' + esc(String(err.message || err)) + '</span>';
+        $('ae-diff-summary').innerHTML = '<span style="color:#80261b">' + esc(editorErrorMessage(err)) + '</span>';
         $('ae-diff-pre').style.display = 'none';
         throw err;
       });
@@ -1059,7 +1035,7 @@ function pnecAdminToken() {
       method: 'GET', headers: apiHeaders(),
     }).then(function(r) { return r.json().then(function(j) { return {ok:r.ok,status:r.status,j:j}; }); })
       .then(function(res) {
-        if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'fetch history'));
+        if (!res.ok || !res.j.ok) throw new EditorRequestError(humanizeError(res.j, res.status));
         var items = res.j.items || [];
         if (!items.length) {
           window.PNECLocale.text(loading, 'No commits found for this file.');
@@ -1086,19 +1062,19 @@ function pnecAdminToken() {
         });
       })
       .catch(function(err) {
-        el.innerHTML = '<p style="color:#80261b;">' + esc(String(err.message || err)) + '</p>';
+        el.innerHTML = '<p style="color:#80261b;">' + esc(editorErrorMessage(err)) + '</p>';
       });
   }
 
   function previewAt(sha) {
     if (!current) return;
-    if (dirty && !confirm('Loading this commit into the editor will overwrite your unsaved changes. Continue?')) return;
+    if (dirty && !confirm(window.PNECLocale.t('admin.editor.previewDiscard', 'Loading this revision will replace your unsaved changes. Continue?'))) return;
     setStatus('publishing', 'Loading commit ' + sha.slice(0, 7) + '…');
     fetch(API_BASE + '/api/admin/publish/file-at?path=' + encodeURIComponent(current.path) + '&ref=' + encodeURIComponent(sha), {
       method: 'GET', headers: apiHeaders(),
     }).then(function(r) { return r.json().then(function(j) { return {ok:r.ok,status:r.status,j:j}; }); })
       .then(function(res) {
-        if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'load commit'));
+        if (!res.ok || !res.j.ok) throw new EditorRequestError(humanizeError(res.j, res.status));
         $('ae-source').value = res.j.content || '';
         updateCharacterCount();
         // Mark dirty since the source no longer matches savedDigest
@@ -1109,7 +1085,7 @@ function pnecAdminToken() {
       })
       .catch(function(err) {
         setStatus('error', 'Preview failed');
-        toast(esc(String(err.message || err)), { error: true, ms: 8000 });
+        toast(esc(editorErrorMessage(err)), { error: true, ms: 8000 });
       });
   }
 
@@ -1125,7 +1101,7 @@ function pnecAdminToken() {
       body: JSON.stringify({ path: current.path, sha: sha })
     }).then(function(r) { return r.json().then(function(j) { return {ok:r.ok,status:r.status,j:j}; }); })
       .then(function(res) {
-        if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'rollback'));
+        if (!res.ok || !res.j.ok) throw new EditorRequestError(humanizeError(res.j, res.status));
         toast(esc(window.PNECLocale.t('Revision restored. Reloading file…')) + ' <a href="' + esc(res.j.html_url || '#') + '" target="_blank" rel="noopener">' + esc((res.j.commit_sha || '').slice(0, 7)) + '</a>');
         selectPage(current);
       })
@@ -1154,10 +1130,13 @@ function pnecAdminToken() {
     if (current.path.endsWith('.html')) {
       var lintWarnings = lintHtml(content);
       if (lintWarnings.length) {
-        var msg = 'Heads-up — possible issues in your HTML:\n\n  • '
-                + lintWarnings.slice(0, 5).join('\n  • ')
-                + (lintWarnings.length > 5 ? ('\n  • …and ' + (lintWarnings.length - 5) + ' more') : '')
-                + '\n\nPublish anyway?';
+        const t = window.PNECLocale.t;
+        const warnings = lintWarnings.slice(0, 5);
+        if (lintWarnings.length > 5) {
+          warnings.push(t('admin.editor.lintMore', 'More warnings: {count}', {count: lintWarnings.length - 5}));
+        }
+        const msg = t('admin.editor.lintConfirmation',
+          'Possible problems were found in the HTML. Publish anyway?\n\n{warnings}', {warnings: '• ' + warnings.join('\n• ')});
         if (!confirm(msg)) return;
       }
     }
@@ -1174,7 +1153,7 @@ function pnecAdminToken() {
       body: JSON.stringify({ path: current.path, content: content })
     }).then(function(r) { return r.json().then(function(j) { return {ok:r.ok,status:r.status,j:j}; }); })
       .then(function(res) {
-        if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'diff'));
+        if (!res.ok || !res.j.ok) throw new EditorRequestError(humanizeError(res.j, res.status));
         var j = res.j;
         if (j.identical) {
           window.PNECLocale.text($('ae-pub-summary'), 'Editor matches GitHub. Nothing to publish.');
@@ -1189,7 +1168,7 @@ function pnecAdminToken() {
         $('ae-pub-confirm').disabled = false;
       })
       .catch(function(err) {
-        $('ae-pub-summary').innerHTML = '<span style="color:#80261b">Could not compute diff: ' + esc(String(err.message || err)) + '</span> — you can still publish anyway.';
+        $('ae-pub-summary').textContent = editorErrorMessage(err);
         $('ae-pub-confirm').disabled = false;
       });
   }
@@ -1213,7 +1192,7 @@ function pnecAdminToken() {
       })
     }).then(function(r) { return r.json().then(function(j) { return {ok:r.ok,status:r.status,j:j}; }); })
       .then(function(res) {
-        if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'publish'));
+        if (!res.ok || !res.j.ok) throw new EditorRequestError(humanizeError(res.j, res.status));
         savedDigest = digest(content);
         current.originalContent = content;
         // v3.18 bug-fix: update expectedSha so the NEXT publish doesn't
@@ -1231,7 +1210,7 @@ function pnecAdminToken() {
         $('ae-pub-confirm').disabled = false;
         $('ae-pub-confirm').textContent = 'Publish';
         setStatus('error', 'Publish failed');
-        toast(esc(String(err.message || err)), { error: true, ms: 9000 });
+        toast(esc(editorErrorMessage(err)), { error: true, ms: 9000 });
       });
   }
 
@@ -1423,7 +1402,7 @@ function pnecAdminToken() {
     $('ae-ai-description').focus();
   }
   $('ae-ai-history-clear').addEventListener('click', function() {
-    if (confirm('Clear all recent prompts? This only clears your browser; the live editor still works the same.')) {
+    if (confirm(window.PNECLocale.t('Clear recent prompts from this browser?'))) {
       clearHistory();
     }
   });
@@ -1587,7 +1566,7 @@ function pnecAdminToken() {
                         (res.j.detail || '').indexOf('rate-limit') !== -1)) {
             startRateLimitCooldown(60);
           }
-          throw new Error(humanizeError(res.j, res.status, 'prompt-engineer'));
+          throw new EditorRequestError(humanizeError(res.j, res.status));
         }
         // Save this successful generation to history
         recordHistoryEntry(pathVal, descVal, target);
@@ -1598,14 +1577,7 @@ function pnecAdminToken() {
         if (err && (err.name === 'AbortError' || /aborted/i.test(String(err.message || '')))) {
           return;
         }
-        // Network-level failure (server down, offline, CORS blocked):
-        // give a more useful message than "Failed to fetch".
-        var msg = String(err.message || err);
-        if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
-          toast('Couldn\'t reach the PNEC API. Check your connection — or the Flask server may be down. Try again in a moment.', { error: true, ms: 10000 });
-          return;
-        }
-        toast('AI: ' + esc(msg), { error: true, ms: 9000 });
+        toast(esc(editorErrorMessage(err)), {error: true, ms: 9000});
       })
       .finally(function() {
         inflightAbort = null;
@@ -1813,11 +1785,8 @@ function pnecAdminToken() {
     }
     // v3.44: warn (don't block) when the paste isn't an obvious HTML/Liquid file.
     if (!looksLikeHtmlDoc(val)) {
-      var proceed = confirm(
-        'The paste doesn\'t look like HTML or Liquid. Apply it anyway?\n\n'
-        + 'If you\'re editing CSS, JS, or another non-HTML file this is fine. '
-        + 'Otherwise cancel and check the AI\'s response.'
-      );
+      const proceed = confirm(window.PNECLocale.t('admin.editor.nonHtmlPaste',
+        'The pasted content does not look like HTML or Liquid. Apply it anyway? You can continue if you are editing a different file type.'));
       if (!proceed) return;
     }
 
@@ -1842,11 +1811,9 @@ function pnecAdminToken() {
 
     // Confirm we're about to replace everything (the editor textarea
     // may have unsaved manual edits)
-    var confirmMsg = 'Replace the current editor content for "' + current.label + '"?\n\n'
-      + 'You have unsaved manual edits — they will be REPLACED by the AI\'s '
-      + 'response. (Nothing publishes yet; you can still review and edit '
-      + 'before clicking Publish.)';
-    if (dirty && !confirm(confirmMsg)) return;
+    if (dirty && !confirm(window.PNECLocale.t('admin.editor.replaceDraft',
+      'Replace “{page}”? Unsaved changes will be overwritten. You can review the result before publishing.',
+      {page: window.PNECLocale.t(current.label)}))) return;
     var ta = $('ae-source');
     // Sanitize before insertion (strip stray markdown fences, leading
     // commentary, BOM) so the editor source is clean Jekyll/HTML.
@@ -2044,7 +2011,7 @@ function pnecAdminToken() {
                               message: 'Upload ' + safeName + ' via Live Theme Editor' })
       }).then(function(r) { return r.json().then(function(j) { return {ok:r.ok,status:r.status,j:j}; }); })
         .then(function(res) {
-          if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'upload'));
+          if (!res.ok || !res.j.ok) throw new EditorRequestError(humanizeError(res.j, res.status));
           var siteUrl = '/' + repoPath;
           // Insert <img> tag at cursor if a page is open
           if (current) {
