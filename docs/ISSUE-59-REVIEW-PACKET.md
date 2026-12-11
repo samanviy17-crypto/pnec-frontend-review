@@ -1,5 +1,7 @@
 # Issue #59 approval packet
 
+The [consolidated Phase 9 evidence](ISSUE-59-PHASE-9E.md#phase-9-consolidated-verification) records the full regression run and the remaining admin interaction gaps.
+
 The [Phase 9E report](ISSUE-59-PHASE-9E.md) records the restored FAQ and media deletion routes and current AI editor localization evidence. Remaining admin variants keep the technical item open.
 
 The [Phase 9D report](ISSUE-59-PHASE-9D.md) records the pre-edit source audit and expanded six-locale verification. The complete admin localization requirement remains open.

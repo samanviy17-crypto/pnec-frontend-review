@@ -1708,7 +1708,7 @@ function pnecAdminToken() {
     var applyBtn = $('ae-ai-paste-apply');
     var raw = (ta.value || '').trim();
     if (!raw) {
-      status.textContent = '';
+      window.PNECLocale.text(status, '');
       status.className = 'ae-ai-paste-status';
       applyBtn.disabled = true;
       return;
@@ -1717,14 +1717,15 @@ function pnecAdminToken() {
     var kb = Math.round(clean.length / 1024 * 10) / 10;
     if (looksLikeHtmlDoc(raw)) {
       var isFullDoc = /^<!doctype html|^<html\b/i.test(clean);
-      status.textContent = isFullDoc
-        ? '✓ Looks like a complete HTML document · ' + kb + ' KB'
-        : '✓ Looks like file content · ' + kb + ' KB';
+      window.PNECLocale.text(status, isFullDoc ? 'admin.editor.pasteFull' : 'admin.editor.pastePartial',
+        isFullDoc ? 'Complete HTML document · {size} KB' : 'File content · {size} KB',
+        () => ({size: kb.toLocaleString(document.documentElement.lang)}));
       status.className = 'ae-ai-paste-status is-valid';
       applyBtn.disabled = false;
     } else {
       // Don't block — admin may know what they're doing. Warn only.
-      status.textContent = '⚠ Doesn\'t look like HTML or Liquid — apply with caution · ' + kb + ' KB';
+      window.PNECLocale.text(status, 'admin.editor.pasteWarning', 'Content does not look like HTML or Liquid · {size} KB',
+        () => ({size: kb.toLocaleString(document.documentElement.lang)}));
       status.className = 'ae-ai-paste-status is-invalid';
       applyBtn.disabled = false;
     }
@@ -1738,7 +1739,7 @@ function pnecAdminToken() {
   // to fall back to Apply + ↻ Refresh on the real preview.
   $('ae-ai-paste-preview').addEventListener('click', function() {
     var raw = ($('ae-ai-paste-input').value || '').trim();
-    if (!raw) { toast('Paste the AI response first.', { error: true }); return; }
+    if (!raw) { toast(esc(window.PNECLocale.t('Paste the AI response first.')), { error: true }); return; }
     var clean = sanitizeAIResponseHTML(raw);
     if (!clean) {
       toast('Nothing to preview after stripping fences and prose.', { error: true, ms: 6000 });
@@ -1752,11 +1753,11 @@ function pnecAdminToken() {
       // Wrap a partial in a tiny shell so the iframe has something
       // to lay out. Useful for layouts/includes/CSS snippets.
       iframe.srcdoc =
-        '<!doctype html><html><head><meta charset="utf-8"><title>Partial preview</title>'
+        '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(window.PNECLocale.t('Partial preview')) + '</title>'
         + '<style>body{font:14px ui-sans-serif,system-ui,sans-serif;color:#0e3b21;padding:18px;margin:0;background:#fff} '
         + 'pre{background:#f6f6f6;border:1px solid #e2e8f0;border-radius:8px;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word} '
         + '.note{font-size:12px;color:#475569;margin:0 0 12px}</style></head><body>'
-        + '<p class="note">Partial file — not a full HTML document. Showing the raw content. After Apply, use ↻ Refresh on the real preview to see it rendered in context.</p>'
+        + '<p class="note">' + esc(window.PNECLocale.t('Partial file. Refresh the page preview after applying to see it in context.')) + '</p>'
         + '<pre>' + clean.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</pre>'
         + '</body></html>';
     }
@@ -1818,7 +1819,7 @@ function pnecAdminToken() {
     ta.value = sanitizeAIResponseHTML(val);
     ta.dispatchEvent(new Event('input'));
     closeAIModal();
-    toast('Applied. Review the source, click "↻ Refresh" on the preview, then Publish.', { ms: 8000 });
+    toast(esc(window.PNECLocale.t('Applied. Review the source and refresh the preview before publishing.')), {ms: 8000});
     // Reset the paste panel so it's empty next time
     $('ae-ai-paste-input').value = '';
     $('ae-ai-paste-iframe').hidden = true;
@@ -1985,13 +1986,19 @@ function pnecAdminToken() {
     var file = ev.target.files && ev.target.files[0];
     if (!file) return;
     ev.target.value = '';   // allow re-uploading the same file
-    if (file.size > 5_000_000) { toast('Image too large (max 5 MB).', { error: true }); return; }
+    if (file.size > 5_000_000) { toast(esc(window.PNECLocale.t('Image too large (max 5 MB).')), { error: true }); return; }
+
+    const types = $('ae-upload-input').accept.split(',');
+    if (!/\.(png|jpe?g|webp|svg|gif)$/i.test(file.name) || (file.type && !types.includes(file.type))) {
+      toast(esc(window.PNECLocale.t('Choose a PNG, JPEG, WebP, SVG or GIF image.')), {error: true});
+      return;
+    }
 
     var reader = new FileReader();
     reader.onload = function() {
       var dataUrl = reader.result || '';
       var b64 = String(dataUrl).split(',')[1] || '';
-      if (!b64) { toast('Could not read file.', { error: true }); return; }
+      if (!b64) { toast(esc(window.PNECLocale.t('Could not read file.')), { error: true }); return; }
 
       // sanitize filename + dedupe with a timestamp
       var safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
@@ -2018,12 +2025,18 @@ function pnecAdminToken() {
             ta.value = ta.value.slice(0, cur) + snippet + ta.value.slice(cur);
             ta.selectionStart = ta.selectionEnd = cur + snippet.length;
             ta.dispatchEvent(new Event('input'));
-            toast('Uploaded! Tag inserted at cursor. <a href="' + esc(res.j.html_url || '#') + '" target="_blank" rel="noopener">commit ' + esc((res.j.commit_sha || '').slice(0, 7)) + '</a>. Pages rebuilds in ~5 min.', { ms: 9000 });
+            toast(esc(window.PNECLocale.t('Image inserted.')) + ' <a href="' + esc(res.j.html_url || '#') + '" target="_blank" rel="noopener">' + esc((res.j.commit_sha || '').slice(0, 7)) + '</a>', {ms: 9000});
           } else {
             // No page selected — copy URL to clipboard
-            navigator.clipboard.writeText(siteUrl).then(function() {
-              toast('Uploaded! Site path copied: <code>' + esc(siteUrl) + '</code>. Pages rebuilds in ~5 min.', { ms: 8000 });
-            });
+            const showPath = function (copied) {
+              const message = copied ? 'Image uploaded and path copied.' : 'Image uploaded. Copy the path below.';
+              toast(esc(window.PNECLocale.t(message)) + ' <code>' + esc(siteUrl) + '</code>', {ms: 8000});
+            };
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(siteUrl).then(function () { showPath(true); }, function () { showPath(false); });
+            } else {
+              showPath(false);
+            }
           }
           setStatus(dirty ? 'dirty' : 'saved', dirty ? 'Unsaved changes' : 'Synced');
         })
@@ -2032,7 +2045,7 @@ function pnecAdminToken() {
           toast(esc(window.PNECLocale.t('Upload failed.')), { error: true, ms: 9000 });
         });
     };
-    reader.onerror = function() { toast('Could not read the file.', { error: true }); };
+    reader.onerror = function() { toast(esc(window.PNECLocale.t('Could not read file.')), { error: true }); };
     reader.readAsDataURL(file);
   });
 

@@ -19,3 +19,12 @@ The [interaction matrix](ISSUE-59-ADMIN-INTERACTION-MATRIX.md) still has open br
 - The targeted backend suite passed 86 tests covering deletion, the route authorization matrix, preparedness and other permitted role operations. The updated matrix inventories 150 route-method pairs, including the three administrator-only operations.
 - The dedicated Chromium suite covers six locales and Arabic RTL with disposable identities and simulated providers. See `pnec-phase-9e-evidence/admin-committed.json`.
 - The full release suite was deferred while the interaction matrix remains open. No emergency drafts were activated, and no production or remote changes were made.
+
+
+## Phase 9 consolidated verification
+
+The final Phase 9 pass added localized paste classification, sandboxed fragment preview text, image format and size rejection, navigation accessible names, and coordinator shift controls. Browser fixtures exercise paste confirmation dismissal, localized preview content, upload validation and offline outcomes, accepted fragment paste, event permission denial and retry, coordinator scope, file-reader failure before any provider call, and successful upload with and without clipboard access.
+
+The [interaction matrix](ISSUE-59-ADMIN-INTERACTION-MATRIX.md) still records incomplete interactions. In particular, Live Theme Editor cancellation during AI generation and some legacy administrator workflows lack complete six-locale evidence. These remain technical work. The checklist remains at 75 locally verified and one technically incomplete.
+
+The final local evidence directory is `pnec-phase-9-final-evidence`. It contains the 272-test backend run, the RBAC evidence, 11 JavaScript test entries, the ten-script runner rerun, three browser matrices with 414 checks each, 103 axe configurations and 113 supplemental contrast samples, targeted admin interactions, the production build and redacted scans. Backend persistence and compatibility tests ran with the full backend suite. No schema changed, and the 890 emergency drafts remain unpublished.

@@ -138,7 +138,13 @@
         if (user && t.signed_up) button(card, 'Cancel my signup', async () => {await api(`/volunteer/tasks/${t.id}/signup`, 'DELETE'); await refresh();});
         else if (user && !t.closed && t.claimed_count < t.capacity && new Date(t.starts_at) > new Date()) button(card, 'Claim a slot', async () => {await api(`/volunteer/tasks/${t.id}/signup`, 'POST', {}); await refresh();});
         if (managing() && (user.role !== 'coordinator' || user.neighborhood_id === t.neighborhood_id)) {
-          el('p', 'Volunteers: ' + (t.volunteers || []).map(v => `${v.name} (${v.email})`).join(', '), card);
+          const roster = el('p', undefined, card);
+          el('span', 'Volunteers', roster);
+          roster.append(': ');
+          (t.volunteers || []).forEach((volunteer, index) => {
+            if (index) roster.append(', ');
+            el('bdi', `${volunteer.name} (${volunteer.email})`, roster, false);
+          });
           button(card, t.closed ? 'Reopen shift' : 'Close shift', async () => {await api(`/volunteer/tasks/${t.id}`, 'PATCH', {closed:!t.closed}); await refresh();});
         }
       });

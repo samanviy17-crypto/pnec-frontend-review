@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory(prefix='pnec-account-regression-') as temp:
 
             email = 'account-' + secrets.token_hex(6) + '@example.test'
             password = secrets.token_urlsafe(24)
-            page.goto(base + '/pages/register.html#register', wait_until='domcontentloaded')
+            page.goto(base + '/pages/register.html#register', wait_until='networkidle')
             for field, value in [('name', 'Account Resident'), ('email', email), ('password', password), ('confirm-password', password)]:
                 page.locator('#register-' + field).fill(value)
             with page.expect_response(lambda response: response.url.endswith('/api/auth/register')) as registration:
