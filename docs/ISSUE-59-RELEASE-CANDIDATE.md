@@ -1,12 +1,8 @@
 # Issue #59 local release candidate
 
-The [consolidated Phase 9 evidence](ISSUE-59-PHASE-9E.md#phase-9-consolidated-verification) records the full regression run and the remaining admin interaction gaps.
+The [consolidated Phase 9 evidence](ISSUE-59-PHASE-9E.md#phase-9-completion) closes the dedicated administration interaction matrix and records the full local regression suite. The 119-item checklist has 76 locally verified items and 43 remaining review, device, operator and deployment items.
 
-The [Phase 9E report](ISSUE-59-PHASE-9E.md) records the restored FAQ and media deletion routes and current AI editor localization evidence. Remaining admin variants keep the technical item open.
-
-The [Phase 9D report](ISSUE-59-PHASE-9D.md) records the pre-edit source audit and expanded six-locale verification. The complete admin localization requirement remains open.
-
-The [Phase 9C report](ISSUE-59-PHASE-9C.md) records the localized native dialogs and offline interaction coverage. Dedicated admin localization remains a technical release item.
+The [Phase 9D source inventory](ISSUE-59-PHASE-9D.md) and [Phase 9C native-dialog evidence](ISSUE-59-PHASE-9C.md) describe the earlier checkpoints. The [current interaction matrix](ISSUE-59-ADMIN-INTERACTION-MATRIX.md) records the final six-language evidence.
 
 The [Phase 9B report](ISSUE-59-PHASE-9B.md) verifies the positive authorization matrix, fixes two CMS regressions and records the remaining localization scope.
 

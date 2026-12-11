@@ -499,6 +499,7 @@ function pnecAdminToken() {
         })
         .catch(function() { toast('Upload failed.', { error: true }); setStatus('draft', 'Error'); });
     };
+    reader.onerror = function() { toast('Could not read file.', {error: true}); };
     reader.readAsDataURL(file);
   });
 

@@ -578,7 +578,7 @@ function admSaveAlert() {
   if (!message) { admToast('Message is required.', 'error'); return; }
 
   const btn = document.getElementById('alert-save-btn');
-  btn.disabled = true; btn.textContent = 'Saving…';
+  btn.disabled = true; window.PNECLocale.text(btn, 'Saving…');
 
   const payload = { message, level, is_active: active, expires_at: expires ? new Date(expires).toISOString() : null };
   const call = id ? adminUpdateAnnouncement(parseInt(id), payload) : adminCreateAnnouncement(payload);
@@ -588,7 +588,7 @@ function admSaveAlert() {
     admToast(id ? 'Alert updated.' : 'Alert posted!', 'success');
     admLoadAlerts();
   }).catch(e => admToast(requestErrorKey(e, 'Failed to save alert.'), 'error'))
-    .finally(() => { btn.disabled = false; btn.textContent = 'Post Alert'; });
+    .finally(() => { btn.disabled = false; window.PNECLocale.text(btn, 'Post Alert'); });
 }
 
 function admToggleAlert(id, newActive) {
@@ -663,7 +663,7 @@ function admSaveEvent() {
   if (!date)  { admToast('Date is required.', 'error'); return; }
 
   const btn = document.getElementById('event-save-btn');
-  btn.disabled = true; btn.textContent = 'Saving…';
+  btn.disabled = true; window.PNECLocale.text(btn, 'Saving…');
 
   const payload = {
     title,
@@ -679,7 +679,7 @@ function admSaveEvent() {
     admToast(id ? 'Event updated.' : 'Event created!', 'success');
     admLoadEvents();
   }).catch(e => admToast(requestErrorKey(e, 'Failed to save event.'), 'error'))
-    .finally(() => { btn.disabled = false; btn.textContent = 'Save Event'; });
+    .finally(() => { btn.disabled = false; window.PNECLocale.text(btn, 'Save Event'); });
 }
 
 function admConfirmDeleteEvent(id) {
@@ -947,7 +947,7 @@ function admSaveBlogPost() {
   if (!content) { admToast('Content is required.', 'error'); return; }
 
   const btn = document.getElementById('blog-save-btn');
-  btn.disabled = true; btn.textContent = 'Saving…';
+  btn.disabled = true; window.PNECLocale.text(btn, 'Saving…');
 
   const payload = {
     title,

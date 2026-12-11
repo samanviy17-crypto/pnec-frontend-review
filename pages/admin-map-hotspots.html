@@ -320,7 +320,7 @@ function pnecAdminToken() {
   function updateWarningCount() {
     var nbhs = (data && data.neighborhoods) || [];
     var warn = nbhs.filter(function(n){ return !(n.y > MAP_Y_TOP && n.y < MAP_Y_BOT); }).length;
-    warnEl.textContent = warn ? (' · ' + warn + ' marker' + (warn===1?'':'s') + ' need fixing') : '';
+    warnEl.textContent = warn ? ' · ' + window.PNECLocale.t('admin.hotspots.outside', 'Markers outside the map: {count}', {count: new Intl.NumberFormat(document.documentElement.lang).format(warn)}) : '';
   }
 
   function selectNeighborhood(id) {

@@ -192,7 +192,7 @@ function render(d, isServer) {
         <h2>Top topics <span class="aa-card-sub">${label('admin.analytics.clusters', 'Topic groups: {count}', {count: number.format(topicEntries.length)})}</span></h2>
         ${topicEntries.length ? topicEntries.map(([t, n]) => `
           <div class="aa-bar-row">
-            <span class="aa-bar-label" translate="no">${escapeHtml(t)}</span>
+            <span class="aa-bar-label" translate="no">${isServer ? escapeHtml(t) : label(t, t)}</span>
             <span class="aa-bar-track"><span class="aa-bar-fill" style="width:${Math.round(100 * n / maxTopic)}%"></span></span>
             <span class="aa-bar-count">${n}</span>
           </div>`).join('') : '<p class="aa-stat-trend">No topics tagged yet.</p>'}

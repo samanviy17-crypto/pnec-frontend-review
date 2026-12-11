@@ -199,6 +199,8 @@
     el('p', 'Report non-emergency hazards for coordinator review. For immediate danger, call 911.', node);
     if (!user) return loginNote(node);
     const list = el('div', undefined, node);
+    const categories = {tree:'Downed tree', route:'Blocked route', hydrant:'Damaged hydrant', other:'Other'};
+    const actions = {open:'Mark open', reviewing:'Mark reviewing', resolved:'Mark resolved'};
     async function refresh() {
       const data = await api('/hazards'); list.replaceChildren();
       if (!data.hazards.length) el('p', 'No hazard reports to display.', list);
@@ -207,15 +209,19 @@
         locale.text(el('h3', undefined, card), 'community.hazard', '{location} · {status}', () => ({
           location: h.location, status: locale.t(`community.hazardStatus.${h.status}`, h.status),
         }));
-        el('p', `${neighborhoodName(h.neighborhood_id)} · ${h.category} · ${h.name} · ${new Date(h.created_at).toLocaleString()}`, card);
+        locale.text(el('p', undefined, card), 'community.hazardDetails',
+          '{neighborhood} · {category} · {name} · {date}', () => ({
+            neighborhood: neighborhoodName(h.neighborhood_id),
+            category: locale.t(categories[h.category] || 'Other'), name: h.name, date: dateTime(h.created_at),
+          }));
         el('p', h.description, card, false);
-        if (managing()) ['open','reviewing','resolved'].filter(s => s !== h.status).forEach(s => button(card, `Mark ${s}`, async () => {await api(`/hazards/${h.id}`, 'PATCH', {status:s}); await refresh();}));
+        if (managing()) Object.keys(actions).filter(s => s !== h.status).forEach(s => button(card, actions[s], async () => {await api(`/hazards/${h.id}`, 'PATCH', {status:s}); await refresh();}));
       });
     }
     await refresh();
     const f = form(node, 'Submit hazard report', async data => {await api('/hazards', 'POST', numberData(data, ['neighborhood_id'])); f.reset(); await refresh();});
     neighborhoodField(f);
-    field(f, 'category', 'Hazard type', 'select', {choices:[['tree','Downed tree'],['route','Blocked route'],['hydrant','Damaged hydrant'],['other','Other']]});
+    field(f, 'category', 'Hazard type', 'select', {choices:Object.entries(categories)});
     field(f, 'location', 'Location', 'text', {max:300}); field(f, 'description', 'Description', 'textarea', {max:2000}); f.finish();
   }
 

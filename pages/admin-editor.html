@@ -476,17 +476,17 @@ function pnecAdminToken() {
       return r.json().then(function(j) { return { ok: r.ok, status: r.status, j: j }; }, function() { return { ok: r.ok, status: r.status, j: null }; });
     }).then(function(res) {
       if (res.status === 404) {
-        $('ae-auth-error').innerHTML = 'Backend doesn\'t have the new admin editor endpoints yet. The Flask server needs to be <strong>rebuilt + redeployed</strong> with the latest code. See <code>PNEC_ADMIN_SETUP.md</code> in the repo for the docker compose commands.';
+        window.PNECLocale.text($('ae-auth-error'), 'admin.editor.apiMissing', 'The editor API is unavailable. Contact a site administrator.');
         $('ae-auth-error').classList.add('is-visible');
         return;
       }
-      if (res.status === 401) {
-        $('ae-auth-error').innerHTML = 'Administrator login required. Sign in with your account and retry.';
+      if (res.status === 401 || res.status === 403) {
+        window.PNECLocale.text($('ae-auth-error'), 'Administrator login required. Sign in with your account and retry.');
         $('ae-auth-error').classList.add('is-visible');
         return;
       }
       if (!res.ok) {
-        $('ae-auth-error').innerHTML = 'Server returned ' + res.status + '. Check the Flask logs.';
+        window.PNECLocale.text($('ae-auth-error'), 'admin.editor.providerRetry', 'The editor service could not complete the request. Try again.');
         $('ae-auth-error').classList.add('is-visible');
         return;
       }
@@ -494,11 +494,11 @@ function pnecAdminToken() {
       if (res.j && res.j.auth && res.j.auth.ok) {
         showApp();
       } else {
-        $('ae-auth-error').innerHTML = 'Administrator login required. Sign in with your account and retry.';
+        window.PNECLocale.text($('ae-auth-error'), 'Administrator login required. Sign in with your account and retry.');
         $('ae-auth-error').classList.add('is-visible');
       }
     }).catch(function(err) {
-      $('ae-auth-error').innerHTML = 'Could not reach the Flask API at <code>' + esc(API_BASE) + '</code>. Check the server is up, the URL is right, and CORS allows this domain.';
+      window.PNECLocale.text($('ae-auth-error'), 'Could not reach the PNEC API.');
       $('ae-auth-error').classList.add('is-visible');
     });
   }
@@ -529,7 +529,8 @@ function pnecAdminToken() {
         if (match) {
           setTimeout(function() { selectPage(match); }, 60);
         } else {
-          toast('No page matched "' + esc(slug) + '" — pick one from the list.', { ms: 5000 });
+          toast(esc(window.PNECLocale.t('admin.editor.noMatchingPage',
+            'No page matches {path}. Choose a file from the sidebar.', {path: slug})), {ms: 5000});
         }
       }
     } catch (_e) {}
@@ -666,7 +667,7 @@ function pnecAdminToken() {
     document.querySelectorAll('.ae-page-item-test').forEach(function(d) {
       d.className = 'ae-page-item-test';
     });
-    toast('Test statuses cleared.');
+    toast(esc(window.PNECLocale.t('Test statuses cleared.')));
   });
 
   // ──────────────────────────────────────────────────────────────────
@@ -684,7 +685,8 @@ function pnecAdminToken() {
 
     function next() {
       if (idx >= items.length) {
-        toast('Self-test done: ' + pass + ' OK, ' + fail + ' failed.');
+        toast(esc(window.PNECLocale.t('admin.editor.selfTest', 'File checks: {passed} passed, {failed} failed.',
+          {passed: pass, failed: fail})));
         return;
       }
       var it = items[idx++];
@@ -927,6 +929,7 @@ function pnecAdminToken() {
     if (!current) return;
     if (dirty && !confirm(window.PNECLocale.t('admin.editor.reloadDiscard', 'Reloading from GitHub will discard your unsaved changes. Continue?'))) return;
     localStorage.removeItem(draftKey(current.path));
+    setDirty(false);
     selectPage(current);
   });
   $('ae-preview-refresh').addEventListener('click', function() {
@@ -970,7 +973,8 @@ function pnecAdminToken() {
     // assets should be edited outside the editor.
     if (content.length > 500_000) {
       var sz = (content.length / 1024).toFixed(0) + ' KB';
-      $('ae-diff-summary').innerHTML = '<strong>File too large for diff (' + sz + ').</strong> Publishing will still work, but skipping diff to keep the UI responsive. Review the source tab instead.';
+      window.PNECLocale.text($('ae-diff-summary'), 'admin.editor.diffTooLarge',
+        'The file ({size}) is too large to compare. Review its source before publishing.', {size: sz});
       return Promise.resolve(null);
     }
 
@@ -982,17 +986,18 @@ function pnecAdminToken() {
       .then(function(res) {
         if (!res.ok || !res.j.ok) throw new EditorRequestError(humanizeError(res.j, res.status));
         var j = res.j;
-        var summary = '';
+        const summary = $('ae-diff-summary');
         if (j.identical) {
-          summary = '<strong>No changes.</strong> Your edits match the version on GitHub.';
+          window.PNECLocale.text(summary, 'Editor matches GitHub. Nothing to publish.');
         } else if (j.new_file) {
-          summary = '<strong>New file.</strong> ' + (content.split('\n').length).toLocaleString() + ' lines will be created at <code>' + esc(j.path) + '</code>.';
+          window.PNECLocale.text(summary, 'admin.editor.diffNew', 'New file: {path} · {count} lines', {
+            path: j.path, count: content.split('\n').length,
+          });
         } else {
-          summary = '<strong translate="no">' + esc(j.path) + '</strong> &middot; '
-                  + '<span class="added">+' + j.lines_added + '</span> '
-                  + '<span class="removed">-' + j.lines_removed + '</span> lines';
+          window.PNECLocale.text(summary, 'admin.editor.diffSummary', 'Editing {page} · +{added} / −{removed} lines', {
+            page: j.path, added: j.lines_added, removed: j.lines_removed,
+          });
         }
-        $('ae-diff-summary').innerHTML = summary;
         $('ae-diff-count').style.display = (j.lines_added + j.lines_removed > 0) ? 'inline-block' : 'none';
         $('ae-diff-count').textContent = (j.lines_added + j.lines_removed);
         lastDiffText = j.diff || '';
@@ -1069,7 +1074,7 @@ function pnecAdminToken() {
   function previewAt(sha) {
     if (!current) return;
     if (dirty && !confirm(window.PNECLocale.t('admin.editor.previewDiscard', 'Loading this revision will replace your unsaved changes. Continue?'))) return;
-    setStatus('publishing', 'Loading commit ' + sha.slice(0, 7) + '…');
+    setStatus('publishing', 'admin.editor.loadingCommit', 'Loading commit {commit}…', {commit: sha.slice(0, 7)});
     fetch(API_BASE + '/api/admin/publish/file-at?path=' + encodeURIComponent(current.path) + '&ref=' + encodeURIComponent(sha), {
       method: 'GET', headers: apiHeaders(),
     }).then(function(r) { return r.json().then(function(j) { return {ok:r.ok,status:r.status,j:j}; }); })
@@ -1081,7 +1086,8 @@ function pnecAdminToken() {
         // (savedDigest is the latest-on-main version, not this older sha).
         setDirty(digest($('ae-source').value) !== savedDigest);
         switchTab('source');
-        toast('Loaded commit <code>' + esc(sha.slice(0, 7)) + '</code> into the editor. Review, then publish to commit as a NEW change (or click ↻ Reload to abandon).', { ms: 8000 });
+        toast(esc(window.PNECLocale.t('admin.editor.revisionLoaded',
+          'Loaded commit {commit}. Review it before publishing, or reload to abandon it.', {commit: sha.slice(0, 7)})), {ms: 8000});
       })
       .catch(function(err) {
         setStatus('error', 'Preview failed');
@@ -1119,10 +1125,10 @@ function pnecAdminToken() {
   $('ae-pub-confirm').addEventListener('click', doPublish);
 
   function openPublishDlg() {
-    if (!current) { toast('Pick a page first.', { error: true }); return; }
+    if (!current) { toast(esc(window.PNECLocale.t('admin.ai.noOpenPage', 'Open a page from the sidebar first.')), { error: true }); return; }
     var content = $('ae-source').value;
-    if (!content) { toast('Editor is empty.', { error: true }); return; }
-    if (digest(content) === savedDigest) { toast('No changes to publish.'); return; }
+    if (!content) { toast(esc(window.PNECLocale.t('Editor is empty.')), { error: true }); return; }
+    if (digest(content) === savedDigest) { toast(esc(window.PNECLocale.t('No changes to publish.'))); return; }
 
     // v3.18: pre-publish lint — warn (but don't block) on common
     // HTML mistakes. Most useful for HTML files; safely no-ops on
@@ -1143,7 +1149,7 @@ function pnecAdminToken() {
 
     $('ae-pub-msg').value = 'Edit ' + current.label + ' via Live Theme Editor';
     $('ae-pub-confirm').disabled = true;
-    $('ae-pub-summary').textContent = 'Computing diff…';
+    $('ae-pub-summary').textContent = window.PNECLocale.t('Computing diff…');
     $('ae-pub-diff').style.display = 'none';
     $('ae-publish-dlg').classList.add('is-open');
 
@@ -1159,10 +1165,10 @@ function pnecAdminToken() {
           window.PNECLocale.text($('ae-pub-summary'), 'Editor matches GitHub. Nothing to publish.');
           return;
         }
-        var s = '<strong>Editing ' + esc(current.label) + '</strong> · '
-              + '<span style="color:#145a32;font-weight:700">+' + j.lines_added + '</span> / '
-              + '<span style="color:#80261b;font-weight:700">-' + j.lines_removed + '</span> lines';
-        $('ae-pub-summary').innerHTML = s;
+        window.PNECLocale.text($('ae-pub-summary'), 'admin.editor.diffSummary',
+          'Editing {page} · +{added} / −{removed} lines', () => ({
+            page: window.PNECLocale.t(current.label), added: j.lines_added, removed: j.lines_removed,
+          }));
         $('ae-pub-diff').innerHTML = renderDiff(j.diff || '');
         $('ae-pub-diff').style.display = 'block';
         $('ae-pub-confirm').disabled = false;
@@ -1178,7 +1184,7 @@ function pnecAdminToken() {
     var content = $('ae-source').value;
     var msg = ($('ae-pub-msg').value || '').trim() || ('Edit ' + current.label + ' via Live Theme Editor');
     $('ae-pub-confirm').disabled = true;
-    $('ae-pub-confirm').textContent = 'Publishing…';
+    $('ae-pub-confirm').textContent = window.PNECLocale.t('Publishing…');
     setStatus('publishing', 'Publishing to GitHub…');
 
     fetch(API_BASE + '/api/admin/publish/file', {
@@ -1203,12 +1209,13 @@ function pnecAdminToken() {
         setDirty(false);
         $('ae-publish-dlg').classList.remove('is-open');
         $('ae-pub-confirm').disabled = false;
-        $('ae-pub-confirm').textContent = 'Publish';
-        toast('Published! Commit <a href="' + esc(res.j.html_url || '#') + '" target="_blank" rel="noopener">' + esc((res.j.commit_sha || '').slice(0, 7)) + '</a> — Pages rebuilds in ~5 min.', { ms: 9000 });
+        $('ae-pub-confirm').textContent = window.PNECLocale.t('Publish');
+        toast(esc(window.PNECLocale.t('admin.editor.published',
+          'Published. The site will rebuild in a few minutes.')) + ' <a href="' + esc(res.j.html_url || '#') + '" target="_blank" rel="noopener">' + esc((res.j.commit_sha || '').slice(0, 7)) + '</a>', {ms: 9000});
       })
       .catch(function(err) {
         $('ae-pub-confirm').disabled = false;
-        $('ae-pub-confirm').textContent = 'Publish';
+        $('ae-pub-confirm').textContent = window.PNECLocale.t('Publish');
         setStatus('error', 'Publish failed');
         toast(esc(editorErrorMessage(err)), { error: true, ms: 9000 });
       });
@@ -1262,11 +1269,11 @@ function pnecAdminToken() {
     var currentTarget   = selectedTargetAI();
     if (promptForTarget && currentTarget && promptForTarget !== currentTarget) {
       var labels = { claude: 'Claude', gemini: 'Gemini', chatgpt: 'ChatGPT' };
-      $('ae-ai-stale-hint-text').textContent =
-        'You selected ' + (labels[currentTarget] || currentTarget) +
-        ', but this prompt is still tailored for ' + (labels[promptForTarget] || promptForTarget) +
-        '. Click ↻ Re-engineer below for a ' + (labels[currentTarget] || currentTarget) +
-        '-specific version.';
+      window.PNECLocale.text($('ae-ai-stale-hint-text'), 'admin.ai.staleTarget',
+        'This prompt is for {previous}. Generate it again for {selected}.', {
+          previous: labels[promptForTarget] || promptForTarget,
+          selected: labels[currentTarget] || currentTarget,
+        });
       hint.hidden = false;
     } else {
       hint.hidden = true;
@@ -1344,12 +1351,14 @@ function pnecAdminToken() {
     renderHistory();
   }
   function formatHistoryTs(ts) {
-    var diff = (Date.now() - ts) / 1000;
-    if (diff < 60)       return Math.round(diff) + 's ago';
-    if (diff < 3600)     return Math.round(diff / 60) + 'm ago';
-    if (diff < 86400)    return Math.round(diff / 3600) + 'h ago';
-    if (diff < 86400*7)  return Math.round(diff / 86400) + 'd ago';
-    return new Date(ts).toLocaleDateString();
+    const seconds = (Date.now() - ts) / 1000;
+    const language = document.documentElement.lang;
+    const time = new Intl.RelativeTimeFormat(language, {style: 'short', numeric: 'auto'});
+    if (seconds < 60) return time.format(-Math.round(seconds), 'second');
+    if (seconds < 3600) return time.format(-Math.round(seconds / 60), 'minute');
+    if (seconds < 86400) return time.format(-Math.round(seconds / 3600), 'hour');
+    if (seconds < 604800) return time.format(-Math.round(seconds / 86400), 'day');
+    return new Date(ts).toLocaleDateString(language);
   }
   function renderHistory() {
     var arr = loadHistory();
@@ -1361,7 +1370,9 @@ function pnecAdminToken() {
       return;
     }
     details.hidden = false;
-    metaEl.textContent = arr.length + (arr.length === 1 ? ' entry' : ' entries');
+    window.PNECLocale.text(metaEl, 'admin.ai.historyCount', 'Prompts: {count}', () => ({
+      count: new Intl.NumberFormat(document.documentElement.lang).format(arr.length),
+    }));
     listEl.innerHTML = '';
     arr.forEach(function(entry, idx) {
       var li = document.createElement('li');
@@ -1370,9 +1381,10 @@ function pnecAdminToken() {
       li.setAttribute('tabindex', '0');
       li.setAttribute('role', 'button');
       var targetLabel = ({ claude: 'Claude', gemini: 'Gemini', chatgpt: 'ChatGPT' })[entry.target_ai] || entry.target_ai;
-      li.setAttribute('aria-label',
-        'Re-use this prompt for ' + entry.path + ', target ' + targetLabel +
-        ', from ' + formatHistoryTs(entry.ts) + '. Description: ' + entry.description);
+      window.PNECLocale.attribute(li, 'aria-label', 'admin.ai.historyReuse',
+        'Reuse prompt for {path} with {provider}. Description: {description}', {
+          path: entry.path, provider: targetLabel, description: entry.description,
+        });
       li.innerHTML =
         '<div class="ae-ai-history-row1">'
         +   '<span class="ae-ai-history-path">' + esc(entry.path) + '</span>'
@@ -1398,7 +1410,8 @@ function pnecAdminToken() {
     if (radio) { radio.checked = true; syncTargetCards(); }
     // Collapse the history details so user can see the form they just filled
     $('ae-ai-history-details').open = false;
-    toast('Loaded from history. Edit and click "⚡ Engineer prompt".', { ms: 4000 });
+    toast(esc(window.PNECLocale.t('admin.ai.historyLoaded',
+      'Loaded the request from history. Edit it to generate a new prompt.')), {ms: 4000});
     $('ae-ai-description').focus();
   }
   $('ae-ai-history-clear').addEventListener('click', function() {
@@ -1418,9 +1431,10 @@ function pnecAdminToken() {
         pathInput.value = current.path;
         pathInput.dataset.autofilled = '1';
       }
-      hint.textContent = 'Defaults to the page you have open (' + current.path + '). Edit, or start typing to pick a different file from the autocomplete.';
+      window.PNECLocale.text(hint, 'admin.ai.pathDefault',
+        'The selected page is {path}. Start typing to choose a different file.', {path: current.path});
     } else {
-      hint.textContent = 'Start typing a page name or path. Autocomplete suggests every known PNEC page.';
+      window.PNECLocale.text(hint, 'admin.ai.pathSuggestion', 'Start typing a page name or path to see suggestions.');
     }
     lastFocusedBeforeModal = document.activeElement;
     aiModal.classList.add('is-open');
@@ -1524,9 +1538,9 @@ function pnecAdminToken() {
     var target  = overrideTarget || selectedTargetAI();
     var targetLabel = ({ claude: 'Claude', gemini: 'Gemini', chatgpt: 'ChatGPT' })[target] || 'Claude';
 
-    if (!pathVal) { toast('Type a page path first.', { error: true }); return; }
-    if (!descVal) { toast('Describe what you want to change first.', { error: true }); return; }
-    if (descVal.length > 4000) { toast('Description is too long (max 4000 chars).', { error: true }); return; }
+    if (!pathVal) { toast(esc(window.PNECLocale.t('admin.ai.pathRequired', 'Type a page path first.')), { error: true }); return; }
+    if (!descVal) { toast(esc(window.PNECLocale.t('admin.ai.descriptionRequired', 'Describe what you want to change first.')), { error: true }); return; }
+    if (descVal.length > 4000) { toast(esc(window.PNECLocale.t('admin.ai.descriptionTooLong', 'Description is too long (max 4000 chars).')), { error: true }); return; }
 
     // If the user clicked a "Try with Gemini" / etc. button, sync the
     // radio so subsequent clicks of "Re-engineer" use the new target.
@@ -1543,7 +1557,8 @@ function pnecAdminToken() {
 
     // Cancel any prior in-flight request before starting a new one
     if (inflightAbort) { try { inflightAbort.abort(); } catch (_) {} }
-    inflightAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const request = new AbortController();
+    inflightAbort = request;
 
     fetch(API_BASE + '/api/admin/ai/prompt-engineer', {
       method: 'POST',
@@ -1553,10 +1568,11 @@ function pnecAdminToken() {
         description: descVal,
         target_ai:   target,
       }),
-      signal: inflightAbort ? inflightAbort.signal : undefined,
+      signal: request.signal,
     })
       .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, j: j, status: r.status }; }); })
       .then(function(res) {
+        if (request.signal.aborted) return;
         if (!res.ok || !res.j.ok) {
           // Rate-limit gets a 60s cooldown badge on the button so the user
           // can see the timer rather than mashing the button.
@@ -1578,6 +1594,7 @@ function pnecAdminToken() {
         toast(esc(editorErrorMessage(err)), {error: true, ms: 9000});
       })
       .finally(function() {
+        if (inflightAbort !== request) return;
         inflightAbort = null;
         stopThinking();
         // Only re-enable + reset label if we're NOT in the rate-limit
@@ -1593,7 +1610,7 @@ function pnecAdminToken() {
   $('ae-ai-cancel-gen').addEventListener('click', function() {
     if (inflightAbort) {
       try { inflightAbort.abort(); } catch (_) {}
-      toast('Cancelled.', { ms: 2200 });
+      toast(esc(window.PNECLocale.t('admin.ai.cancelled', 'Cancelled.')), { ms: 2200 });
     }
     stopThinking();
     if (!$('ae-ai-generate').dataset.cooldown) {
@@ -1742,7 +1759,7 @@ function pnecAdminToken() {
     if (!raw) { toast(esc(window.PNECLocale.t('Paste the AI response first.')), { error: true }); return; }
     var clean = sanitizeAIResponseHTML(raw);
     if (!clean) {
-      toast('Nothing to preview after stripping fences and prose.', { error: true, ms: 6000 });
+      toast(esc(window.PNECLocale.t('admin.ai.emptyPaste', 'The response contains no usable content.')), { error: true, ms: 6000 });
       return;
     }
     var iframe = $('ae-ai-paste-iframe');
@@ -1775,11 +1792,11 @@ function pnecAdminToken() {
     if (!val) return;
     var cleanPreview = sanitizeAIResponseHTML(val);
     if (!cleanPreview || cleanPreview.length < 4) {
-      toast('Paste the AI response first — nothing usable after stripping prose/fences.', { error: true });
+      toast(esc(window.PNECLocale.t('admin.ai.emptyPaste', 'The response contains no usable content.')), { error: true });
       return;
     }
     if (!current) {
-      toast('No page is open in the editor. Open a page from the sidebar first.', { error: true, ms: 6000 });
+      toast(esc(window.PNECLocale.t('admin.ai.noOpenPage', 'Open a page from the sidebar first.')), { error: true, ms: 6000 });
       return;
     }
     // v3.44: warn (don't block) when the paste isn't an obvious HTML/Liquid file.
@@ -1797,13 +1814,12 @@ function pnecAdminToken() {
       var promptForLabel = promptForPath;
       GROUPS.forEach(function(g) {
         g.items.forEach(function(it) {
-          if (it.path === promptForPath) promptForLabel = it.label + ' (' + it.path + ')';
+          if (it.path === promptForPath) promptForLabel = window.PNECLocale.t(it.label) + ' (' + it.path + ')';
         });
       });
-      var msg = 'This prompt was engineered for ' + promptForLabel + ', '
-              + 'but the editor currently has "' + current.label + '" (' + current.path + ') open. '
-              + 'Applying now would overwrite "' + current.label + '" with content meant for a different page. '
-              + 'Open the correct page from the sidebar first, then click Apply again.';
+      const msg = window.PNECLocale.t('admin.ai.pathMismatch',
+        'This prompt is for {expected}, but {current} is open. Open the correct page before applying the response.',
+        {expected: promptForLabel, current: current.path});
       toast(esc(msg), { error: true, ms: 12000 });
       return;
     }
@@ -1931,17 +1947,20 @@ function pnecAdminToken() {
     var origText = btn ? btn.innerHTML : '';
     var ok = function() {
       if (btn) {
-        btn.innerHTML = '✓ Copied!';
+        btn.textContent = window.PNECLocale.t('admin.ai.copied', 'Copied');
         btn.disabled = true;
         setTimeout(function() { btn.innerHTML = origText; btn.disabled = false; }, 1600);
       }
-      toast('Prompt copied. Paste it into the AI tab.', { ms: 5000 });
+      toast(esc(window.PNECLocale.t('admin.ai.promptCopied', 'Prompt copied. Paste it into the AI tab.')), { ms: 5000 });
       if (onSuccess) onSuccess();
     };
     var fail = function() {
       $('ae-ai-output').select();
-      try { document.execCommand('copy'); ok(); } catch (e) {
-        toast('Could not copy. Select manually + Cmd/Ctrl+C.', { error: true });
+      try {
+        if (!document.execCommand('copy')) throw new Error('Clipboard unavailable');
+        ok();
+      } catch (e) {
+        toast(esc(window.PNECLocale.t('admin.ai.copyFailed', 'Could not copy. Select the prompt and use Cmd/Ctrl+C.')), { error: true });
       }
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1966,7 +1985,7 @@ function pnecAdminToken() {
       // a new tab steals focus.
       setTimeout(function() {
         window.open(url, '_blank', 'noopener,noreferrer');
-        toast('Opened ' + esc(label) + '. Paste with Cmd/Ctrl-V.', { ms: 5000 });
+        toast(esc(window.PNECLocale.t('admin.ai.opened', 'Opened {provider}. Paste with Cmd/Ctrl+V.', {provider: label})), { ms: 5000 });
         // Auto-expand the "paste back" panel so when the admin returns
         // they immediately see where to paste the AI's response.
         var pasteDetails = $('ae-ai-paste-details');

@@ -1,14 +1,10 @@
 # Issue #59 approval packet
 
-The [consolidated Phase 9 evidence](ISSUE-59-PHASE-9E.md#phase-9-consolidated-verification) records the full regression run and the remaining admin interaction gaps.
+The [consolidated Phase 9 evidence](ISSUE-59-PHASE-9E.md#phase-9-completion) closes the dedicated administration interaction matrix and records the full local regression suite. The 119-item checklist has 76 locally verified items and 43 remaining review, device, operator and deployment items.
 
-The [Phase 9E report](ISSUE-59-PHASE-9E.md) records the restored FAQ and media deletion routes and current AI editor localization evidence. Remaining admin variants keep the technical item open.
+The [Phase 9D source inventory](ISSUE-59-PHASE-9D.md) and [Phase 9C native-dialog evidence](ISSUE-59-PHASE-9C.md) describe the earlier checkpoints. The [current interaction matrix](ISSUE-59-ADMIN-INTERACTION-MATRIX.md) records the final six-language evidence.
 
-The [Phase 9D report](ISSUE-59-PHASE-9D.md) records the pre-edit source audit and expanded six-locale verification. The complete admin localization requirement remains open.
-
-The [Phase 9C report](ISSUE-59-PHASE-9C.md) records the localized native dialogs and offline interaction coverage. Dedicated admin localization remains a technical release item.
-
-The [Phase 9B verification](ISSUE-59-PHASE-9B.md) provides the completed positive authorization matrix and expanded six-language interaction evidence. Dedicated localization remains a technical item. The redacted Events Portfolio owner report remains private and local.
+The [Phase 9B verification](ISSUE-59-PHASE-9B.md) provides the completed positive authorization matrix and expanded six-language interaction evidence. The redacted Events Portfolio owner report remains private and local.
 
 The release candidate keeps the existing navigation categories, URLs, and access boundaries. These decisions remain with their owners. Screenshots and logs live in the sibling `pnec-rc-evidence` directory.
 
@@ -30,7 +26,7 @@ The [Phase 7 report](ISSUE-59-PHASE-7.md) links the safety-review drafts. Native
 
 The [Phase 8 reviewer instructions](ISSUE-59-PHASE-8-REVIEW.md) add role-specific decisions, the emergency translation index and physical-device checks.
 
-The [Phase 9 admin inventory](ISSUE-59-ADMIN-LOCALIZATION.md) and [authorization matrix](ISSUE-59-RBAC-MATRIX.md) document what is ready for editorial and permission review and where fixture coverage is still open. The Events Portfolio owner should review the separate [redacted credential findings](ISSUE-59-CREDENTIAL-AUDIT.md).
+The [Phase 9 admin inventory](ISSUE-59-ADMIN-LOCALIZATION.md) and [authorization matrix](ISSUE-59-RBAC-MATRIX.md) document what is ready for editorial and permission review against the verified six-locale matrix. The Events Portfolio owner should review the separate [redacted credential findings](ISSUE-59-CREDENTIAL-AUDIT.md).
 
 ## Calendar and localization details to review
 
