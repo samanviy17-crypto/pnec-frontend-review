@@ -762,12 +762,12 @@ function admLoadFaq() {
   adminFetchFaqs().then(faqs => {
     admFaqCache = faqs;
     admRenderFaq(faqs);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="3" style="padding:20px;color:#e57373;">Failed to load FAQ.</td></tr>'; });
+  }).catch(() => { tbody.innerHTML = '<tr><td colspan="3" style="padding:20px;color:#e57373;">Failed to load FAQ.</td></tr>'; window.PNECLocale.scanStatic(tbody); });
 }
 
 function admRenderFaq(faqs) {
   const tbody = document.getElementById('faq-tbody');
-  if (!faqs.length) { tbody.innerHTML = `<tr><td colspan="3"><div class="adm-empty"><div class="adm-empty-icon">❓</div>No FAQ entries yet.</div></td></tr>`; return; }
+  if (!faqs.length) { tbody.innerHTML = `<tr><td colspan="3"><div class="adm-empty"><div class="adm-empty-icon">❓</div>No FAQ entries yet.</div></td></tr>`; window.PNECLocale.scanStatic(tbody); return; }
   tbody.innerHTML = faqs.map(f => `
     <tr>
       <td style="max-width:240px;"><strong>${escHtml(f.question || f.query || '')}</strong></td>
@@ -777,12 +777,13 @@ function admRenderFaq(faqs) {
       </td>
     </tr>
   `).join('');
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admConfirmDeleteFaq(id) {
   if (!confirm(window.PNECLocale.t('Delete this FAQ entry?'))) return;
   adminDeleteFaq(id).then(() => { admToast('FAQ entry deleted.', 'success'); admLoadFaq(); })
-    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Could not delete the FAQ entry.'), 'error'));
 }
 
 // ── Media ─────────────────────────────────────────────────────────────────────
@@ -791,30 +792,34 @@ function admLoadMedia() {
   const tbody = document.getElementById('media-tbody');
   tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
   adminFetchMedia().then(data => {
-    admMediaCache = data.items || data.media || [];
+    admMediaCache = data.posts || data.items || data.media || [];
     admRenderMedia(admMediaCache);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:#e57373;">Failed to load media.</td></tr>'; });
+  }).catch(() => { tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:#e57373;">Failed to load media.</td></tr>'; window.PNECLocale.scanStatic(tbody); });
 }
 
 function admRenderMedia(items) {
   const tbody = document.getElementById('media-tbody');
-  if (!items.length) { tbody.innerHTML = `<tr><td colspan="4"><div class="adm-empty"><div class="adm-empty-icon">🖼️</div>No media uploaded yet.</div></td></tr>`; return; }
-  tbody.innerHTML = items.map(m => `
+  if (!items.length) { tbody.innerHTML = `<tr><td colspan="4"><div class="adm-empty"><div class="adm-empty-icon">🖼️</div>No media uploaded yet.</div></td></tr>`; window.PNECLocale.scanStatic(tbody); return; }
+  tbody.innerHTML = items.map(m => {
+    const source = m.media_url || m.url;
+    const url = source?.startsWith('/static/uploads/') ? API_BASE + source : source;
+    return `
     <tr>
-      <td>${m.url ? `<img src="${escHtml(m.url)}" style="width:64px;height:48px;object-fit:cover;border-radius:6px;">` : '—'}</td>
+      <td>${url ? `<img src="${escHtml(url)}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:6px;">` : '—'}</td>
       <td><strong>${escHtml(m.title || '—')}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);">${escHtml(m.caption || '')}</span></td>
       <td style="color:var(--adm-muted);font-size:.82rem;">${m.created_at ? new Date(m.created_at).toLocaleDateString() : '—'}</td>
       <td>
         <button class="btn btn-danger btn-sm" onclick="admConfirmDeleteMedia(${m.id})">Delete</button>
       </td>
     </tr>
-  `).join('');
+  `; }).join('');
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admConfirmDeleteMedia(id) {
   if (!confirm(window.PNECLocale.t('Delete this media post? This cannot be undone.'))) return;
   adminDeleteMedia(id).then(() => { admToast('Media deleted.', 'success'); admLoadMedia(); })
-    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Could not delete the media post.'), 'error'));
 }
 
 // ── Settings ──────────────────────────────────────────────────────────────────

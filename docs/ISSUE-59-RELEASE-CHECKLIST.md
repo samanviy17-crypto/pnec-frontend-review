@@ -3,7 +3,7 @@
 The snapshot column is the read-only Issue #59 state. The candidate column reconciles evidence from the prior phases and this local release candidate. Technical findings and human release gates remain separate.
 
 
-Phase 9D reconciliation records 75 implemented and locally verified, 6 awaiting editorial review, 26 awaiting stakeholder approval, 5 awaiting physical-device testing, 5 awaiting production operator verification, 1 deployment-dependent and 1 technically incomplete. [Phase 9D evidence](ISSUE-59-PHASE-9D.md)
+Phase 9E reconciliation records 75 implemented and locally verified, 6 awaiting editorial review, 26 awaiting stakeholder approval, 5 awaiting physical-device testing, 5 awaiting production operator verification, 1 deployment-dependent and 1 technically incomplete. [Phase 9E evidence](ISSUE-59-PHASE-9E.md)
 
 ## Website Design & User Experience
 
@@ -64,7 +64,7 @@ Phase 9D reconciliation records 75 implemented and locally verified, 6 awaiting 
 | Add Korean. | Open | **Implemented but awaiting editorial review.** Phase 7 catalog and browser coverage verify audited Korean content. Safety drafts and native review remain. |
 | Add Arabic. | Open | **Implemented but awaiting editorial review.** Phase 7 catalog and browser coverage verify audited Arabic content and RTL. Safety drafts and native review remain. |
 | Add Mandarin Chinese. | Open | **Implemented but awaiting editorial review.** Phase 7 catalog and browser coverage verify audited Mandarin content. Safety drafts and native review remain. |
-| Translate navigation, buttons, forms, settings, and interface messages. | Open | **Incomplete technical implementation.** Phase 9D verifies the native file-switch and lint dialogs, selected provider failures, and Calendar and weekly-tip mutations in six locales. The matrix records remaining interaction gaps. [Inventory](ISSUE-59-ADMIN-LOCALIZATION.md) |
+| Translate navigation, buttons, forms, settings, and interface messages. | Open | **Incomplete technical implementation.** Phase 9D verifies the native file-switch and lint dialogs, selected provider failures, and Calendar and weekly-tip mutations in six locales. Phase 9E adds legacy deletion and AI result and quota coverage. The matrix records remaining interaction gaps. [Inventory](ISSUE-59-ADMIN-LOCALIZATION.md) |
 | Support right-to-left layouts for Arabic. | Open | **Implemented and locally verified.** The three-engine route matrix and 40-route localization scans verified desktop, tablet and mobile RTL. Physical-device and assistive-technology checks remain. |
 | Expand available audio-reader languages and voices. | Open | **Awaiting physical-device testing.** Phase 5 verifies per-language selection, reload and reset. Physical-device voice availability remains open. |
 | Allow users to select available browser voices for the active language | Checked | **Implemented and locally verified.** Verified previously — see Issue #59 evidence |

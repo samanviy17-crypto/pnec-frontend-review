@@ -1479,7 +1479,7 @@ function pnecAdminToken() {
   var THINKING_STAGES = [
     'Reading the current page…',
     'Analyzing the change request…',
-    'Selecting the best prompt format for ',
+    'admin.ai.selectFormat',
     'Composing the engineered prompt…',
     'Embedding the page HTML…',
     'Adding PNEC brand constraints…',
@@ -1493,12 +1493,10 @@ function pnecAdminToken() {
     var i = 0;
     function tick() {
       var s = THINKING_STAGES[i % THINKING_STAGES.length];
-      // The "Selecting the best prompt format for …" stage gets the
-      // target AI name interpolated for that one cycle.
-      if (s.endsWith('for ')) s += targetLabel + '…';
       stagesEl.style.opacity = '0';
       setTimeout(function() {
-        stagesEl.textContent = s;
+        window.PNECLocale.text(stagesEl, s, s === 'admin.ai.selectFormat' ? 'Selecting a format for {provider}…' : s,
+          {provider: targetLabel});
         stagesEl.style.opacity = '1';
       }, 180);
       i++;
@@ -1539,7 +1537,7 @@ function pnecAdminToken() {
 
     // Lock the form + show the loading animation
     $('ae-ai-generate').disabled = true;
-    $('ae-ai-generate').textContent = 'Engineering…';
+    window.PNECLocale.text($('ae-ai-generate'), 'Engineering…');
     $('ae-ai-result').classList.remove('is-visible');
     startThinking(targetLabel);
 
@@ -1586,7 +1584,7 @@ function pnecAdminToken() {
         // cooldown — that path manages the button itself.
         if (!$('ae-ai-generate').dataset.cooldown) {
           $('ae-ai-generate').disabled = false;
-          $('ae-ai-generate').textContent = '⚡ Engineer prompt';
+          window.PNECLocale.text($('ae-ai-generate'), '⚡ Engineer prompt');
         }
       });
   }
@@ -1600,7 +1598,7 @@ function pnecAdminToken() {
     stopThinking();
     if (!$('ae-ai-generate').dataset.cooldown) {
       $('ae-ai-generate').disabled = false;
-      $('ae-ai-generate').textContent = '⚡ Engineer prompt';
+      window.PNECLocale.text($('ae-ai-generate'), '⚡ Engineer prompt');
     }
   });
 
@@ -1834,16 +1832,16 @@ function pnecAdminToken() {
     btn.dataset.cooldown = '1';
     btn.disabled = true;
     var remaining = seconds;
-    btn.textContent = 'Cooldown · ' + remaining + 's';
+    window.PNECLocale.text(btn, 'admin.ai.cooldown', 'Retry in {seconds} s', () => ({seconds: remaining.toLocaleString(document.documentElement.lang)}));
     var t = setInterval(function() {
       remaining -= 1;
       if (remaining <= 0) {
         clearInterval(t);
         delete btn.dataset.cooldown;
         btn.disabled = false;
-        btn.textContent = '⚡ Engineer prompt';
+        window.PNECLocale.text(btn, '⚡ Engineer prompt');
       } else {
-        btn.textContent = 'Cooldown · ' + remaining + 's';
+        window.PNECLocale.text(btn, 'admin.ai.cooldown', 'Retry in {seconds} s', () => ({seconds: remaining.toLocaleString(document.documentElement.lang)}));
       }
     }, 1000);
   }
@@ -1859,36 +1857,35 @@ function pnecAdminToken() {
     $('ae-ai-output').dataset.forTargetAi = j.target_ai || '';
     // Hide any stale hint that was visible from a prior generation
     $('ae-ai-stale-hint').hidden = true;
-    $('ae-ai-result-title').textContent = 'Engineered prompt for ' + (j.target_ai_label || 'the target AI');
-    var kb = j.page_bytes ? (' · ' + Math.round(j.page_bytes / 1024) + ' KB of page HTML embedded') : '';
-    $('ae-ai-result-meta').textContent = 'Ready to paste' + kb;
+    const locale = window.PNECLocale;
+    locale.text($('ae-ai-result-title'), 'admin.ai.result', 'Prompt for {provider}', {provider: j.target_ai_label || 'AI'});
+    if (j.page_bytes) {
+      locale.text($('ae-ai-result-meta'), 'admin.ai.resultSize', 'Ready to paste · {size} KB of HTML included',
+        () => ({size: Math.round(j.page_bytes / 1024).toLocaleString(document.documentElement.lang)}));
+    } else {
+      locale.text($('ae-ai-result-meta'), 'Ready to paste');
+    }
 
     // Combo "Copy & open <target>" button
     var comboBtn = $('ae-ai-copy-and-open');
     var shortLabel = (j.target_ai_label || 'AI').replace(/\s*\(.*$/, '');
     comboBtn.dataset.targetUrl = j.target_ai_url || 'https://claude.ai';
     comboBtn.dataset.targetLabel = shortLabel;
-    comboBtn.innerHTML = '📋→ Copy &amp; open ' + esc(shortLabel);
+    locale.text(comboBtn, 'admin.ai.copyOpen', 'Copy and open {provider}', {provider: shortLabel});
 
     // Step-by-step list
     var stepsEl = $('ae-ai-steps');
     stepsEl.innerHTML = '';
-    var steps = (j.steps && j.steps.length) ? j.steps : [
-      'Open the target AI in a new tab.',
-      'Click "Copy prompt" below.',
-      'Paste the prompt into the AI and wait for the response.',
-      'Copy the response (just the HTML) back into this editor, replacing existing content.',
-      'Click Preview to verify, then Publish.',
+    const steps = [
+      "Open the AI in a new tab and copy the prompt.",
+      "Paste the prompt into the AI. It includes the current page HTML.",
+      "Copy the complete HTML returned by the AI.",
+      "Paste the response below, preview it, then apply it to the editor.",
+      "Review the editor source before publishing to GitHub.",
     ];
-    steps.forEach(function(s, idx) {
-      var li = document.createElement('li');
-      // Bold the action verb at the start (first word up to a colon
-      // or the first dash) — purely visual sugar.
-      var m = s.match(/^([A-Z][^:]{0,18}?)(:.*)$/);
-      if (m) { li.innerHTML = '<strong>' + esc(m[1]) + '</strong>' + esc(m[2]); }
-      else   { li.textContent = s; }
-      stepsEl.appendChild(li);
-    });
+    for (const step of steps) {
+      locale.text(stepsEl.appendChild(document.createElement('li')), step);
+    }
 
     // Mark the current target on the switch-target row + show it
     var switchWrap = $('ae-ai-switch-target-wrap');

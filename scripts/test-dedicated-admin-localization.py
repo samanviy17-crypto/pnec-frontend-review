@@ -148,10 +148,41 @@ def exercise_editor(page, catalog, original):
     timeout = 'The service took too long to respond. Try again.'
     assert not catalog or 'admin.editor.providerTimeout' in catalog
     expect(page.locator('#ae-history-pane')).to_have_text(catalog.get('admin.editor.providerTimeout', timeout))
+    ai_code = None
+
+    def ai_provider(route):
+        assert route.request.method == 'POST'
+        assert route.request.post_data_json['description'] == 'Synthetic editor request'
+        if ai_code:
+            return route.fulfill(status=502, headers=headers, json={'error': ai_code})
+        return route.fulfill(headers=headers, json={
+            'ok': True, 'prompt': 'Synthetic generated prompt', 'target_ai': 'claude',
+            'target_ai_label': 'Claude', 'page_path': 'pages/checklist.html', 'page_bytes': 1024,
+        })
+
+    page.route('**/api/admin/ai/prompt-engineer', ai_provider)
+    page.locator('#ae-ai-open').click()
+    page.locator('#ae-ai-path').fill('pages/checklist.html')
+    page.locator('#ae-ai-description').fill('Synthetic editor request')
+    page.locator('#ae-ai-generate').click()
+    expect(page.locator('#ae-ai-output')).to_have_value('Synthetic generated prompt')
+    prompt_result = catalog.get('admin.ai.result', 'Prompt for {provider}')
+    expect(page.locator('#ae-ai-result-title')).to_have_text(prompt_result.replace('{provider}', 'Claude'))
+    step = 'Open the AI in a new tab and copy the prompt.'
+    assert not catalog or step in catalog
+    expect(page.locator('#ae-ai-steps li')).to_have_count(5)
+    expect(page.locator('#ae-ai-steps li').first).to_have_text(catalog.get(step, step))
+    ai_code = 'GROQ_RATE_LIMITED'
+    button = page.locator('#ae-ai-generate')
+    button.click()
+    expect(button).to_be_disabled()
+    expect(button).to_have_attribute('data-cooldown', '1')
+    message = catalog.get('admin.editor.providerQuota', 'The AI provider limited requests. Wait briefly and try again.')
+    expect(page.locator('#ae-toast')).to_have_text(message)
     connected = False
     page.reload(wait_until='networkidle')
     expect(page.locator('#ae-health-msg')).to_have_text(localized('GitHub is unavailable. Contact a site administrator.'))
-    return ['source filtering', 'draft edit', 'switch discard confirmation', 'diff', 'populated history', 'restore confirmation cancel', 'restore failure', 'restore success', 'confirmation cancel', 'publish lint confirmation', 'provider timeout feedback', 'provider unavailable']
+    return ['source filtering', 'draft edit', 'switch discard confirmation', 'diff', 'populated history', 'restore confirmation cancel', 'restore failure', 'restore success', 'confirmation cancel', 'publish lint confirmation', 'provider timeout feedback', 'AI result and rate-limit cooldown', 'provider unavailable']
 
 
 def exercise_secondary_tools(page, tool, catalog):
@@ -427,8 +458,57 @@ def exercise_admin_hub(page, catalog):
     deleted = 'Alert deleted.'
     expect(page.locator('#adm-toast')).to_have_text(catalog.get(deleted, deleted))
     assert not alerts
+    for tab, plural, name_key, confirm_key, not_found, missing_message, success in (
+        ('faq', 'faqs', 'question', 'Delete this FAQ entry?', 'FAQ_ENTRY_NOT_FOUND',
+         'This FAQ entry no longer exists.', 'FAQ entry deleted.'),
+        ('media', 'posts', 'title', 'Delete this media post? This cannot be undone.', 'MEDIA_POST_NOT_FOUND',
+         'This media post no longer exists.', 'Media deleted.'),
+    ):
+        entries = [{'id': 901, name_key: 'Synthetic target'}, {'id': 902, name_key: 'Synthetic neighbor'}]
+        attempts = []
+        reject = True
+
+        def content_api(route):
+            if route.request.method == 'DELETE':
+                assert urlsplit(route.request.url).path.endswith('/901')
+                attempts.append(901)
+                if reject:
+                    return route.fulfill(status=404, headers=headers, json={'code': not_found})
+                entries.pop(0)
+                return route.fulfill(status=204, headers=headers)
+            return route.fulfill(headers=headers, json={plural: entries})
+
+        matcher = re.compile(rf'/api/{tab}(?:[/?]|$)')
+        page.route(matcher, content_api)
+        page.locator(f'[data-tab="{tab}"]').click()
+        table = page.locator(f'#{tab}-tbody')
+        target = table.get_by_role('row').filter(has_text='Synthetic target').locator('button')
+        dismissed = []
+
+        def cancel_delete(dialog):
+            dismissed.append(dialog.message)
+            dialog.dismiss()
+
+        page.once('dialog', cancel_delete)
+        target.click()
+        assert dismissed == [catalog.get(confirm_key, confirm_key)]
+        assert not attempts
+        page.once('dialog', lambda dialog: dialog.accept())
+        target.click()
+        assert not catalog or missing_message in catalog
+        expect(page.locator('#adm-toast')).to_have_text(catalog.get(missing_message, missing_message))
+        reject = False
+        page.once('dialog', lambda dialog: dialog.accept())
+        target.click()
+        assert not catalog or success in catalog
+        expect(page.locator('#adm-toast')).to_have_text(catalog.get(success, success))
+        expect(table).to_contain_text('Synthetic neighbor')
+        expect(target).to_have_count(0)
+        assert attempts == [901, 901]
+        page.unroute_all(behavior='wait')
+
     page.unroute_all(behavior='wait')
-    return ['populated users', 'role form and update', 'alert form validation', 'alert submission', 'alert deletion confirmation and result']
+    return ['populated users', 'role form and update', 'alert form validation', 'alert submission', 'alert deletion confirmation and result', 'FAQ and media deletion cancel, 404, success']
 
 
 def exercise_events_and_tips(page, catalog, language):

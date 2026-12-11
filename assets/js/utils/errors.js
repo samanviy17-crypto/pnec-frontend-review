@@ -103,6 +103,8 @@ function validateResponse(response) {
 
 // Only recognized identifiers and status classes select text for the user interface.
 const requestErrorCopy = Object.freeze({
+  FAQ_ENTRY_NOT_FOUND: 'This FAQ entry no longer exists.',
+  MEDIA_POST_NOT_FOUND: 'This media post no longer exists.',
   RESET_LINK_INVALID: 'This reset link is invalid or expired. Request a new link.',
   INVALID_CREDENTIALS: 'Incorrect email or password. Please try again.',
   DUPLICATE_EMAIL: 'An account with that email already exists.',
