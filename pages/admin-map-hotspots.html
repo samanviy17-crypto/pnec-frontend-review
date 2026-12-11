@@ -215,7 +215,7 @@ function pnecAdminToken() {
         fileSha = (res.j && (res.j.file_sha || res.j.sha || res.j.content_sha)) || fileSha;
         initialData = JSON.parse(JSON.stringify(data));
         markClean();
-        toast('Saved. Live after next build (~1–2 min).');
+        toast('Saved. Changes will be visible after the next site build.');
       })
       .catch(function(e){
         saveBtn.disabled = false; revBtn.disabled = false;

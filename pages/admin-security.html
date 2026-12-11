@@ -68,10 +68,12 @@ function relTime(iso) {
   if (!iso) return '';
   const t = new Date(iso).getTime();
   const diff = Date.now() - t;
-  if (diff < 60_000) return 'just now';
-  if (diff < 3_600_000) return Math.floor(diff / 60_000) + 'm ago';
-  if (diff < 86_400_000) return Math.floor(diff / 3_600_000) + 'h ago';
-  return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const locale = document.documentElement.lang;
+  const relative = new Intl.RelativeTimeFormat(locale, {numeric: 'auto'});
+  if (Math.abs(diff) < 60_000) return relative.format(0, 'second');
+  if (Math.abs(diff) < 3_600_000) return relative.format(-Math.trunc(diff / 60_000), 'minute');
+  if (Math.abs(diff) < 86_400_000) return relative.format(-Math.trunc(diff / 3_600_000), 'hour');
+  return new Date(t).toLocaleString(locale, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
 }
 const KIND_LABEL = {
   login_success:  'Sign-in success',
@@ -124,6 +126,8 @@ async function render() {
   const s7  = summary.last_7d || {};
   const topKinds = s7.top_kinds || [];
   const maxKind = topKinds.length ? topKinds[0][1] : 1;
+  const minutes = new Intl.NumberFormat(document.documentElement.lang,
+    {style: 'unit', unit: 'minute'});
 
   root.innerHTML = `
     <header class="as-head">
@@ -192,7 +196,7 @@ async function render() {
               ${lockouts.map(l => `
                 <div class="as-lockout">
                   <span class="as-lockout-email" translate="no">${escapeHtml(l.email)}</span>
-                  <span class="as-lockout-time">${Math.ceil(l.unlock_in_sec / 60)} min</span>
+                  <span class="as-lockout-time">${escapeHtml(minutes.format(Math.ceil(l.unlock_in_sec / 60)))}</span>
                   <button class="as-btn as-btn-primary" data-unlock="${escapeHtml(l.email)}" style="font-size:0.78rem; padding:6px 11px;">Unlock</button>
                 </div>
               `).join('')}
@@ -222,7 +226,9 @@ async function render() {
   document.querySelectorAll('[data-unlock]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const email = btn.dataset.unlock;
-      if (!confirm(`Unlock ${email}?\n\nThis clears the lockout immediately and resets the failed-attempt counter.`)) return;
+      const confirmation = window.PNECLocale.t('admin.security.unlockConfirmation',
+        'Unlock {email}? This clears the lockout immediately and resets the failed-attempt counter.', {email});
+      if (!confirm(confirmation)) return;
       btn.disabled = true; btn.textContent = '…';
       try {
         const r = await fetch(apiBase() + '/api/security/unlock', {

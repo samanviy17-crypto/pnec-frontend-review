@@ -34,3 +34,9 @@ The 55 previously recorded Live Theme Editor fallbacks were addressed with catal
 | Admin hub | Synthetic user detail and role editor, role update, announcement validation | Coordinator workflow, event and announcement mutations and notifications, weekly tip management across all locales |
 
 The pre-change browser string inventory, tool interaction checklist and source candidates are in the local Phase 9B evidence directory. Counts from the captured states do not establish complete localization for every interaction. Provider names, file paths, authored text, neighborhood names and account identifiers retain their source form. The public fallback allowlist and emergency translation drafts were preserved.
+
+## Phase 9C
+
+[Phase 9C evidence](ISSUE-59-PHASE-9C.md) adds localized native Restore, map reset, unlock and announcement deletion confirmations. Interactive fixtures cover canceling and submitting Restore, simulated accepted and rejected restores, successful offline navigation and hotspot saves, map export, unlocking a synthetic account, and announcement creation and deletion.
+
+Open branches include volunteer refresh recovery with details expanded, complete upload outcomes and tooltips, hotspot marker warnings, map drag repositioning, navigation conflict and removal feedback, editor unsaved-change prompts and AI/provider states, unlock failure and lockout summary labels, analytics local-data interactions, and full coordinator, event, announcement and weekly-tip workflows in all six locales.

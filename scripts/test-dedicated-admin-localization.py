@@ -45,11 +45,17 @@ def exercise_editor(page, catalog, original):
         return catalog.get(key, key)
 
     connected = True
+    restore_allowed = False
+    restores = []
     origin = f'{urlsplit(base).scheme}://{urlsplit(base).netloc}'
     headers = {'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true'}
 
     def offline_provider(route):
         operation = urlsplit(route.request.url).path.rsplit('/', 1)[-1]
+        if operation == 'rollback' and route.request.method == 'POST':
+            restores.append(route.request.post_data_json)
+            return route.fulfill(status=200 if restore_allowed else 503, headers=headers,
+                                 json={'ok': restore_allowed, 'commit_sha': 'restored'})
         payloads = {
             'health': {'auth': {'ok': True}, 'github': {'ok': connected, 'full_name': 'synthetic/site'},
                        'groq': {'ok': False}},
@@ -77,15 +83,40 @@ def exercise_editor(page, catalog, original):
     expect(page.locator('#ae-diff-pre')).to_contain_text('Synthetic editor draft')
     page.locator('.ae-editor-tab[data-tab="history"]').click()
     expect(page.locator('.ae-history-msg')).to_have_text('Synthetic history entry')
+    restore_dialogs = []
+
+    def cancel_restore(dialog):
+        assert dialog.type == 'confirm'
+        restore_dialogs.append(dialog.message)
+        dialog.dismiss()
+
+    page.once('dialog', cancel_restore)
+    page.locator('.ae-history-row [data-action="restore"]').click()
+    confirmation = catalog.get('admin.editor.restoreConfirmation',
+        'Restore “{page}” to commit {commit}? This creates a new commit on main and preserves existing history.')
+    title = page.locator('#ae-editor-title').inner_text()
+    assert restore_dialogs == [confirmation.replace('{page}', title).replace('{commit}', 'fixture')]
+    assert not restores
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.locator('.ae-history-row [data-action="restore"]').click()
+    expect(page.locator('#ae-toast')).to_have_text(localized('Could not restore the revision. Try again.'))
+    assert restores[-1]['sha'] == 'fixture'
     page.locator('.ae-editor-tab[data-tab="source"]').click()
     page.locator('#ae-publish').click()
     expect(page.locator('#ae-publish-dlg')).to_be_visible()
     page.locator('#ae-pub-cancel').click()
     expect(page.locator('#ae-publish-dlg')).to_be_hidden()
+    page.locator('#ae-source').fill(original)
+    page.locator('.ae-editor-tab[data-tab="history"]').click()
+    restore_allowed = True
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.locator('.ae-history-row [data-action="restore"]').click()
+    expect(page.locator('#ae-toast')).to_contain_text(localized('Revision restored. Reloading file…'))
+    assert len(restores) == 2
     connected = False
     page.reload(wait_until='networkidle')
     expect(page.locator('#ae-health-msg')).to_have_text(localized('GitHub is unavailable. Contact a site administrator.'))
-    return ['source filtering', 'draft edit', 'diff', 'populated history', 'confirmation cancel', 'provider unavailable']
+    return ['source filtering', 'draft edit', 'diff', 'populated history', 'restore confirmation cancel', 'restore failure', 'restore success', 'confirmation cancel', 'provider unavailable']
 
 
 def exercise_secondary_tools(page, tool, catalog):
@@ -98,12 +129,13 @@ def exercise_secondary_tools(page, tool, catalog):
             'neighborhoods': [{'id': 9, 'name': 'Synthetic area', 'number': 9, 'x': 0.3, 'y': 0.4,
                                'polygon': [[0.3, 0.4], [0.31, 0.4], [0.3, 0.41]]}]})
         writes = []
+        allow_save = False
         def offline_editor(route):
             operation = urlsplit(route.request.url).path.rsplit('/', 1)[-1]
             if route.request.method == 'POST':
                 assert operation == 'file'
                 writes.append(route.request.post_data_json)
-                return route.fulfill(status=503, headers=headers, json={'ok': False})
+                return route.fulfill(status=200 if allow_save else 503, headers=headers, json={'ok': allow_save, 'file_sha': 'saved-fixture'})
             payload = {'health': {'auth': {'ok': True}},
                        'file': {'ok': True, 'content': initial, 'sha': 'fixture'},
                        'pages': {'ok': True, 'pages': []}}
@@ -148,8 +180,18 @@ def exercise_secondary_tools(page, tool, catalog):
         page.once('dialog', discard)
         page.locator(f'#{prefix}-revert').click()
         assert dialogs == [catalog.get(confirmation, confirmation)]
+        allow_save = True
+        if is_nav:
+            page.locator('#title-0').fill('Synthetic saved')
+        else:
+            page.locator('#amh-list li').first.click()
+            page.locator('#amh-card-reset').click()
+        page.locator(f'#{prefix}-save').click()
+        saved = 'Saved. Changes will be visible after the next site build.'
+        expect(page.locator(f'#{prefix}-toast')).to_have_text(catalog.get(saved, saved))
+        assert len(writes) == 2
         return (['edit', 'validation', 'reorder'] if is_nav else ['drag marker', 'coordinate feedback']) + [
-            'offline write error', 'discard confirmation']
+            'offline write error', 'discard confirmation', 'offline save success']
     if tool == 'admin-map-align':
         neighborhood = page.locator('#ama-quick-name')
         expect(neighborhood).not_to_be_empty()
@@ -162,7 +204,22 @@ def exercise_secondary_tools(page, tool, catalog):
         expect(page.locator('#ama-quick-done')).to_have_text('1')
         page.locator('[data-mode="drag"]').click()
         expect(page.locator('#ama-list li.is-aligned')).to_have_count(1)
-        return ['keyboard next and previous', 'pointer alignment', 'drag mode']
+        with page.expect_download() as export:
+            page.locator('#ama-export').click()
+        assert json.loads(Path(export.value.path()).read_text())['neighborhoods']
+        expect(page.locator('#ama-toast')).to_contain_text('poway-neighborhoods.json')
+        confirmation = 'Reset all alignments to the loaded baseline? Your current changes will be lost.'
+        dialogs = []
+
+        def accept_reset(dialog):
+            dialogs.append(dialog.message)
+            dialog.accept()
+
+        page.once('dialog', accept_reset)
+        page.locator('#ama-reset').click()
+        assert dialogs == [catalog.get(confirmation, confirmation)]
+        expect(page.locator('#ama-list li.is-aligned')).to_have_count(0)
+        return ['keyboard next and previous', 'pointer alignment', 'drag mode', 'export', 'reset confirmation']
     if tool == 'admin-chatbot-analytics':
         populated = True
         def analytics(route):
@@ -173,6 +230,9 @@ def exercise_secondary_tools(page, tool, catalog):
         page.reload(wait_until='networkidle')
         expect(page.locator('.aa-bar-label')).to_have_text('Synthetic topic')
         expect(page.locator('.aa-hour-cell')).to_have_count(24)
+        one = page.evaluate("new Intl.NumberFormat(document.documentElement.lang).format(1)")
+        hour = catalog.get('admin.analytics.hourMessages', 'Messages: {count}')
+        expect(page.locator('.aa-hour-cell').last).to_have_attribute('title', hour.replace('{count}', one))
         with page.expect_download() as export:
             page.locator('#aa-export-data').click()
         assert json.loads(Path(export.value.path()).read_text())['totalMsgs'] == 2
@@ -183,12 +243,20 @@ def exercise_secondary_tools(page, tool, catalog):
         return ['populated charts', 'local export', 'refresh', 'provider failure and empty fallback']
     if tool == 'admin-security':
         available = True
+        locked = True
+        email = 'synthetic-lockout@example.test'
         def security(route):
+            nonlocal locked
             operation = urlsplit(route.request.url).path.rsplit('/', 1)[-1]
-            responses = {'summary': {'last_7d': {'total_events': 1}},
+            if operation == 'unlock':
+                assert route.request.post_data_json == {'email': email}
+                locked = False
+                return route.fulfill(headers=headers, json={'ok': True})
+            lockouts = [{'email': email, 'unlock_in_sec': 120}] if locked else []
+            responses = {'summary': {'last_7d': {'total_events': 1}, 'currently_locked': lockouts},
                          'events': {'events': [{'kind': 'login_failed', 'severity': 'warning',
                                                'detail': 'Synthetic security event'}]},
-                         'lockouts': {'lockouts': []}}
+                         'lockouts': {'lockouts': lockouts}}
             return route.fulfill(status=200 if available else 503, headers=headers,
                                  json=responses.get(operation, {}) if available else {})
         page.route('**/api/security/**', security)
@@ -199,11 +267,23 @@ def exercise_secondary_tools(page, tool, catalog):
         expect(page.locator('.as-events .as-empty')).to_contain_text(catalog.get(empty, empty))
         page.locator('#as-filter-q').fill('synthetic')
         expect(page.locator('.as-event-detail')).to_have_text('Synthetic security event')
+        dialogs = []
+
+        def confirm_unlock(dialog):
+            dialogs.append(dialog.message)
+            dialog.accept()
+
+        page.once('dialog', confirm_unlock)
+        page.locator('[data-unlock]').click()
+        template = catalog.get('admin.security.unlockConfirmation',
+            'Unlock {email}? This clears the lockout immediately and resets the failed-attempt counter.')
+        assert dialogs == [template.replace('{email}', email)]
+        expect(page.locator('[data-unlock]')).to_have_count(0)
         available = False
         page.locator('#as-refresh-btn').click()
         error = 'Could not load the security dashboard.'
         expect(page.locator('.as-not-admin h2')).to_have_text(catalog.get(error, error))
-        return ['populated details', 'search', 'empty results', 'API failure']
+        return ['populated details', 'search', 'empty results', 'unlock confirmation', 'unlock success', 'API failure']
     return []
 
 
@@ -218,6 +298,20 @@ def exercise_admin_hub(page, catalog):
             fixture_user['role'] = route.request.post_data_json['role']
             return route.fulfill(headers=headers, json={'user': fixture_user})
         return route.fulfill(headers=headers, json={'users': [fixture_user]})
+    alerts = []
+
+    def announcement_api(route):
+        method = route.request.method
+        if method == 'POST':
+            alerts.append({'id': 901, **route.request.post_data_json})
+            return route.fulfill(status=201, headers=headers, json={'announcement': alerts[0]})
+        if method == 'DELETE':
+            assert route.request.url.endswith('/901')
+            alerts.clear()
+            return route.fulfill(headers=headers, json={'ok': True})
+        return route.fulfill(headers=headers, json={'announcements': alerts})
+
+    page.route('**/api/announcements**', announcement_api)
     page.route('**/api/admin/users**', role_api)
     page.goto(base + 'pages/admin.html', wait_until='networkidle')
     page.locator('[data-tab="users"]').click()
@@ -235,8 +329,26 @@ def exercise_admin_hub(page, catalog):
     page.locator('#alert-save-btn').click()
     validation = 'Message is required.'
     expect(page.locator('#adm-toast')).to_have_text(catalog.get(validation, validation))
+    page.locator('#alert-message').fill('Synthetic alert')
+    page.locator('#alert-save-btn').click()
+    posted = 'Alert posted!'
+    expect(page.locator('#adm-toast')).to_have_text(catalog.get(posted, posted))
+    expect(page.locator('#alerts-tbody')).to_contain_text('Synthetic alert')
+    dialogs = []
+
+    def confirm_delete(dialog):
+        dialogs.append(dialog.message)
+        dialog.accept()
+
+    page.once('dialog', confirm_delete)
+    page.locator('#alerts-tbody .btn-danger').click()
+    confirmation = 'Delete this alert? It will disappear from the site immediately.'
+    assert dialogs == [catalog.get(confirmation, confirmation)]
+    deleted = 'Alert deleted.'
+    expect(page.locator('#adm-toast')).to_have_text(catalog.get(deleted, deleted))
+    assert not alerts
     page.unroute_all(behavior='wait')
-    return ['populated users', 'role form and update', 'alert form validation']
+    return ['populated users', 'role form and update', 'alert form validation', 'alert submission', 'alert deletion confirmation and result']
 
 
 def configure(context, account, language):
@@ -253,6 +365,17 @@ with sync_playwright() as play:
     browser = play.chromium.launch()
     for language in ('en', 'es', 'hi', 'ko', 'ar', 'zh'):
         catalog = {} if language == 'en' else json.loads((source / '_data' / f'pnec_{language}.json').read_text())
+        if args.editor_fixtures and language != 'en':
+            required = {
+                'admin.editor.restoreConfirmation', 'Revision restored. Reloading file…',
+                'Could not restore the revision. Try again.',
+                'Reset all alignments to the loaded baseline? Your current changes will be lost.',
+                'admin.security.unlockConfirmation', 'admin.analytics.hourMessages',
+                'Saved. Changes will be visible after the next site build.',
+                'Delete this alert? It will disappear from the site immediately.',
+                'Alert posted!', 'Alert deleted.',
+            }
+            assert required <= catalog.keys(), (language, sorted(required - catalog.keys()))
         context = browser.new_context(reduced_motion='reduce')
         configure(context, accounts['admin'], language)
         page = context.new_page()

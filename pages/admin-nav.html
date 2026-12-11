@@ -360,7 +360,7 @@ function pnecAdminToken() {
         fileSha = (res.j && (res.j.file_sha || res.j.sha || res.j.content_sha)) || fileSha;
         initialItems = deepClone(items);
         markClean();
-        toast('Saved. Live on the site after the next Jekyll build.');
+        toast('Saved. Changes will be visible after the next site build.');
       })
       .catch(function (e) {
         saveBtn.disabled = false;

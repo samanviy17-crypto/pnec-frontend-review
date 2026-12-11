@@ -598,7 +598,7 @@ function admToggleAlert(id, newActive) {
 }
 
 function admConfirmDeleteAlert(id) {
-  if (!confirm('Delete this alert? It will disappear from the site immediately.')) return;
+  if (!confirm(window.PNECLocale.t('Delete this alert? It will disappear from the site immediately.'))) return;
   adminDeleteAnnouncement(id).then(() => { admToast('Alert deleted.', 'success'); admLoadAlerts(); })
     .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }

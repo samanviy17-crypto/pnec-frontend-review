@@ -146,6 +146,12 @@ function render(d, isServer) {
     : '—';
 
   const maxHour = d.hours ? Math.max(...d.hours, 1) : 1;
+  const language = document.documentElement.lang;
+  const number = new Intl.NumberFormat(language);
+  const percent = new Intl.NumberFormat(language, {style: 'percent'});
+  function label(key, english, values) {
+    return escapeHtml(window.PNECLocale.t(key, english, values));
+  }
 
   root.innerHTML = `
     <header class="aa-head">
@@ -162,16 +168,16 @@ function render(d, isServer) {
       <div class="aa-stat">
         <div class="aa-stat-label">Conversations</div>
         <div class="aa-stat-value">${d.totalConvos || 0}</div>
-        <div class="aa-stat-trend">${d.totalConvos === 1 ? '1 thread' : (d.totalConvos || 0) + ' threads'}</div>
+        <div class="aa-stat-trend">${label('admin.analytics.threads', 'Threads: {count}', {count: number.format(d.totalConvos || 0)})}</div>
       </div>
       <div class="aa-stat">
         <div class="aa-stat-label">Messages</div>
         <div class="aa-stat-value">${d.totalMsgs || 0}</div>
-        <div class="aa-stat-trend">${d.userMsgs || 0} from users · ${d.botMsgs || 0} from bot</div>
+        <div class="aa-stat-trend">${label('admin.analytics.messages', 'From users: {users} · From bot: {bot}', {users: number.format(d.userMsgs || 0), bot: number.format(d.botMsgs || 0)})}</div>
       </div>
       <div class="aa-stat">
         <div class="aa-stat-label">Avg response</div>
-        <div class="aa-stat-value">${d.avgRespChars || 0}<span style="font-size:.78rem;color:#5a6975;font-weight:600;"> chars</span></div>
+        <div class="aa-stat-value">${label('admin.editor.characters', '{count} chars', {count: number.format(d.avgRespChars || 0)})}</div>
         <div class="aa-stat-trend">Across all assistant messages</div>
       </div>
       <div class="aa-stat">
@@ -183,7 +189,7 @@ function render(d, isServer) {
 
     <div class="aa-row">
       <div class="aa-card">
-        <h2>Top topics <span class="aa-card-sub">${topicEntries.length} clusters</span></h2>
+        <h2>Top topics <span class="aa-card-sub">${label('admin.analytics.clusters', 'Topic groups: {count}', {count: number.format(topicEntries.length)})}</span></h2>
         ${topicEntries.length ? topicEntries.map(([t, n]) => `
           <div class="aa-bar-row">
             <span class="aa-bar-label" translate="no">${escapeHtml(t)}</span>
@@ -193,7 +199,7 @@ function render(d, isServer) {
       </div>
 
       <div class="aa-card">
-        <h2>Feedback <span class="aa-card-sub">${totalFb} ratings</span></h2>
+        <h2>Feedback <span class="aa-card-sub">${label('admin.analytics.ratings', 'Ratings: {count}', {count: number.format(totalFb)})}</span></h2>
         <div class="aa-feedback">
           <div class="aa-feedback-cell up">
             <div class="v">${d.fbUp || 0}</div>
@@ -204,7 +210,7 @@ function render(d, isServer) {
             <div class="l">Not helpful</div>
           </div>
         </div>
-        ${totalFb ? `<div class="aa-stat-trend ${upPct >= 70 ? 'is-good' : (upPct >= 40 ? '' : 'is-warn')}" style="text-align:center;">${upPct}% positive overall</div>` : '<p class="aa-stat-trend">No ratings yet.</p>'}
+        ${totalFb ? `<div class="aa-stat-trend ${upPct >= 70 ? 'is-good' : (upPct >= 40 ? '' : 'is-warn')}" style="text-align:center;">${label('admin.analytics.positive', 'Positive ratings: {percent}', {percent: percent.format(upPct / 100)})}</div>` : '<p class="aa-stat-trend">No ratings yet.</p>'}
 
         ${(d.recentDown && d.recentDown.length) ? `
           <h2 style="margin-top:18px;">Recent not-helpful</h2>
@@ -223,7 +229,7 @@ function render(d, isServer) {
       <div class="aa-hour-grid">
         ${(d.hours || []).map(n => {
           const h = Math.round(100 * n / maxHour);
-          return `<div class="aa-hour-cell" title="${n} messages"><span class="fill" style="height:${h}%"></span></div>`;
+          return `<div class="aa-hour-cell" title="${label('admin.analytics.hourMessages', 'Messages: {count}', {count: number.format(n)})}"><span class="fill" style="height:${h}%"></span></div>`;
         }).join('')}
       </div>
       <div class="aa-hour-axis">

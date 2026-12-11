@@ -175,10 +175,10 @@ function pnecAdminToken() {
     el._t = setTimeout(function() { el.classList.remove('is-visible'); }, (opts && opts.ms) || 4500);
   }
 
-  function setStatus(state, label) {
+  function setStatus(state, label, english = label, values = {}) {
     var el = $('ab-status');
     el.className = 'ab-status-pill is-' + state;
-    window.PNECLocale.text(el, label);
+    window.PNECLocale.text(el, label, english, values);
   }
 
   function apiHeaders(extra) {
@@ -396,7 +396,9 @@ function pnecAdminToken() {
   // ─── Live counter ─────────────────────────────────────────────
   $('ab-content').addEventListener('input', updateCounter);
   function updateCounter() {
-    $('ab-counter').textContent = ($('ab-content').value || '').length.toLocaleString() + ' chars';
+    window.PNECLocale.text($('ab-counter'), 'admin.editor.characters', '{count} chars', () => ({
+      count: $('ab-content').value.length.toLocaleString(document.documentElement.lang)
+    }));
   }
 
   // ─── Toolbar ──────────────────────────────────────────────────
@@ -471,7 +473,7 @@ function pnecAdminToken() {
       var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       var repoPath = 'assets/images/uploads/' + stamp + '_' + safe;
 
-      setStatus('saving', 'Uploading ' + safe + '…');
+      setStatus('saving', 'admin.upload.progress', 'Uploading {file}…', {file: safe});
       fetch(API_BASE + '/api/admin/publish/upload', {
         method: 'POST',
         headers: apiHeaders({ 'Content-Type': 'application/json' }),

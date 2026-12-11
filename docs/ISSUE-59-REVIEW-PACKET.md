@@ -1,5 +1,7 @@
 # Issue #59 approval packet
 
+The [Phase 9C report](ISSUE-59-PHASE-9C.md) records the localized native dialogs and offline interaction coverage. Dedicated admin localization remains a technical release item.
+
 The [Phase 9B verification](ISSUE-59-PHASE-9B.md) provides the completed positive authorization matrix and expanded six-language interaction evidence. Dedicated localization remains a technical item. The redacted Events Portfolio owner report remains private and local.
 
 The release candidate keeps the existing navigation categories, URLs, and access boundaries. These decisions remain with their owners. Screenshots and logs live in the sibling `pnec-rc-evidence` directory.

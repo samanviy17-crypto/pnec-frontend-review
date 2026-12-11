@@ -422,10 +422,10 @@ function pnecAdminToken() {
     el._t = setTimeout(function() { el.classList.remove('is-visible'); }, (opts && opts.ms) || 4500);
   }
 
-  function setStatus(state, label) {
+  function setStatus(state, label, english = label, values = {}) {
     var el = $('ae-status');
     el.className = 'ae-status-pill is-' + state;
-    window.PNECLocale.text(el, label);
+    window.PNECLocale.text(el, label, english, values);
   }
   function setDirty(d) {
     dirty = d;
@@ -1115,7 +1115,10 @@ function pnecAdminToken() {
 
   function rollbackTo(sha) {
     if (!current) return;
-    if (!confirm('Restore "' + current.label + '" to commit ' + sha.slice(0, 7) + '? This creates a NEW commit on main; it does not rewrite history.')) return;
+    const confirmation = window.PNECLocale.t('admin.editor.restoreConfirmation',
+      'Restore “{page}” to commit {commit}? This creates a new commit on main and preserves existing history.',
+      {page: window.PNECLocale.t(current.label), commit: sha.slice(0, 7)});
+    if (!confirm(confirmation)) return;
     setStatus('publishing', 'Rolling back…');
     fetch(API_BASE + '/api/admin/publish/rollback', {
       method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }),
@@ -1123,12 +1126,12 @@ function pnecAdminToken() {
     }).then(function(r) { return r.json().then(function(j) { return {ok:r.ok,status:r.status,j:j}; }); })
       .then(function(res) {
         if (!res.ok || !res.j.ok) throw new Error(humanizeError(res.j, res.status, 'rollback'));
-        toast('Rolled back to <a href="' + esc(res.j.html_url || '#') + '" target="_blank" rel="noopener">' + esc((res.j.commit_sha || '').slice(0, 7)) + '</a>. Reloading file…');
+        toast(esc(window.PNECLocale.t('Revision restored. Reloading file…')) + ' <a href="' + esc(res.j.html_url || '#') + '" target="_blank" rel="noopener">' + esc((res.j.commit_sha || '').slice(0, 7)) + '</a>');
         selectPage(current);
       })
       .catch(function(err) {
         setStatus('error', 'Rollback failed');
-        toast(esc(String(err.message || err)), { error: true, ms: 8000 });
+        toast(esc(window.PNECLocale.t('Could not restore the revision. Try again.')), { error: true, ms: 8000 });
       });
   }
 
@@ -2031,8 +2034,8 @@ function pnecAdminToken() {
       var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       var repoPath = 'assets/images/uploads/' + stamp + '_' + safeName;
 
-      setStatus('publishing', 'Uploading ' + safeName + '…');
-      toast('Uploading <code>' + esc(safeName) + '</code>… (' + Math.round(file.size / 1024) + ' KB)', { ms: 3000 });
+      setStatus('publishing', 'admin.upload.progress', 'Uploading {file}…', {file: safeName});
+      toast(esc(window.PNECLocale.t('admin.upload.progress', 'Uploading {file}…', {file: safeName})), {ms: 3000});
 
       fetch(API_BASE + '/api/admin/publish/upload', {
         method: 'POST',
@@ -2061,8 +2064,8 @@ function pnecAdminToken() {
           setStatus(dirty ? 'dirty' : 'saved', dirty ? 'Unsaved changes' : 'Synced');
         })
         .catch(function(err) {
-          setStatus('error', 'Upload failed');
-          toast(esc(String(err.message || err)), { error: true, ms: 9000 });
+          setStatus('error', 'Upload failed.');
+          toast(esc(window.PNECLocale.t('Upload failed.')), { error: true, ms: 9000 });
         });
     };
     reader.onerror = function() { toast('Could not read the file.', { error: true }); };
