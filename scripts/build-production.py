@@ -9,7 +9,9 @@ from urllib.request import Request,urlopen
 
 FRONTEND='https://powaynec.opencodingsociety.com'
 API='https://powaynec-api.opencodingsociety.com'
-SCHEMA='0003_events_calendar'
+# The workflow checks out the approved release or rollback before running this
+# script. Each revision must accept only its own backend readiness contract.
+SCHEMA='0006_events_weekly_content'
 root=Path(__file__).resolve().parents[1]
 def verify_live_api():
     # Standard TLS only; exact single CORS headers, no credentials or writes.
