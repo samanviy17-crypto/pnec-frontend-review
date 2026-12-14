@@ -97,7 +97,7 @@ function adminFetchSiteConfig() {
 }
 
 function adminUpdateConfigEntry(key, value) {
-  return _admFetch(`${API_BASE}/api/site-config/${key}`, {
+  return _admFetch(`${API_BASE}/api/site-config/${encodeURIComponent(key)}`, {
     method: 'PATCH',
     body: JSON.stringify({ value }),
   });
@@ -141,6 +141,11 @@ function adminDeleteMedia(id) {
 function adminFetchBlogPosts() {
   return _admFetch(`${API_BASE}/api/blog?all=1`)
     .then(d => d.posts || []);
+}
+
+function adminFetchBlogPost(slug) {
+  return _admFetch(`${API_BASE}/api/blog/${encodeURIComponent(slug)}`)
+    .then(data => data.post);
 }
 
 function adminCreateBlogPost(data) {

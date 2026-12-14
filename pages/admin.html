@@ -137,7 +137,7 @@ use_poway_live_styles: false
                target="_blank" rel="noopener"
                class="btn btn-ghost"
                style="text-decoration:none;"
-               title="Drag each neighborhood's hotspot to its correct position. Saves directly to GitHub (requires admin key + Flask backend).">
+               title="Move each neighborhood hotspot and save its coordinates.">
                🗺️ Map hotspot editor (saves to backend) ↗
             </a>
             <a href="{{ '/pages/admin-chatbot-analytics.html' | relative_url }}"
@@ -317,25 +317,25 @@ use_poway_live_styles: false
     <h3 id="event-modal-title">New Event</h3>
     <input type="hidden" id="event-modal-id">
     <div class="adm-form-group">
-      <label>Title *</label>
+      <label for="event-title">Title *</label>
       <input id="event-title" class="adm-input" placeholder="e.g. Community Preparedness Drill">
     </div>
     <div class="adm-form-row">
       <div class="adm-form-group">
-        <label>Date &amp; Time *</label>
+        <label for="event-date">Date &amp; Time *</label>
         <input id="event-date" class="adm-input" type="datetime-local">
       </div>
       <div class="adm-form-group">
-        <label>Location</label>
+        <label for="event-location">Location</label>
         <input id="event-location" class="adm-input" placeholder="e.g. Poway Community Park">
       </div>
     </div>
     <div class="adm-form-group">
-      <label>Description</label>
+      <label for="event-description">Description</label>
       <textarea id="event-description" class="adm-textarea" placeholder="What is this event about?"></textarea>
     </div>
     <div class="adm-form-group">
-      <label>Image URL (optional)</label>
+      <label for="event-image">Image URL (optional)</label>
       <input id="event-image" class="adm-input" placeholder="https://…">
     </div>
     <div class="adm-modal-footer">
@@ -351,12 +351,12 @@ use_poway_live_styles: false
     <h3 id="alert-modal-title">New Alert</h3>
     <input type="hidden" id="alert-modal-id">
     <div class="adm-form-group">
-      <label>Message *</label>
-      <textarea id="alert-message" class="adm-textarea" placeholder="e.g. ⚠️ Fire evacuation Zone A is in effect. Residents should evacuate immediately."></textarea>
+      <label for="alert-message">Message *</label>
+      <textarea id="alert-message" class="adm-textarea" placeholder="e.g. The community meeting has moved to the library."></textarea>
     </div>
     <div class="adm-form-row">
       <div class="adm-form-group">
-        <label>Alert Level</label>
+        <label for="alert-level">Alert Level</label>
         <select id="alert-level" class="adm-select">
           <option value="info">ℹ️ Info — General notice</option>
           <option value="warning">⚠️ Warning — Elevated concern</option>
@@ -364,7 +364,7 @@ use_poway_live_styles: false
         </select>
       </div>
       <div class="adm-form-group">
-        <label>Expires At (optional)</label>
+        <label for="alert-expires">Expires At (optional)</label>
         <input id="alert-expires" class="adm-input" type="datetime-local">
       </div>
     </div>
@@ -386,7 +386,7 @@ use_poway_live_styles: false
     <input type="hidden" id="role-modal-user-id">
     <p id="role-modal-desc" style="color:var(--adm-muted);font-size:.9rem;margin:0 0 16px;"></p>
     <div class="adm-form-group">
-      <label>New Role</label>
+      <label for="role-modal-select">New Role</label>
       <select id="role-modal-select" class="adm-select">
         <option value="resident">Resident — standard community member</option>
         <option value="coordinator">Coordinator — can create events &amp; upload media</option>
@@ -407,25 +407,26 @@ use_poway_live_styles: false
     <h3 id="blog-modal-title">New Post</h3>
     <input type="hidden" id="blog-modal-id">
     <div class="adm-form-group">
-      <label>Title *</label>
+      <label for="blog-title">Title *</label>
       <input id="blog-title" class="adm-input" placeholder="e.g. Preparing for Wildfire Season">
     </div>
     <div class="adm-form-row">
       <div class="adm-form-group">
-        <label>Slug (URL path) — auto-generated if blank</label>
+        <label for="blog-slug">Slug (URL path) — auto-generated if blank</label>
         <input id="blog-slug" class="adm-input" placeholder="preparing-for-wildfire-season">
       </div>
       <div class="adm-form-group">
-        <label>Cover Image URL (optional)</label>
+        <label for="blog-cover">Cover Image URL (optional)</label>
         <input id="blog-cover" class="adm-input" placeholder="https://…">
       </div>
     </div>
     <div class="adm-form-group">
-      <label>Excerpt (short summary shown in listings)</label>
+      <label for="blog-excerpt">Excerpt (short summary shown in listings)</label>
       <input id="blog-excerpt" class="adm-input" placeholder="A brief summary displayed on the blog listing page…">
     </div>
     <div class="adm-form-group">
-      <label>Content (HTML supported)</label>
+      <label for="blog-content">Content (HTML supported)</label>
+      <div id="blog-content-status" aria-live="polite"></div>
       <textarea id="blog-content" class="adm-textarea" style="min-height:240px;" placeholder="Write your post content here. You can use HTML tags like &lt;p&gt;, &lt;h2&gt;, &lt;strong&gt;, &lt;ul&gt;, &lt;img&gt;, etc."></textarea>
     </div>
     <div class="adm-form-group" style="flex-direction:row;align-items:center;gap:8px;">
@@ -579,7 +580,7 @@ function admRenderAlerts(alerts) {
   tbody.innerHTML = alerts.map(a => `
     <tr>
       <td style="max-width:320px;" translate="no">${escHtml(a.message)}</td>
-      <td><span class="chip chip-${admAlertLevels.has(a.level) ? a.level : 'unknown'}">${escHtml(window.PNECLocale.t(admAlertLevels.get(a.level) || 'Unknown'))}</span></td>
+      <td><span class="chip chip-${admAlertLevels.has(a.level) ? a.level : 'unknown'}" data-i18n="${admAlertLevels.get(a.level) || 'Unknown'}">${admAlertLevels.get(a.level) || 'Unknown'}</span></td>
       <td><span class="chip ${a.is_active ? 'chip-active' : 'chip-inactive'}">${a.is_active ? 'Active' : 'Off'}</span></td>
       <td style="color:var(--adm-muted);font-size:.82rem;">${a.expires_at ? formatDate(a.expires_at) : '—'}</td>
       <td style="white-space:nowrap;">
@@ -665,9 +666,9 @@ function admRenderEvents(events) {
   if (!events.length) { tbody.innerHTML = `<tr><td colspan="4"><div class="adm-empty"><div class="adm-empty-icon">📅</div>No events yet. Create your first one!</div></td></tr>`; window.PNECLocale.scanStatic(tbody); return; }
   tbody.innerHTML = events.map(e => `
     <tr>
-      <td><strong>${escHtml(e.title)}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);">${escHtml(e.description || '').slice(0,80)}${(e.description||'').length>80?'…':''}</span></td>
+      <td><strong translate="no">${escHtml(e.title)}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);" translate="no">${escHtml(e.description || '').slice(0,80)}${(e.description||'').length>80?'…':''}</span></td>
       <td style="white-space:nowrap;color:var(--adm-muted);font-size:.85rem;">${formatDate(e.start_datetime || e.date, true)}</td>
-      <td style="color:var(--adm-muted);font-size:.85rem;">${escHtml(e.location || '—')}</td>
+      <td style="color:var(--adm-muted);font-size:.85rem;" translate="no">${escHtml(e.location || '—')}</td>
       <td style="white-space:nowrap;">
         <button class="btn btn-ghost btn-sm" onclick="admEditEvent(${e.id})">Edit</button>
         <button class="btn btn-danger btn-sm" onclick="admConfirmDeleteEvent(${e.id})">Delete</button>
@@ -753,7 +754,7 @@ function admRenderUsers(users) {
     <tr>
       <td><strong translate="no">${escHtml(u.display_name)}</strong></td>
       <td translate="no" style="color:var(--adm-muted);font-size:.85rem;">${escHtml(u.email)}</td>
-      <td><span class="chip chip-${admRoleLabels.has(u.role) ? u.role : 'unknown'}">${escHtml(admRoleText(u.role))}</span></td>
+      <td><span class="chip chip-${admRoleLabels.has(u.role) ? u.role : 'unknown'}" translate="no">${escHtml(admRoleText(u.role))}</span></td>
       <td><span class="chip ${u.is_active ? 'chip-active' : 'chip-inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
       <td style="color:var(--adm-muted);font-size:.82rem;">${u.created_at ? new Date(u.created_at).toLocaleDateString(document.documentElement.lang) : '—'}</td>
       <td style="white-space:nowrap;">
@@ -817,8 +818,8 @@ function admRenderFaq(faqs) {
   if (!faqs.length) { tbody.innerHTML = `<tr><td colspan="3"><div class="adm-empty"><div class="adm-empty-icon">❓</div>No FAQ entries yet.</div></td></tr>`; window.PNECLocale.scanStatic(tbody); return; }
   tbody.innerHTML = faqs.map(f => `
     <tr>
-      <td style="max-width:240px;"><strong>${escHtml(f.question || f.query || '')}</strong></td>
-      <td style="max-width:320px;color:var(--adm-muted);font-size:.85rem;">${escHtml((f.answer || '').slice(0,120))}${(f.answer||'').length>120?'…':''}</td>
+      <td style="max-width:240px;"><strong translate="no">${escHtml(f.question || f.query || '')}</strong></td>
+      <td style="max-width:320px;color:var(--adm-muted);font-size:.85rem;" translate="no">${escHtml((f.answer || '').slice(0,120))}${(f.answer||'').length>120?'…':''}</td>
       <td>
         <button class="btn btn-danger btn-sm" onclick="admConfirmDeleteFaq(${f.id})">Delete</button>
       </td>
@@ -853,7 +854,7 @@ function admRenderMedia(items) {
     return `
     <tr>
       <td>${url ? `<img src="${escHtml(url)}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:6px;">` : '—'}</td>
-      <td><strong>${escHtml(m.title || '—')}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);">${escHtml(m.caption || '')}</span></td>
+      <td><strong translate="no">${escHtml(m.title || '—')}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);" translate="no">${escHtml(m.caption || '')}</span></td>
       <td style="color:var(--adm-muted);font-size:.82rem;">${m.created_at ? formatDate(m.created_at) : '—'}</td>
       <td>
         <button class="btn btn-danger btn-sm" onclick="admConfirmDeleteMedia(${m.id})">Delete</button>
@@ -889,30 +890,51 @@ function admRenderSettings(entries) {
   const byGroup = Object.create(null);
   entries.forEach(e => { (byGroup[e.group] = byGroup[e.group] || []).push(e); });
 
-  const groupLabels = { contact: 'Contact Information', social: 'Social Media Links', content: 'Site Text & Content', org: 'Organization Details' };
+  const groupLabels = {
+    navbar: 'Navigation Bar', footer: 'Site Footer', contact: 'Contact Information',
+    social: 'Social Media Links', content: 'Site Text & Content', org: 'Organization Details',
+    page_home: 'Homepage', page_about: 'About Page', page_programs: 'Programs Page',
+    images: 'Banner Images', theme: 'Theme',
+  };
+  const locale = window.PNECLocale;
+  container.replaceChildren();
 
-  container.innerHTML = Object.entries(byGroup).map(([group, items]) => `
-    <div class="adm-panel" style="margin-bottom:20px;">
-      <div class="adm-panel-head"><h3>${groupLabels[group] || group}</h3></div>
-      <div class="adm-panel-body">
-        ${items.map(e => `
-          <div class="adm-config-row" id="cfg-row-${e.key}">
-            <div class="adm-config-label">
-              <strong>${escHtml(e.label)}</strong>
-              ${e.description ? `<span>${escHtml(e.description)}</span>` : ''}
-            </div>
-            <div class="adm-config-input">
-              <input class="adm-input" id="cfg-${e.key}" value="${escHtml(e.value)}" placeholder="—">
-            </div>
-            <div class="adm-config-save">
-              <button class="btn btn-primary btn-sm" onclick="admSaveConfigEntry('${e.key}')">Save</button>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
-  window.PNECLocale.scanStatic(container);
+  Object.entries(byGroup).forEach(([group, items]) => {
+    const panel = document.createElement('div');
+    panel.className = 'adm-panel';
+    panel.style.marginBottom = '20px';
+    panel.innerHTML = '<div class="adm-panel-head"><h3></h3></div><div class="adm-panel-body"></div>';
+    locale.text(panel.querySelector('h3'), Object.hasOwn(groupLabels, group) ? groupLabels[group] : group);
+    const body = panel.querySelector('.adm-panel-body');
+
+    items.forEach(entry => {
+      const row = document.createElement('div');
+      row.className = 'adm-config-row';
+      row.id = `cfg-row-${entry.key}`;
+      row.innerHTML = `
+        <div class="adm-config-label"><label><strong></strong></label></div>
+        <div class="adm-config-input"><input class="adm-input" placeholder="—"></div>
+        <div class="adm-config-save"><button type="button" class="btn btn-primary btn-sm"></button></div>`;
+      const key = `admin.config.${entry.key}`;
+      const input = row.querySelector('input');
+      input.id = `cfg-${entry.key}`;
+      input.value = entry.value ?? '';
+      row.querySelector('label').htmlFor = input.id;
+      locale.text(row.querySelector('strong'), `${key}.label`, entry.label || entry.key);
+      if (entry.description) {
+        const description = document.createElement('span');
+        description.id = `${input.id}-description`;
+        row.querySelector('.adm-config-label').append(description);
+        input.setAttribute('aria-describedby', description.id);
+        locale.text(description, `${key}.description`, entry.description);
+      }
+      const button = row.querySelector('button');
+      locale.text(button, 'Save');
+      button.addEventListener('click', () => admSaveConfigEntry(entry.key));
+      body.append(row);
+    });
+    container.append(panel);
+  });
 }
 
 function admSaveConfigEntry(key) {
@@ -927,6 +949,7 @@ function admSaveConfigEntry(key) {
 // ── Blog ──────────────────────────────────────────────────────────────────────
 
 let admBlogCache = [];
+let admBlogLoadVersion = 0;
 
 function admLoadBlog() {
   const tbody = document.getElementById('blog-tbody');
@@ -947,11 +970,11 @@ function admRenderBlog(posts) {
   tbody.innerHTML = posts.map(p => `
     <tr>
       <td>
-        <strong>${escHtml(p.title)}</strong>
-        ${p.excerpt ? `<br><span style="font-size:.8rem;color:var(--adm-muted);">${escHtml(p.excerpt.slice(0,90))}${p.excerpt.length>90?'…':''}</span>` : ''}
+        <strong translate="no">${escHtml(p.title)}</strong>
+        ${p.excerpt ? `<br><span style="font-size:.8rem;color:var(--adm-muted);" translate="no">${escHtml(p.excerpt.slice(0,90))}${p.excerpt.length>90?'…':''}</span>` : ''}
       </td>
       <td><span class="chip ${p.published ? 'chip-active' : 'chip-inactive'}">${p.published ? 'Published' : 'Draft'}</span></td>
-      <td style="color:var(--adm-muted);font-size:.85rem;">${escHtml(p.author_name || '—')}</td>
+      <td style="color:var(--adm-muted);font-size:.85rem;" translate="no">${escHtml(p.author_name || '—')}</td>
       <td style="color:var(--adm-muted);font-size:.82rem;">${formatDate(p.created_at)}</td>
       <td style="white-space:nowrap;">
         <button class="btn btn-ghost btn-sm" onclick="admEditBlogPost(${p.id})">Edit</button>
@@ -964,6 +987,11 @@ function admRenderBlog(posts) {
 }
 
 function admOpenBlogModal(existingId) {
+  const version = ++admBlogLoadVersion;
+  const modal = document.getElementById('blog-modal');
+  const content = document.getElementById('blog-content');
+  const save = document.getElementById('blog-save-btn');
+  save.disabled = content.disabled = Boolean(existingId);
   window.PNECLocale.text(document.getElementById('blog-modal-title'), existingId ? 'Edit Post' : 'New Post');
   document.getElementById('blog-modal-id').value    = existingId || '';
   document.getElementById('blog-title').value       = '';
@@ -982,14 +1010,25 @@ function admOpenBlogModal(existingId) {
       document.getElementById('blog-cover').value       = p.cover_image_url || '';
       document.getElementById('blog-excerpt').value     = p.excerpt || '';
       document.getElementById('blog-published').checked = p.published;
-      // fetch full content for edit
-      fetch(`${API_BASE}/api/blog/${p.slug}`, { credentials: 'include' })
-        .then(r => r.ok ? r.json() : null)
-        .then(d => { if (d?.post) document.getElementById('blog-content').value = d.post.content || ''; })
-        .catch(() => {});
+      const load = () => {
+        admLoadNotice(document.getElementById('blog-content-status'), 'Loading…');
+        adminFetchBlogPost(p.slug).then(post => {
+          if (version !== admBlogLoadVersion || !modal.classList.contains('open')) return;
+          content.value = post.content || '';
+          save.disabled = content.disabled = false;
+          document.getElementById('blog-content-status').replaceChildren();
+        }).catch(() => {
+          if (version !== admBlogLoadVersion || !modal.classList.contains('open')) return;
+          admLoadNotice(document.getElementById('blog-content-status'),
+            'Could not load this tool. Reload to try again.', load);
+        });
+      };
+      load();
     }
+  } else {
+    document.getElementById('blog-content-status').replaceChildren();
   }
-  document.getElementById('blog-modal').classList.add('open');
+  modal.classList.add('open');
 }
 
 function admEditBlogPost(id) { admOpenBlogModal(id); }
@@ -1014,13 +1053,18 @@ function admSaveBlogPost() {
     published:       document.getElementById('blog-published').checked,
   };
 
+  const version = admBlogLoadVersion;
   const call = id ? adminUpdateBlogPost(parseInt(id), payload) : adminCreateBlogPost(payload);
   call.then(() => {
-    admCloseModal('blog-modal');
+    if (version === admBlogLoadVersion) admCloseModal('blog-modal');
     admToast(id ? 'Post updated.' : 'Post created!', 'success');
     admLoadBlog();
   }).catch(e => admToast(requestErrorKey(e, 'Failed to save post.'), 'error'))
-    .finally(() => { btn.disabled = false; window.PNECLocale.text(btn, id ? 'Update Post' : 'Save Post'); });
+    .finally(() => {
+      if (version !== admBlogLoadVersion) return;
+      btn.disabled = false;
+      window.PNECLocale.text(btn, id ? 'Update Post' : 'Save Post');
+    });
 }
 
 function admToggleBlogPublish(id, publish) {

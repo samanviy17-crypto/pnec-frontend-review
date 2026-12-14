@@ -769,8 +769,17 @@ def exercise_admin_hub(page, catalog):
     origin = f'{urlsplit(base).scheme}://{urlsplit(base).netloc}'
     headers = {'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true'}
     deny_role = True
+    deny_deactivation = True
+    deactivations = []
+    deny_toggle = True
     def role_api(route):
         if route.request.method == 'PATCH':
+            if route.request.url.endswith('/910/deactivate'):
+                deactivations.append(910)
+                if deny_deactivation:
+                    return route.fulfill(status=403, headers=headers, json={'message': 'private fixture detail'})
+                fixture_user['is_active'] = False
+                return route.fulfill(headers=headers, json={'user': fixture_user})
             assert route.request.url.endswith('/910/role')
             if deny_role:
                 return route.fulfill(status=403, headers=headers, json={'message': 'private fixture detail'})
@@ -786,7 +795,10 @@ def exercise_admin_hub(page, catalog):
             return route.fulfill(status=201, headers=headers, json={'announcement': alerts[0]})
         if method == 'PATCH':
             assert route.request.url.endswith('/901')
-            alerts[0].update(route.request.post_data_json)
+            data = route.request.post_data_json
+            if set(data) == {'is_active'} and deny_toggle:
+                return route.fulfill(status=403, headers=headers, json={'message': 'private fixture detail'})
+            alerts[0].update(data)
             return route.fulfill(headers=headers, json={'announcement': alerts[0]})
         if method == 'DELETE':
             assert route.request.url.endswith('/901')
@@ -813,6 +825,32 @@ def exercise_admin_hub(page, catalog):
     expected = 'Role updated.'
     expect(page.locator('#adm-toast')).to_have_text(catalog.get(expected, expected))
     assert fixture_user['role'] == 'coordinator'
+
+    def confirmation_click(button, message, accept):
+        dialogs = []
+        def handle(dialog):
+            assert dialog.type == 'confirm'
+            dialogs.append(dialog.message)
+            dialog.accept() if accept else dialog.dismiss()
+        page.once('dialog', handle)
+        button.click()
+        assert not catalog or message in catalog
+        assert dialogs == [catalog.get(message, message)]
+
+    deactivate = page.locator('#users-tbody .btn-danger')
+    question = 'Deactivate this user? They will no longer be able to log in.'
+    confirmation_click(deactivate, question, False)
+    assert fixture_user['is_active'] and not deactivations
+    confirmation_click(deactivate, question, True)
+    expect(page.locator('#adm-toast')).to_have_text(catalog.get(key, key))
+    assert fixture_user['is_active']
+    deny_deactivation = False
+    confirmation_click(deactivate, question, True)
+    key = 'User deactivated.'
+    assert not catalog or key in catalog
+    expect(page.locator('#adm-toast')).to_have_text(catalog.get(key, key))
+    expect(deactivate).to_have_count(0)
+    assert not fixture_user['is_active'] and deactivations == [910, 910]
     page.locator('[data-tab="alerts"]').click()
     page.locator('#adm-new-alert-btn').click()
     page.locator('#alert-save-btn').click()
@@ -829,6 +867,21 @@ def exercise_admin_hub(page, catalog):
     page.locator('#alert-save-btn').click()
     expect(page.locator('#adm-toast')).to_have_text(catalog.get('Alert updated.', 'Alert updated.'))
     assert alerts[0]['message'] == 'Edited synthetic alert'
+    toggle = page.locator('#alerts-tbody button[onclick^="admToggleAlert"]')
+    initial_active = alerts[0]['is_active']
+    toggle.click()
+    permission = 'You do not have permission to do this.'
+    expect(page.locator('#adm-toast')).to_have_text(catalog.get(permission, permission))
+    assert alerts[0]['is_active'] == initial_active
+    deny_toggle = False
+    for state in (not initial_active, initial_active):
+        action = 'Activate' if state else 'Deactivate'
+        expect(toggle).to_have_text(catalog.get(action, action))
+        toggle.click()
+        key = 'Alert activated.' if state else 'Alert deactivated.'
+        assert not catalog or key in catalog
+        expect(page.locator('#adm-toast')).to_have_text(catalog.get(key, key))
+        assert alerts[0]['is_active'] == state
     dialogs = []
 
     def confirm_delete(dialog):
@@ -947,7 +1000,190 @@ def exercise_admin_hub(page, catalog):
         page.unroute_all(behavior='wait')
 
     page.unroute_all(behavior='wait')
-    return ['populated users', 'role form and update', 'alert form validation', 'alert submission and update', 'legacy events validation, permission denial, create, edit and delete', 'alert deletion confirmation and result', 'FAQ and media deletion cancel, 404, success']
+    return ['populated users', 'role form and update', 'user deactivation cancellation, denial and success', 'alert form validation', 'alert submission and update', 'alert activation and deactivation denial and recovery', 'legacy events validation, permission denial, create, edit and delete', 'alert deletion confirmation and result', 'FAQ and media deletion cancel, 404, success']
+
+
+def exercise_settings_and_blog(page, catalog, language):
+    origin = f'{urlsplit(base).scheme}://{urlsplit(base).netloc}'
+    headers = {'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true'}
+    toast = page.locator('#adm-toast')
+    forbidden = 'You do not have permission to do this.'
+    invalid = 'Please check your information and try again.'
+    unavailable = 'The PNEC backend is unavailable or returned a server error. Please retry shortly.'
+    load_error = 'Could not load this tool. Reload to try again.'
+
+    def copy(key, english=None):
+        return catalog[key] if catalog else english or key
+
+    def notice(message):
+        expect(toast).to_have_text(copy(message))
+
+    # Use the backend's entire metadata roster, supplying only synthetic setting values.
+    response = page.request.get(api + '/api/site-config')
+    assert response.ok
+    metadata = response.json()['meta']
+    assert metadata
+    settings = {key: {'key': key, **entry, 'value': f'Synthetic {key}'} for key, entry in metadata.items()}
+    unrelated = settings['brand_tagline']['value']
+    pending_status = 403
+    settings_writes = []
+
+    def settings_api(route):
+        if route.request.method == 'PATCH':
+            assert urlsplit(route.request.url).path.endswith('/brand_name')
+            payload = route.request.post_data_json
+            settings_writes.append(payload)
+            if pending_status != 200:
+                return route.fulfill(status=pending_status, headers=headers, json={'detail': 'private fixture detail'})
+            settings['brand_name'].update(payload)
+        return route.fulfill(headers=headers, json={'entries': list(settings.values())})
+
+    page.route('**/api/site-config**', settings_api)
+    page.goto(base + 'pages/admin.html', wait_until='networkidle')
+    expect(page.locator('html')).to_have_attribute('dir', 'rtl' if language == 'ar' else 'ltr')
+    expect(page.locator('#tab-overview h2')).to_have_text(copy('Dashboard Overview'))
+    expect(page.locator('[data-tab="users"]')).to_have_accessible_name(copy('Users'))
+    expect(page.locator('[data-tab="blog"]')).to_have_accessible_name(copy('Blog'))
+    page.locator('[data-tab="settings"]').click()
+    panels = page.locator('#adm-settings-panels')
+    expect(panels.locator('.adm-config-row')).to_have_count(len(metadata))
+    for key, fields in metadata.items():
+        label = copy(f'admin.config.{key}.label', fields['label'])
+        description = copy(f'admin.config.{key}.description', fields['description'])
+        row = panels.locator(f'#cfg-row-{key}')
+        expect(row.get_by_role('textbox')).to_have_accessible_name(label)
+        expect(row.get_by_role('textbox')).to_have_accessible_description(description)
+        expect(row.get_by_role('textbox')).to_have_value(f'Synthetic {key}')
+    expect(panels.locator('[data-source-language]')).to_have_count(0)
+
+    brand = panels.locator('#cfg-row-brand_name')
+    entry = brand.get_by_role('textbox')
+    save = brand.get_by_role('button', name=copy('Save'), exact=True)
+    original = settings['brand_name']['value']
+    entry.fill('Unsaved setting')
+    page.locator('[data-tab="overview"]').click()
+    assert not settings_writes and settings['brand_name']['value'] == original
+    page.locator('[data-tab="settings"]').click()
+    for pending_status, message in ((403, forbidden), (400, invalid), (503, unavailable), (200, 'Setting saved.')):
+        entry.fill('Synthetic change')
+        save.click()
+        notice(message)
+        expect(entry).to_have_value('Synthetic change')
+        assert settings['brand_name']['value'] == ('Synthetic change' if pending_status == 200 else original)
+    assert settings['brand_tagline']['value'] == unrelated
+    assert settings_writes == [{'value': 'Synthetic change'}] * 4
+
+    posts = {}
+    writes = []
+    write_status = 403
+    post_read_status = 503
+
+    def blog_api(route):
+        method = route.request.method
+        path = urlsplit(route.request.url).path
+        if method == 'GET':
+            if path.endswith('/blog'):
+                return route.fulfill(headers=headers, json={'posts': list(posts.values())})
+            if post_read_status != 200:
+                return route.fulfill(status=post_read_status, headers=headers, json={'detail': 'private detail'})
+            return route.fulfill(headers=headers, json={'post': posts[701]})
+        writes.append(method)
+        if write_status != 200:
+            return route.fulfill(status=write_status, headers=headers, json={'detail': 'private detail'})
+        if method == 'POST':
+            posts[701] = {'id': 701, 'slug': 'synthetic-post', **route.request.post_data_json}
+        elif method == 'PATCH':
+            assert path.endswith('/701')
+            posts[701].update(route.request.post_data_json)
+        else:
+            assert method == 'DELETE' and path.endswith('/701')
+            del posts[701]
+            return route.fulfill(status=204, headers=headers)
+        return route.fulfill(headers=headers, json={'post': posts[701]})
+
+    page.route(re.compile(r'/api/blog(?:[/?]|$)'), blog_api)
+    page.locator('[data-tab="blog"]').click()
+    new_post = page.locator('#adm-new-post-btn')
+    modal = page.locator('#blog-modal')
+    submit = page.locator('#blog-save-btn')
+    content = page.locator('#blog-content')
+    new_post.click()
+    expect(page.locator('#blog-title')).to_have_accessible_name(copy('Title *'))
+    expect(content).to_have_accessible_name(copy('Content (HTML supported)'))
+    submit.click()
+    notice('Title is required.')
+    page.locator('#blog-title').fill('Synthetic test post')
+    submit.click()
+    notice('Content is required.')
+    assert not writes
+    content.fill('Original synthetic body')
+    for write_status, message in ((403, forbidden), (400, invalid), (200, 'Post created!')):
+        submit.click()
+        notice(message)
+        if write_status != 200:
+            expect(content).to_have_value('Original synthetic body')
+            assert not posts
+    expect(modal).to_be_hidden()
+    assert posts[701]['published'] is False
+    table = page.locator('#blog-tbody')
+    edit = table.get_by_role('button', name=copy('Edit'), exact=True)
+    edit.click()
+    status = page.locator('#blog-content-status')
+    expect(status.get_by_role('status')).to_have_text(copy(load_error))
+    expect(submit).to_be_disabled()
+    post_read_status = 200
+    status.get_by_role('button', name=copy('Reload these tools')).click()
+    expect(content).to_have_value('Original synthetic body')
+    expect(submit).to_be_enabled()
+    content.fill('Discarded body')
+    modal.get_by_role('button', name=copy('Cancel'), exact=True).click()
+    assert posts[701]['content'] == 'Original synthetic body'
+    edit.click()
+    expect(content).to_have_value('Original synthetic body')
+    content.fill('Revised body')
+    submit.click()
+    notice('Post updated.')
+    assert posts[701]['content'] == 'Revised body'
+
+    for active, action, message in (
+        (True, 'Publish', 'Post published.'), (False, 'Unpublish', 'Post unpublished.'),
+    ):
+        write_status = 403
+        table.get_by_role('button', name=copy(action), exact=True).click()
+        notice(forbidden)
+        assert posts[701]['published'] is not active
+        write_status = 200
+        table.get_by_role('button', name=copy(action), exact=True).click()
+        notice(message)
+        assert posts[701]['published'] is active
+
+    delete = table.get_by_role('button', name=copy('Delete'), exact=True)
+    dialogs = []
+
+    def cancel(dialog):
+        assert dialog.type == 'confirm'
+        dialogs.append(dialog.message)
+        dialog.dismiss()
+
+    page.once('dialog', cancel)
+    delete.click()
+    assert dialogs == [copy('admin.blog.deleteNamed', 'Delete “{title}”? This cannot be undone.')
+                       .replace('{title}', posts[701]['title'])]
+    assert writes.count('DELETE') == 0
+    for write_status, message in ((403, forbidden), (200, 'Post deleted.')):
+        page.once('dialog', lambda dialog: dialog.accept())
+        delete.click()
+        notice(message)
+        assert bool(posts) == (write_status != 200)
+    page.unroute_all(behavior='wait')
+    return [
+        f'{len(metadata)} backend settings labels, descriptions and accessible field names',
+        'settings cancellation and permission, validation, service failure and successful retry',
+        'legacy blog create permission, validation and successful retry',
+        'legacy blog edit load failure and recovery, cancellation, and update',
+        'legacy blog publish and unpublish denial and recovery',
+        'legacy blog delete dialog cancellation, denial and success',
+    ]
 
 
 def exercise_events_and_tips(page, catalog, language):
@@ -1313,6 +1549,8 @@ with sync_playwright() as play:
         if args.editor_fixtures:
             results.append({'language': language, 'route': 'admin',
                             'interactions': exercise_admin_hub(page, catalog), 'fallbacks': []})
+            results.append({'language': language, 'route': 'settings-and-legacy-blog',
+                            'interactions': exercise_settings_and_blog(page, catalog, language), 'fallbacks': []})
             results.append({'language': language, 'route': 'events-and-weekly',
                             'interactions': exercise_events_and_tips(page, catalog, language), 'fallbacks': []})
         context.unroute_all(behavior='wait')
