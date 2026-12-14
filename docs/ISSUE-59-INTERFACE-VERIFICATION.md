@@ -6,7 +6,7 @@ The implementation commit is `d59cf7d9a741980bebead2dd1b6faeb3c0309e24` on front
 
 The central locale catalogs cover all 54 backend settings, their descriptions, their groups and the remaining Admin Hub copy. Setting values retain their authored text. The legacy Blog editor now shows a localized reload action when the body fails to load and keeps Save disabled until the body is loaded. The Announcements toggle, user deactivation and legacy Blog writes have explicit localized fixtures. Catalog, template and event assertions are described in the [interaction matrix](ISSUE-59-ADMIN-INTERACTION-MATRIX.md).
 
-| Verification | Result | Evidence in the local `pnec-codex-completion` directory |
+| Verification | Result | Evidence in the local `pnec-release-candidate` directory |
 | --- | --- | --- |
 | Dedicated admin interactions | 78 records across English, Spanish, Hindi, Korean, Arabic RTL and Mandarin, including all 54 labels and descriptions per locale and write success, validation, permission, cancellation and recovery | `interface-admin.json` and `interface-admin.log` |
 | Real settings write against seeded SQLite | Admin success, invalid payload rejected, resident forbidden, neighboring records preserved, value restored after independent persistence check | `interface-settings-persistence.log` and `test_interface_settings_persistence.py` |
