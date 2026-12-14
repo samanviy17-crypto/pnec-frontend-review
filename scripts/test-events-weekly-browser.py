@@ -84,6 +84,18 @@ with sync_playwright() as p:
         assert params['location'] == [event['location']]
         assert params['details'][0].startswith(event['description'])
         assert params['details'][0].endswith('?event=7')
+        page.locator(f'#events-days [data-day="{future.day}"]').click()
+        calendar = page.locator('#events-calendar-title').locator('..')
+        selected = page.locator('#events-selected-day')
+        expect(selected.locator('summary').filter(has_text=event['title'])).to_be_visible()
+        left = calendar.bounding_box()
+        right = selected.bounding_box()
+        assert left is not None and right is not None
+        if width == 1440:
+            assert right['x'] >= left['x'] + left['width'] - 1 and abs(right['y'] - left['y']) < 2
+        if width == 390:
+            assert right['y'] >= left['y'] + left['height'] - 1
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.screenshot(path=args.output_dir/f'event-{width}.png')
         page.goto(base + 'pages/settings.html')
         page.locator('#site-language').select_option('ar')

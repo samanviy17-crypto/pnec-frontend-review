@@ -51,11 +51,17 @@
         {% include events-calendar-panel.html heading=month_heading.settings %}
       {% endif %}
       {% if list_heading %}
-      <section class="ocs__card" aria-labelledby="events-upcoming-title">
-        <h2 class="ocs__section-title" id="events-upcoming-title">{{ list_heading.settings.text | escape }}</h2>
-        <p id="events-upcoming-status" role="status">Loading events…</p>
-        <div id="events-list-container"></div>
-      </section>
+      <div class="ocs__stack">
+        <section class="ocs__card" aria-labelledby="events-day-title" id="events-selected-day" hidden>
+          <h3 class="ocs__section-title" id="events-day-title" aria-live="polite"></h3>
+          <div id="calendar-event-sidebar"></div>
+        </section>
+        <section class="ocs__card" aria-labelledby="events-upcoming-title">
+          <h2 class="ocs__section-title" id="events-upcoming-title">{{ list_heading.settings.text | escape }}</h2>
+          <p id="events-upcoming-status" role="status">Loading events…</p>
+          <div id="events-list-container"></div>
+        </section>
+      </div>
       {% endif %}
       {% if card %}
       {% assign card_fields = cell.blocks | where: 'id', 'b-cardfields' | first %}
