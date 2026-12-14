@@ -50,3 +50,8 @@ The [source and interaction matrix](ISSUE-59-ADMIN-INTERACTION-MATRIX.md) supers
 The [Phase 9E report](ISSUE-59-PHASE-9E.md) records the restored FAQ and media workflows, localized AI result and quota states, and remaining actions in the [interaction matrix](ISSUE-59-ADMIN-INTERACTION-MATRIX.md).
 
 The [final Phase 9 evidence](ISSUE-59-PHASE-9E.md#phase-9-completion) supersedes the historical outstanding columns above. All 12 open interaction rows have six-language evidence, including native dialogs, provider and clipboard recovery, draft/revision actions, legacy administrator forms, and scoped coordinator workflows. The matrix records the language exceptions and how each interaction was verified. The fallback allowlist and all 890 unpublished emergency translation drafts remain unchanged.
+
+
+## Final interface reconciliation
+
+The [follow-up verification](ISSUE-59-INTERFACE-VERIFICATION.md) closes the outstanding settings metadata and management write scenarios. All 54 backend-defined settings expose a label and a screen-reader description in each locale. The central catalogs now cover the remaining Admin Hub hints, form labels, menus and Blog publish controls. Six-locale fixtures verify site setting writes and failure recovery, account deactivation, alert toggling and the legacy Blog lifecycle. The historical open rows above describe earlier checkpoints. No fallback allowlist or emergency draft content changed.

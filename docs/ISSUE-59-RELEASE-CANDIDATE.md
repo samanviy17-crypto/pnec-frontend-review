@@ -2,6 +2,8 @@
 
 The [consolidated Phase 9 evidence](ISSUE-59-PHASE-9E.md#phase-9-completion) closes the dedicated administration interaction matrix and records the full local regression suite. The 119-item checklist has 76 locally verified items and 43 remaining review, device, operator and deployment items.
 
+The [final interface reconciliation](ISSUE-59-INTERFACE-VERIFICATION.md) verifies the outstanding settings metadata and Admin Hub write scenarios on the follow-up frontend. The original frontend and backend release pins remain preserved for review.
+
 The [Phase 9D source inventory](ISSUE-59-PHASE-9D.md) and [Phase 9C native-dialog evidence](ISSUE-59-PHASE-9C.md) describe the earlier checkpoints. The [current interaction matrix](ISSUE-59-ADMIN-INTERACTION-MATRIX.md) records the final six-language evidence.
 
 The [Phase 9B report](ISSUE-59-PHASE-9B.md) verifies the positive authorization matrix, fixes two CMS regressions and records the remaining localization scope.
