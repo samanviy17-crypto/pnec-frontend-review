@@ -342,6 +342,31 @@
         title.dir = body.dir = 'auto';
       }
       f.finish();
+      const preview = el('section', undefined, editor);
+      preview.hidden = true;
+      el('h3', 'Weekly tip preview', preview);
+      const content = el('div', undefined, preview);
+      const show = () => {
+        content.replaceChildren();
+        const data = new FormData(f);
+        for (const [lang, name] of [['en','English'], ...languages]) {
+          const title = data.get(lang === 'en' ? 'title' : lang + '-title').trim();
+          const body = data.get(lang === 'en' ? 'body' : lang + '-body').trim();
+          if (!title && !body) continue;
+          const article = el('article', undefined, content);
+          article.lang = lang;
+          article.dir = 'auto';
+          el('h4', name, article, false);
+          el('p', title, article, false);
+          el('p', body, article, false);
+        }
+        if (!content.childElementCount) el('p', 'Enter tip text to preview.', content);
+      };
+      button(editor, 'Preview weekly tip', () => {
+        preview.hidden = false;
+        show();
+      });
+      f.addEventListener('input', () => { if (!preview.hidden) show(); });
     }
 
     async function refresh() {

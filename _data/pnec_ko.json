@@ -1209,5 +1209,9 @@
   "Close shift": "근무 모집 마감",
   "Reopen shift": "근무 모집 다시 열기",
   "Volunteers": "자원봉사자",
-  "Applied. Review the source and refresh the preview before publishing.": "적용했습니다. 게시하기 전에 소스를 검토하고 미리보기를 새로고침하세요."
+  "Applied. Review the source and refresh the preview before publishing.": "적용했습니다. 게시하기 전에 소스를 검토하고 미리보기를 새로고침하세요.",
+  "Administration": "관리",
+  "Weekly tip preview": "주간 팁 미리보기",
+  "Enter tip text to preview.": "미리 볼 팁을 입력하세요.",
+  "Preview weekly tip": "주간 팁 미리 보기"
 }

@@ -1573,5 +1573,8 @@
   "Close shift": "Cerrar turno",
   "Reopen shift": "Reabrir turno",
   "Volunteers": "Voluntarios",
-  "Applied. Review the source and refresh the preview before publishing.": "Aplicado. Revise el código y actualice la vista previa antes de publicar."
+  "Applied. Review the source and refresh the preview before publishing.": "Aplicado. Revise el código y actualice la vista previa antes de publicar.",
+  "Weekly tip preview": "Vista previa del consejo semanal",
+  "Enter tip text to preview.": "Escribe el consejo para previsualizarlo.",
+  "Preview weekly tip": "Previsualizar consejo semanal"
 }

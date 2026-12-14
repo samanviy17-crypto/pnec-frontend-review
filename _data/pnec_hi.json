@@ -1209,5 +1209,9 @@
   "Close shift": "शिफ़्ट बंद करें",
   "Reopen shift": "शिफ़्ट फिर खोलें",
   "Volunteers": "स्वयंसेवक",
-  "Applied. Review the source and refresh the preview before publishing.": "लागू हो गया। प्रकाशित करने से पहले स्रोत जाँचें और पूर्वावलोकन रीफ़्रेश करें।"
+  "Applied. Review the source and refresh the preview before publishing.": "लागू हो गया। प्रकाशित करने से पहले स्रोत जाँचें और पूर्वावलोकन रीफ़्रेश करें।",
+  "Administration": "प्रशासन",
+  "Weekly tip preview": "साप्ताहिक सुझाव का पूर्वावलोकन",
+  "Enter tip text to preview.": "पूर्वावलोकन के लिए सुझाव लिखें।",
+  "Preview weekly tip": "साप्ताहिक सुझाव का पूर्वावलोकन करें"
 }

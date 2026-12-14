@@ -112,6 +112,14 @@ with sync_playwright() as p:
         page.locator('#pnec-language-form [type=reset]').click()
         page.goto(base + 'pages/dashboard.html')
         page.get_by_role('button', name='Edit weekly tip').click()
+        previous = len(writes)
+        page.get_by_role('button', name='Preview weekly tip').click()
+        preview = page.get_by_role('heading', name='Weekly tip preview').locator('..')
+        expect(preview.get_by_text('Fixture tip', exact=True)).to_be_visible()
+        page.locator('.pnec-preparedness-form [name=title]').fill('Unsaved preview')
+        expect(preview.get_by_text('Unsaved preview', exact=True)).to_be_visible()
+        assert len(writes) == previous
+
         page.locator('.pnec-preparedness-form [name=published]').select_option('published')
         page.locator('.pnec-preparedness-form [name=ar-title]').fill('خطة')
         page.locator('.pnec-preparedness-form [name=ar-body]').fill('راجع خطتك.')

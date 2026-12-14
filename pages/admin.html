@@ -22,35 +22,35 @@ use_poway_live_styles: false
   <div class="adm-layout">
 
     <!-- Sidebar -->
-    <nav class="adm-sidebar">
+    <nav class="adm-sidebar" aria-label="Administration">
       <div class="adm-sidebar-logo">
         <div class="adm-logo-title">PNEC Admin</div>
         <div class="adm-logo-sub">Poway NEC Control Panel</div>
       </div>
-      <div class="adm-nav-item active" data-tab="overview">
-        <span class="adm-nav-icon">📊</span> Overview
-      </div>
-      <div class="adm-nav-item" data-tab="alerts">
-        <span class="adm-nav-icon">🚨</span> Alerts &amp; Banners
-      </div>
-      <div class="adm-nav-item" data-tab="events">
-        <span class="adm-nav-icon">📅</span> Events
-      </div>
-      <div class="adm-nav-item" data-tab="users">
-        <span class="adm-nav-icon">👥</span> Users
-      </div>
-      <div class="adm-nav-item" data-tab="faq">
-        <span class="adm-nav-icon">❓</span> FAQ
-      </div>
-      <div class="adm-nav-item" data-tab="media">
-        <span class="adm-nav-icon">🖼️</span> Media / Gallery
-      </div>
-      <div class="adm-nav-item" data-tab="blog">
-        <span class="adm-nav-icon">📝</span> Blog
-      </div>
-      <div class="adm-nav-item" data-tab="settings">
-        <span class="adm-nav-icon">⚙️</span> Site Settings
-      </div>
+      <button type="button" class="adm-nav-item active" data-tab="overview" aria-controls="tab-overview" aria-current="page">
+        <span class="adm-nav-icon" aria-hidden="true">📊</span> Overview
+      </button>
+      <button type="button" class="adm-nav-item" data-tab="alerts" aria-controls="tab-alerts">
+        <span class="adm-nav-icon" aria-hidden="true">🚨</span> Alerts &amp; Banners
+      </button>
+      <button type="button" class="adm-nav-item" data-tab="events" aria-controls="tab-events">
+        <span class="adm-nav-icon" aria-hidden="true">📅</span> Events
+      </button>
+      <button type="button" class="adm-nav-item" data-tab="users" aria-controls="tab-users">
+        <span class="adm-nav-icon" aria-hidden="true">👥</span> Users
+      </button>
+      <button type="button" class="adm-nav-item" data-tab="faq" aria-controls="tab-faq">
+        <span class="adm-nav-icon" aria-hidden="true">❓</span> FAQ
+      </button>
+      <button type="button" class="adm-nav-item" data-tab="media" aria-controls="tab-media">
+        <span class="adm-nav-icon" aria-hidden="true">🖼️</span> Media / Gallery
+      </button>
+      <button type="button" class="adm-nav-item" data-tab="blog" aria-controls="tab-blog">
+        <span class="adm-nav-icon" aria-hidden="true">📝</span> Blog
+      </button>
+      <button type="button" class="adm-nav-item" data-tab="settings" aria-controls="tab-settings">
+        <span class="adm-nav-icon" aria-hidden="true">⚙️</span> Site Settings
+      </button>
       <div class="adm-sidebar-footer">
         <div class="adm-sidebar-user">
           Signed in as<br>
@@ -85,6 +85,9 @@ use_poway_live_styles: false
             <button class="btn btn-primary" onclick="admSwitchTab('events');document.getElementById('adm-new-event-btn').click()">➕ New Event</button>
             <button class="btn btn-primary" onclick="admSwitchTab('alerts');document.getElementById('adm-new-alert-btn').click()">🚨 Post Alert</button>
             <button class="btn btn-ghost" onclick="admSwitchTab('users')">👥 Manage Users</button>
+            <a class="btn btn-ghost" href="{{ '/pages/dashboard.html' | relative_url }}">Neighborhood coordination</a>
+            <a class="btn btn-ghost" href="{{ '/pages/volunteer.html' | relative_url }}">Volunteer shifts</a>
+            <a class="btn btn-ghost" href="{{ '/pages/manage-events.html' | relative_url }}">Manage events</a>
             <button class="btn btn-ghost" onclick="admSwitchTab('settings')">⚙️ Edit Site Info</button>
             <button class="btn btn-primary" onclick="admSwitchTab('blog');document.getElementById('adm-new-post-btn').click()">📝 New Blog Post</button>
             <a href="{{ '/' | relative_url }}" target="_blank" class="btn btn-ghost" style="text-decoration:none;">🌐 View Site</a>
@@ -445,8 +448,8 @@ let admConfigEntries = [];
 
 // ── Boot ─────────────────────────────────────────────────────────────────────
 
-(function boot() {
-  const u = JSON.parse(localStorage.getItem('pnec_user') || 'null');
+document.addEventListener('DOMContentLoaded', async () => {
+  const u = await fetchCurrentUser();
   if (!u || u.role !== 'admin') {
     document.getElementById('adm-gate').classList.add('visible');
     return;
@@ -457,7 +460,7 @@ let admConfigEntries = [];
 
   admLoadOverview();
   admBindNav();
-})();
+});
 
 // ── Navigation ────────────────────────────────────────────────────────────────
 
@@ -469,9 +472,14 @@ function admBindNav() {
 
 function admSwitchTab(name) {
   document.querySelectorAll('.adm-tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.adm-nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.adm-nav-item').forEach(n => {
+    n.classList.remove('active');
+    n.removeAttribute('aria-current');
+  });
   document.getElementById(`tab-${name}`)?.classList.add('active');
-  document.querySelector(`.adm-nav-item[data-tab="${name}"]`)?.classList.add('active');
+  const current = document.querySelector(`.adm-nav-item[data-tab="${name}"]`);
+  current?.classList.add('active');
+  current?.setAttribute('aria-current', 'page');
 
   const loaders = {
     overview: admLoadOverview,

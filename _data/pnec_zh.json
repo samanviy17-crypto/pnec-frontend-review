@@ -1209,5 +1209,9 @@
   "Close shift": "关闭班次",
   "Reopen shift": "重新开放班次",
   "Volunteers": "志愿者",
-  "Applied. Review the source and refresh the preview before publishing.": "已应用。发布前请检查源代码并刷新预览。"
+  "Applied. Review the source and refresh the preview before publishing.": "已应用。发布前请检查源代码并刷新预览。",
+  "Administration": "管理",
+  "Weekly tip preview": "每周提示预览",
+  "Enter tip text to preview.": "请输入提示内容以预览。",
+  "Preview weekly tip": "预览每周提示"
 }

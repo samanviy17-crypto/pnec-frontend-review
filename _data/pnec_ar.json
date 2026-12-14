@@ -1209,5 +1209,9 @@
   "Close shift": "إغلاق المناوبة",
   "Reopen shift": "إعادة فتح المناوبة",
   "Volunteers": "المتطوعون",
-  "Applied. Review the source and refresh the preview before publishing.": "تم التطبيق. راجع المصدر وحدّث المعاينة قبل النشر."
+  "Applied. Review the source and refresh the preview before publishing.": "تم التطبيق. راجع المصدر وحدّث المعاينة قبل النشر.",
+  "Administration": "الإدارة",
+  "Weekly tip preview": "معاينة النصيحة الأسبوعية",
+  "Enter tip text to preview.": "أدخل نص النصيحة لمعاينته.",
+  "Preview weekly tip": "معاينة النصيحة الأسبوعية"
 }
