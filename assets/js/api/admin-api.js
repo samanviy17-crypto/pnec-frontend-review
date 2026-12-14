@@ -166,14 +166,13 @@ function adminDeleteBlogPost(id) {
 // ─── Stats overview ──────────────────────────────────────────────────────────
 
 function adminFetchStats() {
-  const h = { credentials: 'include', headers: _admAuthHeaders() };
   return Promise.all([
-    fetch(`${API_BASE}/api/admin/users`,       h).then(r => r.ok ? r.json() : { users: [] }),
-    fetch(`${API_BASE}/api/events`,            h).then(r => r.ok ? r.json() : { events: [] }),
-    fetch(`${API_BASE}/api/faq`,               h).then(r => r.ok ? r.json() : { faqs: [] }),
-    fetch(`${API_BASE}/api/media?page=1`,      h).then(r => r.ok ? r.json() : { total: 0 }),
-    fetch(`${API_BASE}/api/announcements/all`, h).then(r => r.ok ? r.json() : { announcements: [] }),
-    fetch(`${API_BASE}/api/blog?all=1`,        h).then(r => r.ok ? r.json() : { posts: [] }),
+    _admFetch(`${API_BASE}/api/admin/users`),
+    _admFetch(`${API_BASE}/api/events`),
+    _admFetch(`${API_BASE}/api/faq`),
+    _admFetch(`${API_BASE}/api/media?page=1`),
+    _admFetch(`${API_BASE}/api/announcements/all`),
+    _admFetch(`${API_BASE}/api/blog?all=1`),
   ]).then(([users, events, faqs, media, anns, blog]) => ({
     totalUsers:          (users.users || []).length,
     totalEvents:         (events.events || []).length,

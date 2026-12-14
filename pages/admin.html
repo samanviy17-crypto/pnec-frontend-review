@@ -76,6 +76,8 @@ use_poway_live_styles: false
             <p>Your command center for the PNEC website.</p>
           </div>
         </div>
+        <p id="adm-overview-status" role="status"></p>
+        <button class="btn btn-ghost" id="adm-overview-retry" type="button" hidden>Reload these tools</button>
         <div class="adm-stats" id="adm-stats-grid">
           <div class="adm-stat"><div class="adm-stat-val" id="stat-users">—</div><div class="adm-stat-lbl">Total Users</div></div>
           <div class="adm-stat"><div class="adm-stat-val" id="stat-events">—</div><div class="adm-stat-lbl">Events</div></div>
@@ -464,6 +466,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('adm-shell').classList.add('visible');
   document.getElementById('adm-user-name').textContent = u.display_name || u.email;
 
+  document.getElementById('adm-overview-retry').addEventListener('click', admLoadOverview);
   admLoadOverview();
   admBindNav();
 });
@@ -503,7 +506,12 @@ function admSwitchTab(name) {
 // ── Overview ─────────────────────────────────────────────────────────────────
 
 function admLoadOverview() {
+  const status = document.getElementById('adm-overview-status');
+  const retry = document.getElementById('adm-overview-retry');
+  retry.hidden = true;
+  window.PNECLocale.text(status, 'Loading…');
   adminFetchStats().then(stats => {
+    window.PNECLocale.text(status, '');
     document.getElementById('stat-users').textContent  = stats.totalUsers;
     document.getElementById('stat-events').textContent = stats.totalEvents;
     document.getElementById('stat-faqs').textContent   = stats.totalFaqs;
@@ -519,7 +527,10 @@ function admLoadOverview() {
       chip.textContent = `${role}: ${count}`;
       rb.appendChild(chip);
     });
-  }).catch(() => {});
+  }).catch(() => {
+    window.PNECLocale.text(status, 'Could not load this tool. Reload to try again.');
+    retry.hidden = false;
+  });
 }
 
 // ── Alerts ────────────────────────────────────────────────────────────────────
