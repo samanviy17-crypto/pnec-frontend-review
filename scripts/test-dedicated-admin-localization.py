@@ -1221,6 +1221,8 @@ with sync_playwright() as play:
                     page.locator('#ab-cover-upload').click()
                 chooser.value.set_files({'name': 'fixture.png', 'mimeType': 'image/png', 'buffer': upload_bytes})
                 expect(page.locator('#ab-cover-url')).to_have_value(re.compile(r'/assets/images/uploads/.*_fixture.png'))
+                expect(page.locator('#ab-cover-preview img')).to_have_attribute('alt', catalog.get('Cover preview', 'Cover preview'))
+
                 message = 'Cover set. Save the post to commit.'
                 expect(toast).to_have_text(catalog.get(message, message))
                 page.unroute_all(behavior='wait')

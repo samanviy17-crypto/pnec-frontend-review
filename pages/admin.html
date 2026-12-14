@@ -523,8 +523,8 @@ function admLoadOverview() {
     rb.innerHTML = '';
     Object.entries(stats.usersByRole).sort().forEach(([role, count]) => {
       const chip = document.createElement('span');
-      chip.className = `chip chip-${role}`;
-      chip.textContent = `${role}: ${count}`;
+      chip.className = admRoleLabels.has(role) ? `chip chip-${role}` : 'chip';
+      chip.textContent = `${admRoleText(role)}: ${new Intl.NumberFormat(document.documentElement.lang).format(count)}`;
       rb.appendChild(chip);
     });
   }).catch(() => {
@@ -535,17 +535,38 @@ function admLoadOverview() {
 
 // ── Alerts ────────────────────────────────────────────────────────────────────
 
+function admLoadNotice(target, message, retry, columns) {
+  target.replaceChildren();
+  const container = columns ? target.insertRow().insertCell() : target;
+  if (columns) container.colSpan = columns;
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  window.PNECLocale.text(status, message);
+  container.append(status);
+  if (retry) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-ghost btn-sm';
+    window.PNECLocale.text(button, 'Reload these tools');
+    button.addEventListener('click', retry);
+    container.append(button);
+  }
+}
+
+const admRoleLabels = new Map([
+  ['admin', 'admin.role.admin'], ['staff', 'admin.role.staff'],
+  ['coordinator', 'admin.role.coordinator'], ['resident', 'admin.role.resident'],
+]);
+const admRoleText = role => window.PNECLocale.t(admRoleLabels.get(role) || 'admin.role.unknown', role);
+const admAlertLevels = new Map([['info', 'Info'], ['warning', 'Warning'], ['danger', 'Danger']]);
+
 function admLoadAlerts() {
   const tbody = document.getElementById('alerts-tbody');
-  tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:var(--adm-muted);"></td></tr>';
-  window.PNECLocale.text(tbody.querySelector('td'), 'Loading…');
+  admLoadNotice(tbody, 'Loading…', null, 5);
   adminFetchAnnouncements().then(alerts => {
     admAlertsCache = alerts;
     admRenderAlerts(alerts);
-  }).catch(() => {
-    tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:#e57373;"></td></tr>';
-    window.PNECLocale.text(tbody.querySelector('td'), 'Failed to load alerts.');
-  });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadAlerts, 5));
 }
 
 function admRenderAlerts(alerts) {
@@ -558,9 +579,9 @@ function admRenderAlerts(alerts) {
   tbody.innerHTML = alerts.map(a => `
     <tr>
       <td style="max-width:320px;" translate="no">${escHtml(a.message)}</td>
-      <td><span class="chip chip-${a.level}">${a.level.toUpperCase()}</span></td>
+      <td><span class="chip chip-${admAlertLevels.has(a.level) ? a.level : 'unknown'}">${escHtml(window.PNECLocale.t(admAlertLevels.get(a.level) || 'Unknown'))}</span></td>
       <td><span class="chip ${a.is_active ? 'chip-active' : 'chip-inactive'}">${a.is_active ? 'Active' : 'Off'}</span></td>
-      <td style="color:var(--adm-muted);font-size:.82rem;">${a.expires_at ? new Date(a.expires_at).toLocaleDateString() : '—'}</td>
+      <td style="color:var(--adm-muted);font-size:.82rem;">${a.expires_at ? formatDate(a.expires_at) : '—'}</td>
       <td style="white-space:nowrap;">
         <button class="btn btn-ghost btn-sm" onclick="admEditAlert(${a.id})">Edit</button>
         <button class="btn btn-ghost btn-sm" onclick="admToggleAlert(${a.id},${!a.is_active})">${a.is_active ? 'Deactivate' : 'Activate'}</button>
@@ -632,20 +653,20 @@ function admConfirmDeleteAlert(id) {
 
 function admLoadEvents() {
   const tbody = document.getElementById('events-tbody');
-  tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 4);
   adminFetchEvents().then(events => {
     admEventsCache = events;
     admRenderEvents(events);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:#e57373;">Failed to load events.</td></tr>'; });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadEvents, 4));
 }
 
 function admRenderEvents(events) {
   const tbody = document.getElementById('events-tbody');
-  if (!events.length) { tbody.innerHTML = `<tr><td colspan="4"><div class="adm-empty"><div class="adm-empty-icon">📅</div>No events yet. Create your first one!</div></td></tr>`; return; }
+  if (!events.length) { tbody.innerHTML = `<tr><td colspan="4"><div class="adm-empty"><div class="adm-empty-icon">📅</div>No events yet. Create your first one!</div></td></tr>`; window.PNECLocale.scanStatic(tbody); return; }
   tbody.innerHTML = events.map(e => `
     <tr>
       <td><strong>${escHtml(e.title)}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);">${escHtml(e.description || '').slice(0,80)}${(e.description||'').length>80?'…':''}</span></td>
-      <td style="white-space:nowrap;color:var(--adm-muted);font-size:.85rem;">${formatDate(e.date)}</td>
+      <td style="white-space:nowrap;color:var(--adm-muted);font-size:.85rem;">${formatDate(e.start_datetime || e.date, true)}</td>
       <td style="color:var(--adm-muted);font-size:.85rem;">${escHtml(e.location || '—')}</td>
       <td style="white-space:nowrap;">
         <button class="btn btn-ghost btn-sm" onclick="admEditEvent(${e.id})">Edit</button>
@@ -653,6 +674,7 @@ function admRenderEvents(events) {
       </td>
     </tr>
   `).join('');
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admOpenEventModal(existingId) {
@@ -717,11 +739,11 @@ function admConfirmDeleteEvent(id) {
 
 function admLoadUsers() {
   const tbody = document.getElementById('users-tbody');
-  tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 6);
   adminFetchUsers().then(users => {
     admUsersCache = users;
     admRenderUsers(users);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;color:#e57373;">Failed to load users.</td></tr>'; });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadUsers, 6));
 }
 
 function admRenderUsers(users) {
@@ -731,7 +753,7 @@ function admRenderUsers(users) {
     <tr>
       <td><strong translate="no">${escHtml(u.display_name)}</strong></td>
       <td translate="no" style="color:var(--adm-muted);font-size:.85rem;">${escHtml(u.email)}</td>
-      <td><span class="chip chip-${u.role}">${u.role}</span></td>
+      <td><span class="chip chip-${admRoleLabels.has(u.role) ? u.role : 'unknown'}">${escHtml(admRoleText(u.role))}</span></td>
       <td><span class="chip ${u.is_active ? 'chip-active' : 'chip-inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
       <td style="color:var(--adm-muted);font-size:.82rem;">${u.created_at ? new Date(u.created_at).toLocaleDateString(document.documentElement.lang) : '—'}</td>
       <td style="white-space:nowrap;">
@@ -783,11 +805,11 @@ function admConfirmDeactivate(userId) {
 
 function admLoadFaq() {
   const tbody = document.getElementById('faq-tbody');
-  tbody.innerHTML = '<tr><td colspan="3" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 3);
   adminFetchFaqs().then(faqs => {
     admFaqCache = faqs;
     admRenderFaq(faqs);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="3" style="padding:20px;color:#e57373;">Failed to load FAQ.</td></tr>'; window.PNECLocale.scanStatic(tbody); });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadFaq, 3));
 }
 
 function admRenderFaq(faqs) {
@@ -815,11 +837,11 @@ function admConfirmDeleteFaq(id) {
 
 function admLoadMedia() {
   const tbody = document.getElementById('media-tbody');
-  tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 4);
   adminFetchMedia().then(data => {
     admMediaCache = data.posts || data.items || data.media || [];
     admRenderMedia(admMediaCache);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:#e57373;">Failed to load media.</td></tr>'; window.PNECLocale.scanStatic(tbody); });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadMedia, 4));
 }
 
 function admRenderMedia(items) {
@@ -832,7 +854,7 @@ function admRenderMedia(items) {
     <tr>
       <td>${url ? `<img src="${escHtml(url)}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:6px;">` : '—'}</td>
       <td><strong>${escHtml(m.title || '—')}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);">${escHtml(m.caption || '')}</span></td>
-      <td style="color:var(--adm-muted);font-size:.82rem;">${m.created_at ? new Date(m.created_at).toLocaleDateString() : '—'}</td>
+      <td style="color:var(--adm-muted);font-size:.82rem;">${m.created_at ? formatDate(m.created_at) : '—'}</td>
       <td>
         <button class="btn btn-danger btn-sm" onclick="admConfirmDeleteMedia(${m.id})">Delete</button>
       </td>
@@ -850,15 +872,21 @@ function admConfirmDeleteMedia(id) {
 // ── Settings ──────────────────────────────────────────────────────────────────
 
 function admLoadSettings() {
+  const panels = document.getElementById('adm-settings-panels');
+  admLoadNotice(panels, 'Loading…');
   adminFetchSiteConfig().then(data => {
     admConfigEntries = data.entries || [];
     admRenderSettings(admConfigEntries);
-  }).catch(() => { document.getElementById('adm-settings-panels').innerHTML = '<p style="color:#e57373;">Failed to load settings.</p>'; });
+  }).catch(() => admLoadNotice(panels, 'Could not load this tool. Reload to try again.', admLoadSettings));
 }
 
 function admRenderSettings(entries) {
   const container = document.getElementById('adm-settings-panels');
-  const byGroup = {};
+  if (!entries.length) {
+    admLoadNotice(container, 'No site settings found.');
+    return;
+  }
+  const byGroup = Object.create(null);
   entries.forEach(e => { (byGroup[e.group] = byGroup[e.group] || []).push(e); });
 
   const groupLabels = { contact: 'Contact Information', social: 'Social Media Links', content: 'Site Text & Content', org: 'Organization Details' };
@@ -884,6 +912,7 @@ function admRenderSettings(entries) {
       </div>
     </div>
   `).join('');
+  window.PNECLocale.scanStatic(container);
 }
 
 function admSaveConfigEntry(key) {
@@ -901,17 +930,18 @@ let admBlogCache = [];
 
 function admLoadBlog() {
   const tbody = document.getElementById('blog-tbody');
-  tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 5);
   adminFetchBlogPosts().then(posts => {
     admBlogCache = posts;
     admRenderBlog(posts);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:#e57373;">Failed to load posts.</td></tr>'; });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadBlog, 5));
 }
 
 function admRenderBlog(posts) {
   const tbody = document.getElementById('blog-tbody');
   if (!posts.length) {
     tbody.innerHTML = `<tr><td colspan="5"><div class="adm-empty"><div class="adm-empty-icon">📝</div>No posts yet. Write your first one!</div></td></tr>`;
+    window.PNECLocale.scanStatic(tbody);
     return;
   }
   tbody.innerHTML = posts.map(p => `
@@ -930,10 +960,11 @@ function admRenderBlog(posts) {
       </td>
     </tr>
   `).join('');
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admOpenBlogModal(existingId) {
-  document.getElementById('blog-modal-title').textContent = existingId ? 'Edit Post' : 'New Post';
+  window.PNECLocale.text(document.getElementById('blog-modal-title'), existingId ? 'Edit Post' : 'New Post');
   document.getElementById('blog-modal-id').value    = existingId || '';
   document.getElementById('blog-title').value       = '';
   document.getElementById('blog-slug').value        = '';
@@ -941,7 +972,7 @@ function admOpenBlogModal(existingId) {
   document.getElementById('blog-excerpt').value     = '';
   document.getElementById('blog-content').value     = '';
   document.getElementById('blog-published').checked = false;
-  document.getElementById('blog-save-btn').textContent = existingId ? 'Update Post' : 'Save Post';
+  window.PNECLocale.text(document.getElementById('blog-save-btn'), existingId ? 'Update Post' : 'Save Post');
 
   if (existingId) {
     const p = admBlogCache.find(x => x.id === existingId);
@@ -989,7 +1020,7 @@ function admSaveBlogPost() {
     admToast(id ? 'Post updated.' : 'Post created!', 'success');
     admLoadBlog();
   }).catch(e => admToast(requestErrorKey(e, 'Failed to save post.'), 'error'))
-    .finally(() => { btn.disabled = false; btn.textContent = id ? 'Update Post' : 'Save Post'; });
+    .finally(() => { btn.disabled = false; window.PNECLocale.text(btn, id ? 'Update Post' : 'Save Post'); });
 }
 
 function admToggleBlogPublish(id, publish) {
@@ -1022,10 +1053,14 @@ function escHtml(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-function formatDate(iso) {
+function formatDate(iso, wallDate = false) {
   if (!iso) return '—';
-  try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
-  catch { return iso; }
+  // Event date strings describe Pacific wall time. Keep their calendar day.
+  const date = new Date(wallDate ? String(iso).slice(0, 10) : iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  const options = {month: 'short', day: 'numeric', year: 'numeric'};
+  if (wallDate) options.timeZone = 'UTC';
+  return date.toLocaleDateString(document.documentElement.lang, options);
 }
 
 // Close modals on backdrop click

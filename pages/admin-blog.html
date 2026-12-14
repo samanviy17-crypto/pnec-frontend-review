@@ -522,9 +522,14 @@ function pnecAdminToken() {
     var url = $('ab-cover-url').value.trim();
     var prev = $('ab-cover-preview');
     if (url) {
-      prev.innerHTML = '<img src="' + esc(url) + '" alt="cover preview">';
+      var image = document.createElement('img');
+      image.src = url;
+      window.PNECLocale.attribute(image, 'alt', 'Cover preview');
+      prev.replaceChildren(image);
     } else {
-      prev.textContent = 'No cover';
+      var label = document.createElement('span');
+      window.PNECLocale.text(label, 'No cover');
+      prev.replaceChildren(label);
     }
   }
 

@@ -32,3 +32,7 @@ Authored event and tip text, commit messages, user names and email addresses, so
 Native required-field bubbles follow the browser UI language. Fixtures assert native validity and the absence of a network request. First-party JavaScript confirmation messages and dashboard error feedback are checked against each locale catalog.
 
 The only visible source-language marker in the final dedicated-route captures was `GitHub · synthetic/site`, which combines a provider name and a fixture repository identifier.
+
+## Follow-up beyond the Phase 9 fixture set
+
+The Admin Hub follow-up adds six-locale fixtures for load failure and recovery across Users, Events, Announcements, FAQs, Media, Blog, and Site Settings. It also checks role labels, empty Events and Blog states, and blog dialog labels. Dedicated Blog coverage checks the cover alternative text. Backend-authored site configuration labels/descriptions and every management mutation still lack complete six-locale evidence. The checklist treats the broad interface translation requirement as technically incomplete while that verification and remediation remain open.
