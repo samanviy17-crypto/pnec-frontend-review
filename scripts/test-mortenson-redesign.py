@@ -73,8 +73,8 @@ with sync_playwright() as play:
         assert page.locator('#weekly-tip-content').is_visible()
         assert page.locator('.pnec-carousel-controls, .pnec-slide, [data-slide]').count()==0
         assert page.locator('.pnec-hero-backgrounds img').count()==3
-        assert page.locator('.pnec-hero-backgrounds img').evaluate_all('(els)=>els.every(e=>e.complete && e.naturalWidth>0)')
-        assert len(set(page.locator('.pnec-hero-backgrounds img').evaluate_all('(els)=>els.map(e=>e.src)')))==3
+        assert page.locator('.pnec-hero-backgrounds img.is-current').evaluate('e=>e.complete && e.naturalWidth>0')
+        assert page.locator('.pnec-hero-backgrounds img[data-src]:not([src])').count()==2
         assert page.locator('[data-slide], [data-carousel], .pnec-slide').count()==0
         assert page.locator('.pnec-hero-pause').is_hidden()
         page.screenshot(path=str(args.output_dir/f'home-{width}.png'), full_page=True)
@@ -156,6 +156,8 @@ with sync_playwright() as play:
     copy = page.locator('.pnec-hero-copy')
     before = copy.inner_html()
     box = copy.bounding_box()
+    assert page.locator('.pnec-hero-backgrounds img').evaluate_all('(els)=>els.every(e=>e.complete && e.naturalWidth>0)')
+    assert len(set(page.locator('.pnec-hero-backgrounds img').evaluate_all('(els)=>els.map(e=>e.src)')))==3
     seen = []
     for _ in range(4):
         seen.append(page.locator('.pnec-hero-backgrounds .is-current').get_attribute('src'))

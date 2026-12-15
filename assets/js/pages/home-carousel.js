@@ -13,14 +13,23 @@
     pause.querySelector('.pnec-photo-pause-icon').hidden = paused;
     pause.querySelector('.pnec-photo-play-icon').hidden = !paused;
     if (!paused && !motionOff && !document.hidden) {
+      // Static and reduced-motion views only need the visible photograph.
+      for (const photo of photos) {
+        if (photo.dataset.src && !photo.hasAttribute('src')) photo.src = photo.dataset.src;
+      }
       timer = setInterval(() => {
         if (reduced.matches || document.documentElement.dataset.appearanceMotion === 'true' || document.hidden) {
           start();
           return;
         }
         // Sequential cycling guarantees three distinct photos with no adjacent repeat.
+        let next = (index + 1) % photos.length;
+        while (next !== index && !(photos[next].complete && photos[next].naturalWidth)) {
+          next = (next + 1) % photos.length;
+        }
+        if (next === index) return;
         photos[index].classList.remove('is-current');
-        index = (index + 1) % photos.length;
+        index = next;
         photos[index].classList.add('is-current');
       }, 8000);
     }
