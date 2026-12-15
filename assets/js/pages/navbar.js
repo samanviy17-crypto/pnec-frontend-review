@@ -59,15 +59,6 @@ function loadAuthState() {
     });
 }
 
-function readCachedNavbarUser() {
-  try {
-    const cachedUser = localStorage.getItem('pnec_user') || sessionStorage.getItem('pnec_user');
-    return cachedUser ? JSON.parse(cachedUser) : null;
-  } catch (_) {
-    return null;
-  }
-}
-
 /**
  * Purpose: Bind open/close events for the mobile hamburger menu.
  * @returns {void}

@@ -1,5 +1,17 @@
 # Issue #59 local release candidate
 
+## Local cleanup review · December 14, 2026
+
+Deployment is paused. The published review revisions remain backend #3 at `2b0463c`, frontend #8 at `9a82324` and frontend #9 at `635dab4`. The cleaned repositories are local branches named `local/cleanup`. The frontend includes the separate local compatibility checkpoint `f398bb9` after naming cleanup `001fb10`. That checkpoint pins the candidate schema check to `0006_events_weekly_content`. The historical production checkout still uses its own schema check. The published frontend review head has no correction.
+
+The cleaned backend is `07e4afdf430a99af57141c5233254097132bacc3`. Publication requires separate approval of the actual cleaned frontend and backend pair, refreshed reviews, CI, device and editorial decisions, and operator evidence for the production environment, consistent backups, restore, migration and coordinated rollback. Keep the existing account scope. Leave all 890 emergency draft rows outside the published catalogs. No production verification took place.
+
+The OCS header and shared navigation data remain authoritative. Removed four unused Liquid includes, the former client-side navigation patch, uncalled page enhancements, the disabled Leaflet path and unused compiled CSS. The interactive official neighborhood image map and Admin Hub editor targets remain. Both volunteer and publishing routes now use the same administrator identity check. The previous authorization responses remain covered by tests.
+
+The local cleanup suite passed 272 backend tests, 11 JavaScript tests, all 10 release scripts, 1,242 cross-browser checks and 78 administration records across six languages. Automated accessibility covered 103 configurations with zero violations or overflow. The supplemental contrast checks covered 113 samples. The production-configured local artifact passed URL and link checks. Desktop and mobile comparisons found only small raster differences on the login button. Keep the physical-device and operator gates open.
+
+The workspace folder `cleanup/` holds the deletion manifests, audit, measurements, local screenshots and recovery instructions. The sections below describe the earlier release candidate.
+
 The [consolidated Phase 9 evidence](ISSUE-59-PHASE-9E.md#phase-9-completion) closes the dedicated administration interaction matrix and records the full local regression suite. The 119-item checklist has 76 locally verified items and 43 remaining review, device, operator and deployment items.
 
 The [final interface reconciliation](ISSUE-59-INTERFACE-VERIFICATION.md) verifies the outstanding settings metadata and Admin Hub write scenarios on the follow-up frontend. The original frontend and backend release pins remain preserved for review.
@@ -34,7 +46,7 @@ The stacked head already contains all earlier Phase 1–3 changes. There was no 
 
 1. Obtain the approvals in the [review packet](ISSUE-59-REVIEW-PACKET.md). Review and test the local delta on top of the existing drafts after publication is authorized.
 2. Review frontend #8 first, then retarget stacked frontend #9 to main once the Phase 1 commits are reachable there. Review backend #3 independently against main. The draft references are [frontend #8](https://github.com/samanviy17-crypto/pnec-frontend-review/pull/8), [frontend #9](https://github.com/samanviy17-crypto/pnec-frontend-review/pull/9), and [backend #3](https://github.com/samanviy17-crypto/pnec-backend-review/pull/3). Preserve commit ancestry or explicitly rebase the frontend stack before retargeting if the Phase 1 integration strategy rewrites ancestry.
-3. Rehearse the exact approved backend commit against a new copy of the verified production SQLite and uploads backup under operator control. Back up and verify both stores. Confirm the approved commit SHA, read-only readiness preflight, and deployment schema expectation together. Production build scripts currently expect `0003_events_calendar`; advancing that gate requires coordinated release approval.
+3. Rehearse the exact approved backend commit against a new copy of the verified production SQLite and uploads backup under operator control. Back up and verify both stores. Confirm the approved commit SHA, read-only readiness preflight, and deployment schema expectation together. The published frontend review scripts expect `0003_events_calendar`; advancing that gate requires coordinated release approval.
 4. Run the approved backend migration and deploy the backend before publishing a frontend that depends on account themes, event promotion, or the weekly editor. Verify readiness, auth, checklist persistence, calendar, and weekly feeds against the approved synthetic checks.
 5. In an application-only rollback, revert the frontend first. Use an older backend on the migrated schema only if the operator proves compatibility with its readiness gate. For a database rollback, quiesce writers, preserve the post-upgrade DB and uploads for reconciliation, restore the verified pre-upgrade backup into a separate target, and restart the matching previous backend. Confirm record/relationship checks and readiness before reopening traffic. Writes made after the backup require an explicit recovery decision.
 

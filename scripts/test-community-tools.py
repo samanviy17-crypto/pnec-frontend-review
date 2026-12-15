@@ -3,18 +3,15 @@
 Run through scripts/run-release-tests.py with explicit frontend/backend roots.
 Uses only the disposable build and isolated backend state selected by the runner.
 """
-import functools
-import os
 import json
 from pathlib import Path
-import sys
 import threading
 import tempfile
 import secrets
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from datetime import datetime, timedelta, timezone
+from http.server import SimpleHTTPRequestHandler
+from datetime import datetime, timedelta
 
-from release_test_support import FRONTEND_ROOT, BACKEND_ROOT, SITE_ROOT, PREVIEW_URL
+from release_test_support import FRONTEND_ROOT, SITE_ROOT, PREVIEW_URL
 from app.config import Config
 test_state = tempfile.TemporaryDirectory(prefix='pnec-release-community-')
 Config.SQLALCHEMY_DATABASE_URI = 'sqlite:///' + str(Path(test_state.name) / 'community.db')

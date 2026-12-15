@@ -96,12 +96,6 @@
 
 
 
-  <!-- Leaflet (loaded only on map page) -->
-  {% if page.use_leaflet %}
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-  {% endif %}
-
   {% include scss-head.html %}
 
   <!-- CMS hydrate flash-prevention -->
@@ -137,6 +131,5 @@
 {% endunless %}
 {% if page.page_script_paths %}{% for path in page.page_script_paths %}<script src="{{ path | relative_url }}"></script>{% endfor %}{% elsif page.page_script_path %}<script src="{{ page.page_script_path | relative_url }}"></script>{% endif %}
 {% if page.page_scripts %}{% assign _pnec_script_root = 'src="' | append: site.baseurl | append: '/assets/' %}{{ page.page_scripts | replace: 'src="/assets/', _pnec_script_root }}{% endif %}
-{% if page.use_leaflet %}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN/WLs=" crossorigin=""></script><script src="{{ '/assets/js/api/neighborhood-api.js' | relative_url }}"></script><script src="{{ '/assets/js/ui/map-ui.js' | relative_url }}"></script><script src="{{ '/assets/js/pages/neighborhood-map.js' | relative_url }}"></script>{% endif %}
 </body>
 </html>

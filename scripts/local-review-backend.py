@@ -50,7 +50,7 @@ import requests
 def no_provider(*args, **kwargs):
     raise requests.ConnectionError('External providers are disabled in the disposable local preview.')
 requests.sessions.Session.request = no_provider
-from app.config import Config, DevelopmentConfig
+from app.config import Config
 Config.FLASK_PORT = args.port
 Config.SQLALCHEMY_DATABASE_URI = f'sqlite:///{state / "review.db"}'
 Config.UPLOAD_FOLDER = str(state / 'uploads')

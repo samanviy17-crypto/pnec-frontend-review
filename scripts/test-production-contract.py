@@ -1,12 +1,10 @@
 """Check root-domain navigation and API targets without contacting production."""
 from html.parser import HTMLParser
-import json
-from pathlib import Path
 import secrets
 from urllib.parse import unquote, urljoin, urlsplit
 
 from playwright.sync_api import sync_playwright
-from release_test_support import FRONTEND_ROOT, BACKEND_ROOT, SITE_ROOT
+from release_test_support import FRONTEND_ROOT, SITE_ROOT
 from app import create_app, db
 from app.config import Config
 from app.services import risk_service

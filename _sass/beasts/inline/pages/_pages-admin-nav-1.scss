@@ -5,8 +5,7 @@
 /* ════════════════════════════════════════════════════════════════
    PNEC Admin Site Nav Manager (v3.20, May 2026)
    Edits _data/pnec_nav.yml via the existing /api/admin/publish/file
-   endpoint. Every entry in that YAML file renders as one <li> in
-   _includes/poway-header.html. Order in the file == order in the nav.
+   endpoint. The OCS header adds extra links to Resources.
    ════════════════════════════════════════════════════════════════ */
 .admin-nav-page { background: #fbf8f1; min-height: 100vh; }
 .admin-nav-page *, .admin-nav-page *::before, .admin-nav-page *::after { box-sizing: border-box; }

@@ -23,9 +23,9 @@
 
 import {
   searchNews, getRiskNow, submitToStaff, fetchAllFaq, getLiveConditions,
-  findNeighborhoodByQuery, getPowayNeighborhoods
+  findNeighborhoodByQuery
 } from './api.js';
-import { renderMarkdown, _escape } from './render.js';
+import { _escape } from './render.js';
 import { updateMessage, getCachedUser, getActiveConversation } from './store.js';
 
 const TOOL_DEFS = {

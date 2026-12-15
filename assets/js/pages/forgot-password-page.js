@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', initForgotPage);
 
-const SITE_BASE = window.PNEC_SITE_BASE || '';
 
 function initForgotPage() {
   const form = document.getElementById('forgot-form');

@@ -1,7 +1,7 @@
 // assets/js/api/auth-api.js
 // Responsibility: Auth fetch workers — backend auth plus local user cache in page layer.
 
-// AI-assisted reliability change (OpenAI Codex), not proof of personal Create authorship.
+// AI-assisted reliability change, not proof of personal Create authorship.
 // Bound both fetch and body reading; never retry a write automatically because
 // a lost response does not establish whether the server committed the write.
 async function pnecJsonRequest(url, options = {}, timeoutMs = 15000) {

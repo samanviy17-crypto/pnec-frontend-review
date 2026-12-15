@@ -6,7 +6,6 @@ api_base_url: "http://127.0.0.1:8425"
 encoding: utf-8
 theme: minima
 plugins:
-  - jekyll-include-cache
   - jekyll-seo-tag
 exclude:
   - scripts/

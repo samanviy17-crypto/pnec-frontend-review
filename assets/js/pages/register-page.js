@@ -4,7 +4,6 @@
 
 document.addEventListener('DOMContentLoaded', initAccountPage);
 
-const SITE_BASE = window.PNEC_SITE_BASE || '';
 const neighborhoodState = {
   neighborhoods: [],
   loadPromise: null,
@@ -449,42 +448,6 @@ function resolveNeighborhoodFromLocation(position, button) {
     .finally(() => setFindNeighborhoodLoading(button, false));
 }
 
-function handleNeighborhoodLocationError(error, button) {
-  setFindNeighborhoodLoading(button, false);
-  showAddressFallback();
-
-  if (error && error.code === error.PERMISSION_DENIED) {
-    updateNeighborhoodHelp(
-      "Location access was blocked by your browser. Click the location/lock icon in your address bar to allow it, or just type an address below.",
-      true
-    );
-    focusAddressSearch();
-    return;
-  }
-  if (error && error.code === error.POSITION_UNAVAILABLE) {
-    updateNeighborhoodHelp(
-      "Your device couldn't get a location fix (no GPS / WiFi positioning available). Type an address below instead — it works the same way.",
-      true
-    );
-    focusAddressSearch();
-    return;
-  }
-  if (error && error.code === error.TIMEOUT) {
-    updateNeighborhoodHelp(
-      "Both the fast and the slow location lookups timed out — likely a weak GPS / WiFi signal. Type an address below (street name is enough) or pick your neighborhood from the dropdown.",
-      true
-    );
-    focusAddressSearch();
-    return;
-  }
-
-  updateNeighborhoodHelp(
-    "We couldn't determine your location. Type an address below — or pick your neighborhood from the dropdown.",
-    true
-  );
-  focusAddressSearch();
-}
-
 function setFindNeighborhoodLoading(button, isLoading) {
   if (!button) return;
   button.disabled = isLoading;
@@ -784,15 +747,6 @@ function enableAuthButton(btn, label) {
   if (!btn) return;
   btn.disabled = false;
   window.PNECLocale.text(btn, label);
-}
-
-function _readSessionUser() {
-  try {
-    const cachedUser = localStorage.getItem('pnec_user') || sessionStorage.getItem('pnec_user');
-    return cachedUser ? JSON.parse(cachedUser) : null;
-  } catch (_) {
-    return null;
-  }
 }
 
 function cacheRegisteredAccount(user) {

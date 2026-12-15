@@ -1003,7 +1003,6 @@
       const sectionEl = event.target.closest('[data-cms-section-id]');
       if (!sectionEl) return;
       event.preventDefault();
-      const rect = sectionEl.getBoundingClientRect();
       const iframeRect = window.frameElement ? window.frameElement.getBoundingClientRect() : { left: 0, top: 0 };
       try {
         window.parent.postMessage({

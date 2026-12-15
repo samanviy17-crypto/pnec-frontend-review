@@ -4,11 +4,9 @@ Run through scripts/run-release-tests.py with explicit frontend/backend roots.
 Uses only the disposable build and isolated backend state selected by the runner.
 """
 import json
-import os
 from pathlib import Path
 import secrets
 import sqlite3
-import sys
 import tempfile
 import threading
 from urllib.request import urlopen
@@ -16,7 +14,7 @@ from urllib.request import urlopen
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server, WSGIRequestHandler
 
-from release_test_support import FRONTEND_ROOT, BACKEND_ROOT, SITE_ROOT, PREVIEW_URL
+from release_test_support import FRONTEND_ROOT, PREVIEW_URL
 from app import create_app, db
 from app.config import Config
 from app.models.user import User

@@ -135,7 +135,7 @@ The PNEC admin surface has six tools, all reachable from the Admin Hub at /pages
    a) Drag the ⋮⋮ handle to reorder. ↑/↓ buttons work too.
    b) Each row: title (label), URL (site-rooted, like /pages/foo.html), match (optional comma-separated path substrings used to mark the link active).
    c) "Suggestions" panel chips show admin-created pages that aren't in the nav yet — click to add with one click.
-   d) Save commits _data/pnec_nav.yml. Jekyll rebuilds → nav reflects new items site-wide in ~1–2 min. WP-cloned marketing pages (about, programs-and-services, etc.) pick up the new items via assets/js/pnec-nav-patch.js which fetches /assets/data/pnec-nav.json and rewrites the DOM.
+   d) Save commits _data/pnec_nav.yml. Jekyll rebuilds → nav reflects new items site-wide in ~1–2 min.
 
 5. VOLUNTEER DASHBOARD — /pages/admin-volunteer.html. Every submission from /pages/volunteer.html: name, email, neighborhood, interest area, status workflow (new → contacted → onboarded → declined).
 

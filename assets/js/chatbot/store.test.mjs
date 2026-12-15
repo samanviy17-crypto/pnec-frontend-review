@@ -100,7 +100,7 @@ test('deleteMessage removes by id', () => {
 });
 
 test('listConversations returns newest-updated first', () => {
-  const a = store.createConversation('first');
+  store.createConversation('first');
   // simulate later update on second
   const b = store.createConversation('second');
   store.appendMessage(b.id, { role: 'user', content: 'newer' });

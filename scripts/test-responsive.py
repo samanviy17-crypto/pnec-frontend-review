@@ -5,7 +5,6 @@ Uses only the disposable build and isolated backend state selected by the runner
 """
 import argparse
 import json
-import os
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright

@@ -16,8 +16,7 @@
 //      index.js.
 
 import { searchNews, getRiskNow } from './api.js';
-import { renderMarkdown, _escape } from './render.js';
-import { appendMessage, getActiveConversation } from './store.js';
+import { appendMessage } from './store.js';
 
 // Conservative list — a false positive is annoying; a false negative
 // could be dangerous in the use case we care about (real emergencies).

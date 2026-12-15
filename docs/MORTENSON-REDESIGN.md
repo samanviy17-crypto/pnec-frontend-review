@@ -153,7 +153,7 @@ The repository has no Makefile; its Jekyll commands and CI remain the build path
   keyboard/touch disclosures, role-gated account presentation, 4/2/1 action
   cards, helper modes, no overflow or uncaught page errors.
 - New browser acceptance: 39 application HTML routes at four widths, **156
-  route/viewport checks**, plus weekly API fixtures, unavailable/empty states,
+  route/viewport checks**, plus weekly fixtures for unavailable and empty API responses,
   safe/versioned notices, nondismissible official-notice validation, mobile
   focus/inert behavior, theme/font/size persistence, reset, corrupt/blocked
   storage, kit search/checklist persistence, resource search/disclosures,

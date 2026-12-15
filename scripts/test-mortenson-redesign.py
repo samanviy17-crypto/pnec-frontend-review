@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
+from browser_helpers import close_home_welcome
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--base-url', required=True)
@@ -34,14 +35,6 @@ def api(route):
     if '/neighborhood' in path: data = {'neighborhoods':[]}
     if path.endswith('/preparedness/quiz'): data = {'questions':[]}
     route.fulfill(status=200, content_type='application/json', body=json.dumps(data))
-
-def close_home_welcome(page):
-    # Existing helper auto-opens specifically at / on window.load. Dismiss it
-    # explicitly for hero/navigation checks; helper interactions are tested below.
-    page.wait_for_load_state('load')
-    close = page.locator('#pnec-bot-close')
-    if close.is_visible():
-        close.click()
 
 with sync_playwright() as play:
     browser = play.chromium.launch()

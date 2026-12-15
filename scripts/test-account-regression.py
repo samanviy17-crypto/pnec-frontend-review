@@ -5,11 +5,8 @@ Uses only the disposable build and isolated backend state selected by the runner
 """
 from pathlib import Path
 import base64
-import json
-import os
 import re
 import secrets
-import sys
 import tempfile
 import threading
 
@@ -17,7 +14,7 @@ from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server, WSGIRequestHandler
 import requests
 
-from release_test_support import FRONTEND_ROOT, BACKEND_ROOT, SITE_ROOT, PREVIEW_URL
+from release_test_support import PREVIEW_URL
 from app.config import Config
 from app import create_app, db
 from app.models.user import User

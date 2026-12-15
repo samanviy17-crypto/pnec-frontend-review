@@ -2,7 +2,6 @@
 No application server, credentials, or resident data are used. Mock transport tests
 are separate from real-API browser workflows and must not be called deployment proof.
 """
-from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from release_test_support import FRONTEND_ROOT as ROOT
