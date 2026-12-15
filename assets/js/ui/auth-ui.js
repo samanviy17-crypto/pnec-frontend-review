@@ -1,118 +1,20 @@
-// assets/js/ui/auth-ui.js
-// Responsibility: Auth DOM workers — all navbar/UI updates reflecting login state.
-// These are WORKERS: they update the DOM, no fetch calls.
-
-// ─── Role configuration ───────────────────────────────────────────────────────
-const ROLE_CONFIG = {
-  coordinator: { label: 'Coordinator', cssClass: 'badge-coordinator' },
-  staff:       { label: 'Staff',       cssClass: 'badge-staff' },
-  admin:       { label: 'Admin',       cssClass: 'badge-admin' },
-  resident:    { label: '',            cssClass: 'badge-resident' },
-};
-
-/**
- * Purpose: Update the navbar to reflect a logged-in user.
- * @param {Object} user - { display_name, email, role }
- * @returns {void}
- * Algorithm:
- * 1. Hide the logged-out auth links
- * 2. Show the user menu
- * 3. Set display name, initials avatar, and role badge
- * 4. Show role-gated menu items based on user.role
- */
+// The same OCS account controls serve desktop and mobile.
 function renderNavbarLoggedIn(user) {
-  const loginItem    = document.getElementById('navbar-login-item');
-  const registerItem = document.getElementById('navbar-register-item');
-  const loggedInEl   = document.getElementById('navbar-auth-logged-in');
-  const displayName  = document.getElementById('navbar-display-name');
-  const displayLocation = document.getElementById('navbar-display-location');
-  const roleBadge    = document.getElementById('navbar-role-badge');
-  const avatarEl     = document.getElementById('user-avatar-initials');
-  const menuName     = document.getElementById('user-menu-name');
-  const menuEmail    = document.getElementById('user-menu-email');
-  const mobileSummary = document.getElementById('mobile-auth-user-summary');
-  const displayNameLabel = getUserDisplayName(user);
-  const locationLabel = getUserLocationLabel(user);
-
-  if (!loggedInEl) return;
-
-  if (loginItem)    loginItem.style.display = 'none';
-  if (registerItem) registerItem.style.display = 'none';
-  loggedInEl.style.display = 'block';
-
-  if (displayName) displayName.textContent = displayNameLabel;
-  if (displayLocation) {
-    displayLocation.textContent = locationLabel ? ` · ${locationLabel}` : '';
-    displayLocation.style.display = locationLabel ? 'inline' : 'none';
-  }
-  if (menuName)    menuName.textContent = displayNameLabel;
-  if (menuEmail)   menuEmail.textContent = user.email;
-  if (avatarEl)    avatarEl.textContent = getInitials(displayNameLabel);
-  if (mobileSummary) mobileSummary.textContent = locationLabel ? `${displayNameLabel} · ${locationLabel}` : displayNameLabel;
-
-  renderRoleBadge(roleBadge, user.role);
+  const account = document.getElementById('navbar-auth-logged-in');
+  if (!account) return;
+  const login = document.getElementById('navbar-login-item');
+  if (login) login.style.display = 'none';
+  account.style.display = 'block';
   showRoleGatedNavItems(user.role);
-
-  // Mirror to mobile nav
-  const mobileLoggedOut = document.getElementById('mobile-auth-logged-out');
-  const mobileLoggedIn  = document.getElementById('mobile-auth-logged-in');
-  if (mobileLoggedOut) mobileLoggedOut.style.display = 'none';
-  if (mobileLoggedIn)  mobileLoggedIn.style.display = 'block';
 }
 
-/**
- * Purpose: Update the navbar to reflect a logged-out state.
- * @returns {void}
- * Algorithm:
- * 1. Show the logged-out auth links
- * 2. Hide the user menu
- * 3. Reset mobile nav auth section
- */
 function renderNavbarLoggedOut() {
-  const loginItem = document.getElementById('navbar-login-item');
-  const registerItem = document.getElementById('navbar-register-item');
-  const loggedInEl  = document.getElementById('navbar-auth-logged-in');
-  const displayLocation = document.getElementById('navbar-display-location');
-  const mobileLoggedOut = document.getElementById('mobile-auth-logged-out');
-  const mobileLoggedIn  = document.getElementById('mobile-auth-logged-in');
-  const mobileSummary = document.getElementById('mobile-auth-user-summary');
-
-  if (loginItem) loginItem.style.display = 'list-item';
-  if (registerItem) registerItem.style.display = 'list-item';
-  if (loggedInEl)  loggedInEl.style.display = 'none';
-  if (displayLocation) displayLocation.style.display = 'none';
-  if (mobileLoggedOut) mobileLoggedOut.style.display = 'block';
-  if (mobileLoggedIn)  mobileLoggedIn.style.display = 'none';
-  if (mobileSummary) mobileSummary.textContent = '';
+  const login = document.getElementById('navbar-login-item');
+  const account = document.getElementById('navbar-auth-logged-in');
+  if (login) login.style.display = 'list-item';
+  if (account) account.style.display = 'none';
 }
 
-/**
- * Purpose: Render a role badge element with correct label and style.
- * @param {HTMLElement} badgeEl - Element to render badge into
- * @param {string} role - User's role string
- * @returns {void}
- * Algorithm:
- * 1. Look up role in ROLE_CONFIG
- * 2. If resident or unknown: clear the badge
- * 3. Otherwise: set text and CSS class
- */
-function renderRoleBadge(badgeEl, role) {
-  if (!badgeEl) return;
-  const config = ROLE_CONFIG[role] || ROLE_CONFIG.resident;
-  if (!config.label) { badgeEl.textContent = ''; return; }
-  badgeEl.textContent = config.label;
-  badgeEl.className = `badge ${config.cssClass}`;
-}
-
-/**
- * Purpose: Show nav items that require coordinator-or-above access.
- * @param {string} role - User's role string
- * @returns {void}
- * Algorithm:
- * 1. Determine which access tiers this role meets
- * 2. Show/hide coordinator+ nav items
- * 3. Show/hide staff+ nav items
- */
 function showRoleGatedNavItems(role) {
   const isCoordinatorPlus = ['coordinator', 'staff', 'admin'].includes(role);
   const isStaffPlus       = ['staff', 'admin'].includes(role);
@@ -121,12 +23,9 @@ function showRoleGatedNavItems(role) {
   toggleNavItem('nav-media-link',     isCoordinatorPlus);
   toggleNavItem('nav-events-link',    isAdmin);
   toggleNavItem('nav-dashboard-link', isStaffPlus);
-  toggleNavItem('mobile-dashboard-link', isStaffPlus);
   toggleNavItem('nav-admin-link',        isAdmin);
-  toggleNavItem('mobile-admin-link',     isAdmin);
   // v2.28: live theme editor link
   toggleNavItem('nav-editor-link',       isAdmin);
-  toggleNavItem('mobile-editor-link',    isAdmin);
   // Tell the floating "Edit this page" button it can re-check now (covers
   // the case where it ran before pnec_user was cached).
   try { window.dispatchEvent(new CustomEvent('pnec:auth-ready', { detail: { role: role } })); }
@@ -142,22 +41,6 @@ function showRoleGatedNavItems(role) {
 function toggleNavItem(id, visible) {
   const el = document.getElementById(id);
   if (el) el.style.display = visible ? 'block' : 'none';
-}
-
-/**
- * Purpose: Extract up to 2 initials from a display name.
- * @param {string} name - Full display name
- * @returns {string} 1-2 uppercase initial characters
- * Algorithm:
- * 1. Split name into words
- * 2. Take first letter of first and last word
- * 3. Return uppercase initials
- */
-function getInitials(name) {
-  if (!name) return '?';
-  const words = name.trim().split(/\s+/);
-  if (words.length === 1) return words[0][0].toUpperCase();
-  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
 }
 
 /**
@@ -197,10 +80,9 @@ function renderPowayAuthHeader(user) {
   const loginItemMobile = document.getElementById('poway-auth-login-item-mobile');
   const registerItemMobile = document.getElementById('poway-auth-register-item-mobile');
   const logoutItemMobile = document.getElementById('poway-auth-logout-item-mobile');
+  if (!displayItem && !loginItem && !registerItem) return;
   const displayNameLabel = getUserDisplayName(user);
   const locationLabel = getUserLocationLabel(user);
-
-  if (!displayItem && !loginItem && !registerItem) return;
 
   if (displayNameLabel) {
     if (displayItem) displayItem.style.display = 'list-item';
@@ -273,21 +155,3 @@ function readCachedAuthUser() {
     return null;
   }
 }
-
-function initPowayAuthHeader() {
-  const cachedUser = readCachedAuthUser();
-  if (cachedUser) {
-    renderPowayAuthHeader(cachedUser);
-    return;
-  }
-
-  if (typeof fetchCurrentUser === 'function') {
-    fetchCurrentUser()
-      .then(user => renderPowayAuthHeader(user))
-      .catch(() => renderPowayAuthHeader(null));
-  } else {
-    renderPowayAuthHeader(null);
-  }
-}
-
-document.addEventListener('DOMContentLoaded', initPowayAuthHeader);

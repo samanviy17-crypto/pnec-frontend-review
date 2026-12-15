@@ -130,12 +130,20 @@
     if (Object.values(samples).includes(sample.value)) sample.value = samples[preferences.get().language];
     sample.lang = document.documentElement.lang;
   }
+  function syncReadouts(form) {
+    for (const name of ['rate', 'pitch', 'volume']) {
+      const input = form.elements[name];
+      const output = document.getElementById(`speech-${name}-value`);
+      const label = name === 'volume' ? Math.round(input.value * 100) + '%' : input.value + (name === 'rate' ? '×' : '');
+      if (output.textContent !== label) output.textContent = label;
+    }
+  }
   function syncForm() {
     const form=document.getElementById('pnec-audio-form');if(!form)return;
     const audio=settings();
     form.elements.enabled.checked=audio.enabled;
     ['voice','rate','pitch','volume'].forEach(name=>{form.elements[name].value=audio[name];});
-    ['rate','pitch','volume'].forEach(name=>{const input=form.elements[name];document.getElementById(`speech-${name}-value`).textContent=name==='volume'?Math.round(input.value*100)+'%':input.value+(name==='rate'?'×':'');});
+    syncReadouts(form);
   }
   document.addEventListener('selectionchange',()=>{
     const selection=window.getSelection();
@@ -169,7 +177,7 @@
     });
     const form=document.getElementById('pnec-audio-form');if(!form)return;
     form.addEventListener('input',()=>{
-      ['rate','pitch','volume'].forEach(name=>{const input=form.elements[name];document.getElementById(`speech-${name}-value`).textContent=name==='volume'?Math.round(input.value*100)+'%':input.value+(name==='rate'?'×':'');});
+      syncReadouts(form);
     });
     form.addEventListener('change',event=>{preferences.update({audio:formSettings(event.target.name === 'voice')},'audio-status');});
     form.addEventListener('submit',event=>{event.preventDefault();preferences.update({audio:formSettings()},'audio-status');});

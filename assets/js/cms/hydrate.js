@@ -247,16 +247,6 @@
     });
   }
 
-  // ── v2: shared API base ──────────────────────────────────────────────────
-
-  function _apiBase() {
-    if (window.PNEC_CMS_API_BASE) return window.PNEC_CMS_API_BASE;
-    const host = window.location.hostname;
-    return (host === 'localhost' || host === '127.0.0.1')
-      ? (window.PNEC_API_BASE || `http://${location.hostname}:8425`)
-      : (window.PNEC_API_BASE || 'https://api.pnec-review.invalid');
-  }
-
   function _previewState() {
     return new URLSearchParams(window.location.search).get('preview') === '1'
       ? 'draft' : 'published';
@@ -275,7 +265,7 @@
       if (!slug) continue;
       const state = _previewState();
       const token = _previewToken();
-      const url = `${_apiBase()}/api/cms/page/${encodeURIComponent(slug)}?state=${state}` +
+      const url = `${window.cmsApiBase()}/api/cms/page/${encodeURIComponent(slug)}?state=${state}` +
                   (token ? `&token=${encodeURIComponent(token)}` : '');
       try {
         const res = await fetch(url, { method: 'GET', mode: 'cors', credentials: 'include' });
@@ -714,7 +704,7 @@
   async function rerenderSection(slug, sid) {
     const state = _previewState();
     const token = _previewToken();
-    const url = `${_apiBase()}/api/cms/render?page=${encodeURIComponent(slug)}` +
+    const url = `${window.cmsApiBase()}/api/cms/render?page=${encodeURIComponent(slug)}` +
                 `&section=${encodeURIComponent(sid)}&state=${state}` +
                 (token ? `&token=${encodeURIComponent(token)}` : '');
     try {

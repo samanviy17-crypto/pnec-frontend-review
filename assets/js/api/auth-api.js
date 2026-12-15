@@ -58,14 +58,6 @@ function _storeAuthResult(data, remember = true) {
   if (data && data.token) storage.setItem('pnec_token', data.token);
   if (data && data.user) storage.setItem('pnec_user', JSON.stringify(data.user));
 }
-async function validateAuthResponse(response) {
-  if (response.ok) return response;
-  const data = await response.json().catch(() => ({}));
-  const error = new Error(data.detail || data.message || getErrorMessage(classifyHttpError(response.status)));
-  error.type = classifyHttpError(response.status); error.status = response.status;
-  throw error;
-}
-
 function loginUser(email, password, remember) {
   return pnecJsonRequest(`${API_BASE}/api/auth/login`, {
     method: 'POST', credentials: 'include',
@@ -97,18 +89,31 @@ function logoutUser() {
   });
 }
 
-function fetchCurrentUser({strict = false} = {}) {
-  return pnecJsonRequest(`${API_BASE}/api/auth/me`, {
-    method: 'GET',
-    credentials: 'include',
-    headers: _getAuthHeaders(),
-  })
-    .then(function(data) { return data.user || null; })
-    .catch(function(error) {
+// Share only concurrent reads for the same credentials. Login, logout and a
+// changed bearer token each start a new read. Never cache a settled response.
+var fetchCurrentUser = (() => {
+  let pending;
+  return async function fetchCurrentUser({strict = false} = {}) {
+    const headers = _getAuthHeaders();
+    const revision = window.PNEC_AUTH_REVISION || 0;
+    if (!pending || pending.revision !== revision || pending.authorization !== headers.Authorization) {
+      pending = {
+        revision, authorization: headers.Authorization,
+        request: pnecJsonRequest(`${API_BASE}/api/auth/me`, {method: 'GET', credentials: 'include', headers}),
+      };
+    }
+    const read = pending;
+    try {
+      const data = await read.request;
+      return data.user ? {...data.user} : null;
+    } catch (error) {
       if (strict && error.status !== 401) throw error;
       return null;
-    });
-}
+    } finally {
+      if (pending === read) pending = undefined;
+    }
+  };
+})();
 
 function fetchNeighborhoodsForSelect() {
   return pnecJsonRequest(`${API_BASE}/api/neighborhoods`, {

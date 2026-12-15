@@ -9,12 +9,10 @@
 @import "base";
 
 // 3. Layout components
-@import "navbar";
 @import "footer";
 
 // 4. UI components (buttons, cards, forms, badges)
 @import "components";
 
 // 5. Feature-specific styles
-@import "homepage";
 @import "pages";

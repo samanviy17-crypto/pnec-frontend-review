@@ -6,7 +6,7 @@
 // embeddings; Phase 3 adds the time/risk awareness; Phase 4 adds
 // language-specific instructions.
 
-import { fetchAllFaq, searchFaq, searchNews, getLiveConditions } from './api.js';
+import { tokenize, fetchAllFaq, searchFaq, searchNews, getLiveConditions } from './api.js';
 
 // v3.11 — read settings prefs lazily so a circular import doesn't break tests.
 let _storeModule = null;
@@ -229,12 +229,6 @@ async function getFaqIndex() {
   return _faqIndexPromise;
 }
 
-function tokenize(s) {
-  return String(s || '').toLowerCase()
-    .replace(/[^a-z0-9 ]+/g, ' ')
-    .split(/\s+/).filter(t => t.length >= 3);
-}
-
 function scoreFaqItem(tokens, item) {
   const hay = `${item.question || item.title || ''} ${item.answer || item.body || ''}`.toLowerCase();
   let s = 0;
@@ -249,14 +243,7 @@ export async function retrieveFaqContext(query, limit = 6) {
     try {
       const scored = await tools.tfidfRerank(query, limit);
       if (scored.length) {
-        // Augment with API search (synonyms it might know)
-        let extra = [];
-        try { extra = await searchFaq(query); } catch (_e) { extra = []; }
-        const merged = [...scored];
-        (extra || []).slice(0, 4).forEach(e => {
-          if (!merged.find(m => (m.id || m.faq_id) === (e.id || e.faq_id))) merged.push(e);
-        });
-        return merged;
+        return await augmentFaq(query, scored);
       }
     } catch (_e) { /* fall through */ }
   }
@@ -272,6 +259,10 @@ export async function retrieveFaqContext(query, limit = 6) {
     .slice(0, limit)
     .map(x => x.item);
 
+  return augmentFaq(query, scored);
+}
+
+async function augmentFaq(query, scored) {
   let extra = [];
   try { extra = await searchFaq(query); } catch (_e) { extra = []; }
   const merged = [...scored];

@@ -421,9 +421,7 @@ class HelperBot {
     const activeIncident = false; // Phase 3 will surface this
     const items = pickEmptyStateSuggestions({ activeIncident, returning });
     renderSuggestionList(this.dom.emptySuggestions, items, (prompt) => {
-      this.dom.input.value = prompt;
-      this._onInputChange();
-      this._submitInput();
+      this._sendQuick(prompt);
     });
     // v3.6: populate the "Browse all topics" pill count
     if (this.dom.browseCount) this.dom.browseCount.textContent = totalTopicCount();
@@ -435,9 +433,7 @@ class HelperBot {
     if (!this.dom.topicsBody || !this.dom.topicsPanel) return;
     renderAllTopics(this.dom.topicsBody, (prompt) => {
       this._hideAllTopics();
-      this.dom.input.value = prompt;
-      this._onInputChange();
-      this._submitInput();
+      this._sendQuick(prompt);
     });
     // Hide the curated strip + the browse link + the trust tips,
     // show the full panel
@@ -737,9 +733,7 @@ class HelperBot {
         lastAssistantMessage: assistantText
       }).then(chips => {
         renderFollowupChips(this.dom.followups, chips, (text) => {
-          this.dom.input.value = text;
-          this._onInputChange();
-          this._submitInput();
+          this._sendQuick(text);
         });
       });
     }
@@ -977,7 +971,11 @@ class HelperBot {
   // v3.11 — Highlight the selected segment in a segmented control
   _syncSegmented(pref, value) {
     if (!this.dom.settingsDrawer) return;
-    this.dom.settingsDrawer.querySelectorAll(`.pb-seg[data-pref="${pref}"]`).forEach((btn) => {
+    this._syncChoice(`.pb-seg[data-pref="${pref}"]`, value);
+  }
+
+  _syncChoice(selector, value) {
+    this.dom.settingsDrawer.querySelectorAll(selector).forEach((btn) => {
       const on = btn.getAttribute('data-value') === value;
       btn.classList.toggle('is-selected', on);
       btn.setAttribute('aria-checked', String(on));
@@ -987,11 +985,7 @@ class HelperBot {
   // v3.11 — Highlight the selected accent swatch
   _syncSwatches(value) {
     if (!this.dom.settingsDrawer) return;
-    this.dom.settingsDrawer.querySelectorAll('.pb-swatch').forEach((btn) => {
-      const on = btn.getAttribute('data-value') === value;
-      btn.classList.toggle('is-selected', on);
-      btn.setAttribute('aria-checked', String(on));
-    });
+    this._syncChoice('.pb-swatch', value);
   }
 
   // v3.11 — Live counter for the custom-instructions textarea

@@ -103,13 +103,6 @@ function adminUpdateConfigEntry(key, value) {
   });
 }
 
-function adminBulkUpdateConfig(updates) {
-  return _admFetch(`${API_BASE}/api/site-config/bulk`, {
-    method: 'PATCH',
-    body: JSON.stringify({ updates }),
-  });
-}
-
 // ─── FAQ ─────────────────────────────────────────────────────────────────────
 
 function adminFetchFaqs() {

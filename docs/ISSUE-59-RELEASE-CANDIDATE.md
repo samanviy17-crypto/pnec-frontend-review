@@ -1,5 +1,11 @@
 # Issue #59 local release candidate
 
+## Second local cleanup review · December 15, 2026
+
+Pair this worktree with backend `06be4f99b687cfc185a4fdbb874321d2508ac761`. Keep deployment and remote reviews paused. This pass retires superseded navigation, layout styles and the local announcement patch, shares concurrent identity reads and batches scoped preparedness queries. No migration, account provisioning, translation publication or operator activity is included.
+
+Consult the workspace report `cleanup/pass2/README.md` before authorizing further work. Both the previous and current 1440 px layouts place the action row bottom at exactly 768 px. The legacy light-theme assertion requires strictly less than 768 px. Review that boundary without changing the approved appearance. Earlier results below apply to their named checkpoints.
+
 ## Local cleanup review · December 14, 2026
 
 Deployment is paused. The published review revisions remain backend #3 at `2b0463c`, frontend #8 at `9a82324` and frontend #9 at `635dab4`. The cleaned repositories are local branches named `local/cleanup`. The frontend includes the separate local compatibility checkpoint `f398bb9` after naming cleanup `001fb10`. That checkpoint pins the candidate schema check to `0006_events_weekly_content`. The historical production checkout still uses its own schema check. The published frontend review head has no correction.

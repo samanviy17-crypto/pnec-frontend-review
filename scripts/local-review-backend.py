@@ -18,7 +18,6 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--backend-root', type=Path, required=True)
 parser.add_argument('--port', type=int, default=8425)
 parser.add_argument('--resume-state', type=Path, help='Reuse only an existing private disposable state directory')
-parser.add_argument('--enable-announcements', action='store_true', help='Register the existing announcement blueprint locally; backend release still needs the supplied patch')
 args = parser.parse_args()
 source = args.backend_root.resolve(strict=True)
 assert (source / 'app/config.py').is_file(), 'Select the PNEC backend source'
@@ -70,13 +69,6 @@ from app.models.neighborhood import Neighborhood
 from app.models.user import User
 from werkzeug.security import generate_password_hash
 app = create_app(initialize_database=False)
-compatibility_fixes = []
-if args.enable_announcements:
-    # Existing routes/decorators unchanged; only repair the omitted registration
-    # in this disposable adapter, never the backend checkout or production app.
-    from app.routes.announcement import announcements_bp
-    app.register_blueprint(announcements_bp, url_prefix='/api')
-    compatibility_fixes.append('register-existing-announcements-blueprint')
 # Development cookies are HttpOnly, SameSite=Lax; HTTP loopback needs Secure=False.
 # No production configuration class or security middleware is changed.
 assert app.config['CSRF_PROTECTION_ENABLED'] is True
@@ -84,12 +76,6 @@ assert app.config['SESSION_COOKIE_HTTPONLY'] is True
 assert app.config['SESSION_COOKIE_SAMESITE'] == 'Lax'
 with app.app_context():
     upgrade(directory=str(copy / 'migrations'))
-    if args.enable_announcements:
-        # The frozen backend migration also omits this existing model. This
-        # additive table is created ONLY in the guarded disposable database.
-        from app.models.announcement import Announcement
-        Announcement.__table__.create(bind=db.engine, checkfirst=True)
-        compatibility_fixes.append('create-missing-announcements-table')
     if args.resume_state:
         credentials = prior
     else:
@@ -106,7 +92,7 @@ credential_file = state / 'credentials.json'
 credential_file.write_text(json.dumps(credentials, indent=2)+'\n'); credential_file.chmod(0o600)
 @app.get('/api/local-review')
 def local_review():
-    return jsonify({'disposable':True,'external_providers':False,'synthetic_data_only':True,'local_compatibility_fixes':compatibility_fixes})
+    return jsonify({'disposable':True,'external_providers':False,'synthetic_data_only':True,'local_compatibility_fixes':[]})
 from werkzeug.serving import make_server
 server = make_server('127.0.0.1', args.port, app, threaded=True)
 print(f'Disposable backend: http://localhost:{args.port}', flush=True)

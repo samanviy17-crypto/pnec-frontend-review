@@ -96,18 +96,6 @@ function updateKitProgressBar(total, checked) {
 }
 
 /**
- * Purpose: Update the item count display for a single category.
- * @param {string} categoryId - Category ID
- * @param {Array} items - Array of items in this category
- * @param {Object} state - Current state map
- * @returns {void}
- */
-function updateCategoryCount(categoryId, items, state) {
-  const countEl = document.getElementById(`cat-count-${categoryId}`);
-  if (countEl) countEl.textContent = `${countCheckedItems(items, state)}/${items.length}`;
-}
-
-/**
  * Purpose: Toggle the "why this matters" explanation for an item.
  * @param {HTMLElement} itemEl - The kit item container element
  * @returns {void}

@@ -3,21 +3,6 @@
 // These are WORKERS: they fetch and return data, no DOM manipulation.
 
 /**
- * Purpose: Fetch all FAQ categories from the API.
- * @returns {Promise<Array>} Array of { id, name, icon, display_order } objects
- * Algorithm:
- * 1. GET /api/faq/categories
- * 2. Validate response
- * 3. Return categories array
- */
-function fetchFaqCategories() {
-  return fetch(`${API_BASE}/api/faq/categories`, { credentials: 'include', headers: _getAuthHeaders() })
-    .then(validateResponse)
-    .then(response => response.json())
-    .then(data => data.categories || []);
-}
-
-/**
  * Purpose: Fetch all FAQ items for a given category.
  * @param {number} categoryId - The category's database ID
  * @returns {Promise<Array>} Array of { id, question, answer, helpful_count } objects

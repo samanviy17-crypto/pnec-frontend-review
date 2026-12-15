@@ -603,9 +603,7 @@
 
 /* ─── Reduced motion ─────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .pnec-nmap-loader-spinner,
-  .pnec-nmap-hotspot.is-search-match { animation: none; }
-  .pnec-nmap-hotspot { transition: none; }
+  .pnec-nmap-loader-spinner { animation: none; }
 }
 
 /* ─── Mobile drawer (≤600px) ─────────────────────────────────── */

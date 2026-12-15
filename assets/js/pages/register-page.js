@@ -227,6 +227,17 @@ function geolocateUser(button) {
     focusAddressSearch();
   }, 6000);
 
+  function useGpsFix(gpsFix) {
+    if (resolved) return;
+    resolved = true;
+    clearTimeout(overallTimer);
+    resolveNeighborhoodFromLocation({
+      coords: { latitude: gpsFix.lat, longitude: gpsFix.lng, accuracy: gpsFix.accuracy },
+      _source: 'gps',
+      _approximate: false,
+    }, button);
+  }
+
   // Phase 1: IP geolocation (fast, doesn't need permission)
   tryIpGeolocation()
     .then(ipFix => {
@@ -247,16 +258,7 @@ function geolocateUser(button) {
       // doesn't respond within 3s.
       updateNeighborhoodHelp("Got your general area (near Poway). Trying for a precise GPS fix…");
       tryGpsFix(3500)
-        .then(gpsFix => {
-          if (resolved) return;
-          resolved = true;
-          clearTimeout(overallTimer);
-          resolveNeighborhoodFromLocation({
-            coords: { latitude: gpsFix.lat, longitude: gpsFix.lng, accuracy: gpsFix.accuracy },
-            _source: 'gps',
-            _approximate: false,
-          }, button);
-        })
+        .then(useGpsFix)
         .catch(() => {
           if (resolved) return;
           resolved = true;
@@ -274,16 +276,7 @@ function geolocateUser(button) {
       if (resolved) return;
       updateNeighborhoodHelp("IP location failed — trying browser GPS as a backup (up to 4s)…");
       tryGpsFix(4000)
-        .then(gpsFix => {
-          if (resolved) return;
-          resolved = true;
-          clearTimeout(overallTimer);
-          resolveNeighborhoodFromLocation({
-            coords: { latitude: gpsFix.lat, longitude: gpsFix.lng, accuracy: gpsFix.accuracy },
-            _source: 'gps',
-            _approximate: false,
-          }, button);
-        })
+        .then(useGpsFix)
         .catch(() => {
           if (resolved) return;
           resolved = true;
@@ -530,6 +523,11 @@ function setAddressSearchLoading(button, isLoading) {
   button.textContent = isLoading ? 'Searching...' : 'Search';
 }
 
+function readNeighborhoodResult(response) {
+  if (response.status === 404) return null;
+  return validateResponse(response).then(r => r.json());
+}
+
 function lookupNeighborhoodForRegister(query) {
   const localMatch = findNeighborhoodByNumberOrName(query, neighborhoodState.neighborhoods || []);
   if (localMatch) return Promise.resolve(localMatch);
@@ -537,10 +535,7 @@ function lookupNeighborhoodForRegister(query) {
   return fetch(`${API_BASE}/api/neighborhoods/lookup?address=${encodeURIComponent(query)}`, {
     credentials: 'include',
   })
-    .then(response => {
-      if (response.status === 404) return null;
-      return validateResponse(response).then(r => r.json());
-    })
+    .then(readNeighborhoodResult)
     .then(data => {
       if (!data) return null;
       if (data.id) return data;
@@ -555,10 +550,7 @@ function lookupNeighborhoodFromCoordinates(latitude, longitude) {
   return fetch(`${API_BASE}/api/neighborhoods/lookup?${query}`, {
     credentials: 'include',
   })
-    .then(response => {
-      if (response.status === 404) return null;
-      return validateResponse(response).then(r => r.json());
-    })
+    .then(readNeighborhoodResult)
     .then(data => {
       if (!data) return null;
       if (data.neighborhood) return data.neighborhood;

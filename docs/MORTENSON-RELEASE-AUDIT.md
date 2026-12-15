@@ -131,7 +131,7 @@ python scripts/test-stakeholder-live.py --credentials-file <private-file> --outp
 python scripts/test-browser-review.py --output-dir /tmp/pnec-engines
 python scripts/test-review-accessibility.py --axe-script /path/to/axe.min.js --output-dir /tmp/pnec-a11y
 python scripts/test-authenticated-accessibility.py --credentials-file <private-file> --axe-script /path/to/axe.min.js --output-dir /tmp/pnec-a11y-auth
-python scripts/test-announcement-backend-patch.py --backend-root /path/to/pnec-backend-review --output-dir /tmp/pnec-patch
+python scripts/test-announcement-backend.py --backend-root /path/to/pnec-backend-review --output-dir /tmp/pnec-patch
 ```
 
 Existing Kanban stays open in Testing/In Progress. **Stakeholder-demo ready with
