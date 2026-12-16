@@ -207,8 +207,8 @@ with sync_playwright() as play:
         context.route('**/*',missing)
         page=context.new_page(); page.goto(base,wait_until='networkidle')
         close_home_welcome(page)
-        assert page.locator('#weekly-tip-content h3').inner_text()=='Set aside water for your household'
-        assert 'General preparedness guidance' in page.locator('#weekly-tip-source').inner_text()
+        assert page.locator('#weekly-tip-content h3').count()==0
+        assert page.locator('#weekly-tip-content a').get_attribute('href').endswith('/pages/preparedness-resources.html')
         assert page.get_by_role('link',name='Review your emergency kit →').is_visible()
         assert page.get_by_role('link',name='FEMA emergency kit guide').is_visible()
         assert page.locator('#pnec-bot-fab').evaluate("(button) => getComputedStyle(button).position !== 'fixed'")
@@ -253,7 +253,7 @@ with sync_playwright() as play:
         page.goto(base,wait_until='networkidle')
         close_home_welcome(page)
         assert page.locator('#pnec-alert-banner').is_hidden()
-        assert 'Set aside water' in page.locator('#weekly-tip-content').inner_text()
+        assert page.locator('#weekly-tip-content a').is_visible()
         page.goto(base+'pages/settings.html',wait_until='networkidle')
         close_home_welcome(page)
         page.select_option('[name="theme"]','dark')

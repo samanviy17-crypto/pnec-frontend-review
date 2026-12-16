@@ -265,7 +265,7 @@
     const data = await api('/preparedness/weekly?lang=' + encodeURIComponent(locale.language));
     const week = el('p', undefined, node);
     locale.text(el('span', undefined, week), 'community.weekOf', 'Week of {date}', {date: data.week_start});
-    week.append(' · ');
+    if (data.risk_available || data.tips.length) week.append(' · ');
     if (data.risk_available) {
       const threats = {general: 'General', fire: 'Wildfire', flood: 'Flood', heat: 'Heat'};
       locale.text(el('span', undefined, week), 'community.threatFocus', '{threat} focus', () => ({
@@ -276,7 +276,7 @@
         locale.text(el('span', undefined, week), 'Cached risk data', 'cached risk data');
         week.append(')');
       }
-    } else {
+    } else if (data.tips.length) {
       el('span', 'Live risk data unavailable; showing general preparedness tips.', week);
     }
     for (const tip of data.tips) {

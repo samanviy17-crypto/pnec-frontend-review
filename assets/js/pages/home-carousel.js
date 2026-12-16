@@ -39,7 +39,7 @@
   reduced.addEventListener('change', start);
   window.addEventListener('pnec:appearance-changed', start);
   start();
-  // Keep the static, sourced tip until the API supplies usable published content.
+  // Only published tips replace the resource links.
   const content = document.getElementById('weekly-tip-content');
   const source = document.getElementById('weekly-tip-source');
   const heading = document.getElementById('weekly-tip-heading');
@@ -85,7 +85,7 @@
       readMore.hidden = data.tips.length < 2;
     } catch {
       if (ownRequest !== tipRequest) return;
-      window.PNECLocale.text(heading, 'Preparedness tip');
+      window.PNECLocale.text(heading, 'Preparedness resources');
       content.replaceChildren(...originalContent);
       source.replaceChildren(...originalSource);
       window.PNECLocale.scanStatic(content);
