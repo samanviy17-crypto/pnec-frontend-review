@@ -6,6 +6,7 @@
   const synth = supported ? window.speechSynthesis : null;
   const locale = window.PNECLocale;
   let selectedRange = null, chunks = [], active = false, generation = 0;
+  window.PNECPageReader = { get active() { return active; } };
   function status(message) {const nodes=[...document.querySelectorAll('.pnec-speech-status')]; const target=document.querySelector('#pnec-audio-form .pnec-speech-status') || nodes[0]; nodes.forEach(node=>{locale.text(node,node===target?message:'');});}
   function settings() {return preferences.get().audio;}
   function pauseState(paused) {document.querySelectorAll('[data-speech="pause"]').forEach(button=>button.setAttribute('aria-pressed',String(paused)));}
@@ -55,6 +56,7 @@
     if(!supported) {status('Text-to-speech is unavailable in this browser.');return;}
     if(!audio.enabled) {status('Enable text-to-speech in Preferences first.');return;}
     if (!parts.length) {status('Select text or open a page with readable content.');return;}
+    window.dispatchEvent(new Event('pnec:reader-start'));
     stop(false);active=true;
     for (const {text, lang} of parts) {
       const segments = text.trim().match(/[\s\S]{1,200}(?:\s|$)|[\s\S]{1,200}/g) || [];

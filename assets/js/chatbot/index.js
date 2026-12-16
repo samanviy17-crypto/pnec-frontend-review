@@ -41,6 +41,7 @@ const $ = (id) => document.getElementById(id);
 class HelperBot {
   constructor() {
     this.dom = {};
+    this.speechGeneration = 0;
     this.activeConversationId = null;
     this.streamingState = null;          // { abort, msgId }
     this.activeImage = null;             // { dataUrl, alt } if user attached
@@ -84,7 +85,7 @@ class HelperBot {
     const siteLanguage = prefs.lang === 'tl' ? 'tl' : (window.PNECLocale?.language || prefs.lang);
     this._applyLang(siteLanguage);
     window.addEventListener('pnec:language-changed', event => {
-      this.voice?.stopSpeaking();
+      this._interruptSpeech();
       this._applyLang(event.detail);
       this.dom.prefLang.value = event.detail;
       this._updateGreeting();
@@ -240,7 +241,10 @@ class HelperBot {
       this._updateGreeting();
       this._renderEmptySuggestions();
     });
-    d.prefVoice.addEventListener('change', (e) => setPref('voiceReplies', e.target.checked));
+    d.prefVoice.addEventListener('change', (e) => {
+      setPref('voiceReplies', e.target.checked);
+      if (!e.target.checked) this._interruptSpeech();
+    });
     d.prefMotion.addEventListener('change', (e) => {
       setPref('reducedMotion', e.target.checked);
       document.documentElement.classList.toggle('pb-reduced-motion', e.target.checked);
@@ -318,32 +322,63 @@ class HelperBot {
     // Followup + empty suggestion containers wired via render functions.
     // Rail list is wired via _renderRail.
 
-    // Esc closes settings, backdrop, then panel.
     document.addEventListener('keydown', (e) => {
+      if (d.panel.hidden || e.isComposing) return;
+      if (e.key === 'Tab' && d.panel.classList.contains('is-modal')) {
+        const controls = [...d.panel.querySelectorAll('button, a[href], input, textarea, select, [tabindex]')]
+          .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length);
+        const first = controls[0], last = controls.at(-1);
+        if (first && (!d.panel.contains(e.target) || e.target === (e.shiftKey ? first : last))) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
       if (e.key !== 'Escape') return;
-      if (!d.panel || d.panel.hidden) return;
-      if (d.panel.classList.contains('is-settings-open')) { this._toggleSettings(false); return; }
-      if (d.panel.classList.contains('is-modal')) { this.setMode('docked'); return; }
-      this.close();
+      e.preventDefault();
+      if (d.panel.classList.contains('is-settings-open')) {
+        this._interruptSpeech();
+        this._toggleSettings(false);
+      } else {
+        this.close();
+      }
     });
   }
 
-  // ─── Open / close / mode ────────────────────────────────────────
+  _interruptSpeech() {
+    // Replies may finish after the user closes and reopens the panel.
+    this.speechGeneration++;
+    this.voice?.stopSpeaking();
+    this.voice?.cancelListening(this);
+    this.dom.voiceStatus.textContent = '';
+  }
 
   open() {
-    this.dom.panel.hidden = false;
-    this.dom.fab.setAttribute('aria-expanded', 'true');
-    const target = this.dom.panel.classList.contains('is-settings-open')
-      ? this.dom.settingsClose : this.dom.input;
-    target?.focus({ preventScroll: true });
+    const d = this.dom;
+    d.panel.hidden = false;
+    d.fab.setAttribute('aria-expanded', 'true');
+    d.fab.tabIndex = -1;
     this._updateBackdrop();
+    this._focusComposer();
+  }
+
+  _focusComposer() {
+    const d = this.dom;
+    if (d.panel.hidden || d.panel.classList.contains('is-settings-open')) return;
+    if (!d.input.getClientRects().length && d.panel.classList.contains('is-rail-open')) {
+      this._toggleRail();
+    }
+    d.input.focus({ preventScroll: true });
   }
 
   close() {
-    this.dom.panel.hidden = true;
-    this.dom.fab.setAttribute('aria-expanded', 'false');
-    this.dom.backdrop.hidden = true;
-    this.dom.voiceStatus.textContent = '';
+    const d = this.dom;
+    this._interruptSpeech();
+    d.panel.hidden = true;
+    d.panel.classList.remove('is-settings-open');
+    d.backdrop.hidden = true;
+    d.fab.setAttribute('aria-expanded', 'false');
+    d.fab.removeAttribute('tabindex');
+    d.fab.focus({ preventScroll: true });
     setPref('dismissedAt', Date.now());
   }
 
@@ -358,12 +393,14 @@ class HelperBot {
 
   _updateBackdrop() {
     const isModal = this.dom.panel.classList.contains('is-modal');
+    this.dom.panel.setAttribute('aria-modal', String(isModal));
     this.dom.backdrop.hidden = !isModal;
   }
 
   _toggleRail() {
     const opened = this.dom.panel.classList.toggle('is-rail-open');
     setPref('railOpen', opened);
+    (opened ? this.dom.railSearch : this.dom.railToggle).focus();
   }
 
   _toggleSettings(force) {
@@ -493,6 +530,7 @@ class HelperBot {
     this.activeConversationId = id;
     this._renderTranscript();
     this._renderRail();
+    this._focusComposer();
   }
 
   _deleteConversation(id) {
@@ -513,7 +551,7 @@ class HelperBot {
     this._renderRail();
     this._showEmptyState();
     this._renderEmptySuggestions();
-    this.dom.input?.focus({ preventScroll: true });
+    this._focusComposer();
   }
 
   // ─── Transcript ─────────────────────────────────────────────────
@@ -612,6 +650,8 @@ class HelperBot {
     this._clearAttachment();
     this._onInputChange();
 
+    this._focusComposer();
+
     // Phase 3: emergency detection
     if (this.emergency && typeof this.emergency.detect === 'function') {
       const isEmergency = this.emergency.detect(text);
@@ -626,6 +666,7 @@ class HelperBot {
   }
 
   async _runAssistantTurn(userText, _attachments) {
+    const generation = this.speechGeneration;
     const convo = getActiveConversation();
     if (!convo) return;
     const user = getCachedUser();
@@ -718,7 +759,7 @@ class HelperBot {
       });
       // Replace the streaming element with the canonical rendered one
       placeholderEl.replaceWith(buildMessageEl(saved, { userInitials: this._userInitials() }));
-      if (this.voice && getPrefs().voiceReplies) {
+      if (generation === this.speechGeneration && this.voice && getPrefs().voiceReplies) {
         this._speakReply(displayText, lang);
       }
     }
@@ -1013,6 +1054,7 @@ class HelperBot {
   }
 
   _speakReply(text, lang) {
+    if (this.dom.panel.hidden || window.PNECPageReader?.active) return;
     const announcement = this.dom.voiceStatus;
     if (this.voice?.speak(text, lang)) {
       announcement.textContent = '';

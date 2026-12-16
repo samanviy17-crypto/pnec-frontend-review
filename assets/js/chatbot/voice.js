@@ -104,8 +104,13 @@ function startListen(bot) {
   }
 }
 
+export function cancelListening(bot) {
+  if (isListening) stopListen(bot);
+}
+
 function stopListen(bot, autoSubmit = false) {
   if (recognizer) {
+    recognizer.onresult = recognizer.onend = recognizer.onerror = null;
     try { recognizer.stop(); } catch (_e) {}
     recognizer = null;
   }
@@ -121,10 +126,14 @@ function stopListen(bot, autoSubmit = false) {
 
 // Speak an assistant response
 let currentUtterance = null;
+// The page reader takes the shared queue before browser cancellation events arrive.
+window.addEventListener?.('pnec:reader-start', () => { currentUtterance = null; });
 export function speak(text, lang = 'en-US') {
   if (!SS || !text) return false;
-  // Stop any in-flight utterance
+  if (window.PNECPageReader?.active) return false;
+  // Reset pending native synthesis too, including cancelled utterances awaiting callbacks.
   try { SS.cancel(); } catch (_e) {}
+  currentUtterance = null;
   // Strip markdown that doesn't read aloud well
   const clean = String(text)
     .replace(/```[\s\S]*?```/g, '. code block. ')
@@ -145,11 +154,18 @@ export function speak(text, lang = 'en-US') {
   u.pitch = 1.0;
   u.volume = 1.0;
   currentUtterance = u;
-  try { SS.speak(u); return true; } catch (_e) { return false; }
+  // A delayed cancellation event must not release a newer reply.
+  u.onend = u.onerror = () => {
+    if (currentUtterance === u) currentUtterance = null;
+  };
+  try { SS.speak(u); return true; } catch (_e) {
+    currentUtterance = null;
+    return false;
+  }
 }
 
 export function stopSpeaking() {
-  if (!SS) return;
-  try { SS.cancel(); } catch (_e) {}
+  if (!currentUtterance) return;
   currentUtterance = null;
+  try { SS.cancel(); } catch (_e) {}
 }
