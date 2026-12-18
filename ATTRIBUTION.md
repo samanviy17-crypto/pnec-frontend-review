@@ -41,3 +41,7 @@ live-preview contrast math. The existing vendored OCS toolkit and Apache-2.0
 license remain in `_sass/vendor/ocs/`. PNEC adjusts palette contrast, adds Sunset,
 and retains its own API/account/storage contracts. Source URLs and inspected
 revision are recorded in [the follow-up audit](docs/NAVIGATION-PREFERENCES.md).
+
+## CPT reference release
+
+OpenAI Codex generated the reference modules in assets/js/cpt, their UI bindings, styles, added interface translations and synthetic tests in scripts/cpt. These are AI-authored reference implementations inspired by team issues #60–64. The students retain their own plans and pre-existing work. Do not submit these references as student-written procedures or evidence of individual authorship. Existing application components retain their original history.
