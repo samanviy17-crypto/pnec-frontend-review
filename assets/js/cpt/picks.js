@@ -26,7 +26,7 @@ export function mountPicks(hub) {
   function paint(button) {
     const selected=ids.includes(Number(button.dataset.pick));
     button.setAttribute('aria-pressed',String(selected));
-    label(button,selected?'Remove pick':'Save event');
+    label(button,selected?'Remove pick':'Add to picks');
     button.disabled=!selected&&ids.length>=20;
   }
   function sync(write) {
@@ -42,7 +42,7 @@ export function mountPicks(hub) {
   }
   function attach(body,event) {
     if(event.status!=='scheduled'||!Number.isSafeInteger(event.id)||event.id<1)return;
-    const button=action(body,'Save event',()=>{
+    const button=action(body,'Add to picks',()=>{
       if(ids.includes(event.id))ids=ids.filter(id=>id!==event.id);
       else if(ids.length<20)ids.push(event.id);
       sync(true);

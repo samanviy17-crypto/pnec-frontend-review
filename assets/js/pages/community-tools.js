@@ -141,7 +141,7 @@
           const line=el('p',undefined,card);
           line.className='shift-eligibility';
           const {spots,reason}=options[index];
-          locale.text(line,'{n} spots left · {state}','{n} spots left · {state}',()=>({n:spots,state:locale.t(reason)}));
+          locale.text(line,'cpt.Spots remaining: {n} · {state}','Spots remaining: {n} · {state}',()=>({n:spots,state:locale.t("cpt."+reason,reason)}));
         }
         if (user && t.signed_up) button(card, 'Cancel my signup', async () => {await api(`/volunteer/tasks/${t.id}/signup`, 'DELETE'); await refresh();});
         else if (user && !t.closed && t.claimed_count < t.capacity && new Date(t.starts_at) > new Date()) button(card, 'Claim a slot', async () => {await api(`/volunteer/tasks/${t.id}/signup`, 'POST', {}); await refresh();});

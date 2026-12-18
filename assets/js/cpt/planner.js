@@ -3,11 +3,11 @@ import {householdInput} from './inputs.js';
 import {node,field,label,status} from './view.js';
 const kit = 'https://www.ready.gov/sites/default/files/documents/files/checklist3.pdf';
 const rules = [
-  ['water',0,'Water for {n} people','https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html'],
+  ['water',0,'Water (household size {n})','https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html'],
   ['communication',0,'Household contact plan','https://ready.iowa.gov/be-prepared/make-plan'],
   ['routes',0,'Wildfire evacuation routes','https://www.fire.ca.gov/readyforwildfire/',h=>h.fire],
   ['transport',0,'Evacuation assistance arranged','https://www.cdc.gov/disability-emergency-preparedness/people-with-disabilities/sheltering-and-evacuating.html',h=>h.support],
-  ['pets',1,'Pet supplies for {n} pets','https://www.fema.gov/sites/default/files/documents/fema_hm-prepare-your-pets-for-disasters_english.pdf',h=>h.pets>0],
+  ['pets',1,'Pet supplies (pet count {n})','https://www.fema.gov/sites/default/files/documents/fema_hm-prepare-your-pets-for-disasters_english.pdf',h=>h.pets>0],
   ['light',1,'Flashlight and spare batteries',kit],
   ['aid',1,'First aid kit',kit],
   ['furniture',2,'Earthquake furniture safety','https://www.fema.gov/sites/default/files/2020-06/prepareathon_earthquakes_htg.pdf',h=>h.quake],
@@ -59,7 +59,7 @@ export function mountPlanner(root,record) {
       checks[id].disabled=hidden;
       if(hidden) checks[id].checked=false;
     }
-    label(checks.pets.nextElementSibling,'Pet supplies for {n} pets',{n:pets.value});
+    label(checks.pets.nextElementSibling,'Pet supplies (pet count {n})',{n:pets.value});
   }
   update();
   node(form,'button','Generate plan').type='submit';
@@ -71,7 +71,7 @@ export function mountPlanner(root,record) {
     const s={...saved.status,gallons:gallons.value===''?null:gallons.valueAsNumber};
     for(const [id,box] of Object.entries(checks)) s[id]=box.checked;
     const plan=generatePreparednessPlan(household(),s);
-    summary.textContent=window.PNECLocale.t('{done} of {total} ({pct}%) · Self-report only','{done} of {total} ({pct}%) · Self-report only',
+    summary.textContent=window.PNECLocale.t('cpt.{done} of {total} ({pct}%) · Self-report only','{done} of {total} ({pct}%) · Self-report only',
       {done:plan.complete,total:plan.total,pct:plan.percent});
     plan.groups.forEach((g,i)=>{
       if(!g.length)return;

@@ -1,3 +1,4 @@
+const common=new Set(['Green','All categories','Cancelled','Wildfire','Earthquake','Downed tree','Blocked route','Damaged hydrant','Other']);
 // AI-authored reference UI, separate from student work.
 export function node(parent, tag, key, values) {
   const el = document.createElement(tag);
@@ -6,7 +7,8 @@ export function node(parent, tag, key, values) {
   return el;
 }
 export function label(el,key,values) {
-  window.PNECLocale.text(el,key,key,values);
+  const l=window.PNECLocale;
+  l.text(el,common.has(key)||key.startsWith('community.')?key:'cpt.'+key,key,values);
 }
 export function field(parent,key,type,config={}) {
   const wrapper = node(parent,'label');

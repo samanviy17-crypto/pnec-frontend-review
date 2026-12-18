@@ -8,9 +8,9 @@ export function filterHazardReports(reports,category,state) {
 export function controls(parent,categories,actions,locale) {
   const box=node(parent,'div');box.className='pnec-ref';
   const grid=node(box,'div');grid.className='ref-grid';
-  const category=choice(grid,'Hazard type',[['','All categories'],...Object.entries(categories)]);
+  const category=choice(grid,'Filter by category',[['','All categories'],...Object.entries(categories)]);
   const state=choice(grid,'Report status',[['','All statuses'],...Object.keys(actions).map(s=>[s,'community.hazardStatus.'+s])]);
-  for (const option of [...state.options].slice(1)) locale.text(option,option.value==='open'?'community.hazardStatus.open':'community.hazardStatus.'+option.value,option.value);
+  for (const option of [...state.options].slice(1)) locale.text(option,'community.hazardStatus.'+option.value,option.value);
   const summary=status(box);
   let rows=[],cards=[];
   function apply(){
