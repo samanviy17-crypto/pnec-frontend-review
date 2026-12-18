@@ -201,6 +201,9 @@
     const list = el('div', undefined, node);
     const categories = {tree:'Downed tree', route:'Blocked route', hydrant:'Damaged hydrant', other:'Other'};
     const actions = {open:'Mark open', reviewing:'Mark reviewing', resolved:'Mark resolved'};
+    const filters = await import('../cpt/hazards.js').catch(()=>null);
+    const applyFilters=filters?.controls(node,categories,actions,locale);
+    node.append(list);
     async function refresh() {
       const data = await api('/hazards'); list.replaceChildren();
       if (!data.hazards.length) el('p', 'No hazard reports to display.', list);
@@ -217,6 +220,7 @@
         el('p', h.description, card, false);
         if (managing()) Object.keys(actions).filter(s => s !== h.status).forEach(s => button(card, actions[s], async () => {await api(`/hazards/${h.id}`, 'PATCH', {status:s}); await refresh();}));
       });
+      applyFilters?.(data.hazards,list);
     }
     await refresh();
     const f = form(node, 'Submit hazard report', async data => {await api('/hazards', 'POST', numberData(data, ['neighborhood_id'])); f.reset(); await refresh();});
