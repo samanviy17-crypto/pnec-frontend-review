@@ -135,7 +135,7 @@
     text-align: center;
     margin-top: 32px;
     padding: 28px 24px;
-    background: linear-gradient(135deg, #fff 0%, #fbf8f1 100%);
+    background: var(--pnec-surface);
     border: 1px solid var(--sec-border);
     border-radius: 18px;
   }
@@ -153,8 +153,8 @@
     display: inline-flex;
     align-items: center; gap: 8px;
     padding: 13px 24px;
-    background: linear-gradient(135deg, var(--sec-green), var(--sec-deep));
-    color: $beasts-white;
+    background: var(--pnec-brand);
+    color: var(--pnec-brand-ink);
     border-radius: 12px;
     font-weight: 700;
     text-decoration: none;

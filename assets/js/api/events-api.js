@@ -11,6 +11,16 @@ function fetchEvents(category) {
   return fetchEventList('', category ? {category} : {});
 }
 
+function fetchPromotedEvents() {
+  return fetchEventList('', {promotion: '1'});
+}
+
+async function fetchEvent(id) {
+  const data = await pnecJsonRequest(`${API_BASE}/api/events/${id}`);
+  if (!data?.event || String(data.event.id) !== String(id)) throw new Error('Invalid event');
+  return data.event;
+}
+
 function fetchEventsForMonth(month, year, category) {
   return fetchEventList('/calendar', {month, year, ...(category ? {category} : {})});
 }

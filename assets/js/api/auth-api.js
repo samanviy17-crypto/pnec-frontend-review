@@ -1,7 +1,7 @@
 // assets/js/api/auth-api.js
 // Responsibility: Auth fetch workers — backend auth plus local user cache in page layer.
 
-// AI-assisted reliability change (OpenAI Codex), not proof of personal Create authorship.
+// AI-assisted reliability change, not proof of personal Create authorship.
 // Bound both fetch and body reading; never retry a write automatically because
 // a lost response does not establish whether the server committed the write.
 async function pnecJsonRequest(url, options = {}, timeoutMs = 15000) {
@@ -13,7 +13,11 @@ async function pnecJsonRequest(url, options = {}, timeoutMs = 15000) {
     try { data = response.status === 204 ? null : await response.json(); }
     catch (error) {
       if (controller.signal.aborted) throw error;
-      if (response.ok) throw new Error('Server returned an unreadable response. Please retry.');
+      if (response.ok) {
+        const invalid = new Error('Server returned an unreadable response. Please retry.');
+        invalid.code = 'UNREADABLE_RESPONSE';
+        throw invalid;
+      }
       data = {};
     }
     if (!response.ok) {
@@ -22,6 +26,7 @@ async function pnecJsonRequest(url, options = {}, timeoutMs = 15000) {
       const error = new Error(response.status >= 500 || response.status === 404 ? getErrorMessage(type) : [401,403].includes(response.status) ? (detail === 'CSRF_REJECTED' ? 'This request was blocked by the origin/CSRF security check. Use the approved local preview origin; do not disable CSRF.' : getErrorMessage(type)) :
         (typeof detail === 'string' ? detail : getErrorMessage(type)));
       error.status = response.status; error.type = type;
+      error.code = detail === 'CSRF_REJECTED' ? 'CSRF_REJECTED' : data?.code || data?.error;
       throw error;
     }
     return data;
@@ -53,14 +58,6 @@ function _storeAuthResult(data, remember = true) {
   if (data && data.token) storage.setItem('pnec_token', data.token);
   if (data && data.user) storage.setItem('pnec_user', JSON.stringify(data.user));
 }
-async function validateAuthResponse(response) {
-  if (response.ok) return response;
-  const data = await response.json().catch(() => ({}));
-  const error = new Error(data.detail || data.message || getErrorMessage(classifyHttpError(response.status)));
-  error.type = classifyHttpError(response.status); error.status = response.status;
-  throw error;
-}
-
 function loginUser(email, password, remember) {
   return pnecJsonRequest(`${API_BASE}/api/auth/login`, {
     method: 'POST', credentials: 'include',
@@ -92,18 +89,31 @@ function logoutUser() {
   });
 }
 
-function fetchCurrentUser({strict = false} = {}) {
-  return pnecJsonRequest(`${API_BASE}/api/auth/me`, {
-    method: 'GET',
-    credentials: 'include',
-    headers: _getAuthHeaders(),
-  })
-    .then(function(data) { return data.user || null; })
-    .catch(function(error) {
+// Share only concurrent reads for the same credentials. Login, logout and a
+// changed bearer token each start a new read. Never cache a settled response.
+var fetchCurrentUser = (() => {
+  let pending;
+  return async function fetchCurrentUser({strict = false} = {}) {
+    const headers = _getAuthHeaders();
+    const revision = window.PNEC_AUTH_REVISION || 0;
+    if (!pending || pending.revision !== revision || pending.authorization !== headers.Authorization) {
+      pending = {
+        revision, authorization: headers.Authorization,
+        request: pnecJsonRequest(`${API_BASE}/api/auth/me`, {method: 'GET', credentials: 'include', headers}),
+      };
+    }
+    const read = pending;
+    try {
+      const data = await read.request;
+      return data.user ? {...data.user} : null;
+    } catch (error) {
       if (strict && error.status !== 401) throw error;
       return null;
-    });
-}
+    } finally {
+      if (pending === read) pending = undefined;
+    }
+  };
+})();
 
 function fetchNeighborhoodsForSelect() {
   return pnecJsonRequest(`${API_BASE}/api/neighborhoods`, {

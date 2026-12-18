@@ -131,7 +131,7 @@ function pnecAdminToken() {
   // ─── Toast ─────────────────────────────────────────────────────
   var toastTimer;
   function toast(msg, isErr) {
-    toastEl.textContent = msg;
+    window.PNECLocale.text(toastEl, msg);
     toastEl.classList.toggle('is-err', !!isErr);
     toastEl.classList.add('is-shown');
     clearTimeout(toastTimer);
@@ -255,7 +255,7 @@ function pnecAdminToken() {
     key = pnecAdminToken();
     if (!key) { showGate('Please sign in with an administrator account first.'); return; }
     adminKey = key;
-    keyErr.textContent = 'Checking…';
+    window.PNECLocale.text(keyErr, 'Checking…');
     keyBtn.disabled = true;
     fetch(API_BASE + '/api/admin/publish/health', { headers: apiHeaders() })
       .then(function (r) {
@@ -293,7 +293,7 @@ function pnecAdminToken() {
   function loadNav() {
     statusEl.classList.remove('is-dirty', 'is-saving');
     statusEl.classList.add('is-clean');
-    statusEl.textContent = 'Loading…';
+    window.PNECLocale.text(statusEl, 'Loading…');
 
     fetch(API_BASE + '/api/admin/publish/file?path=' + encodeURIComponent(FILE_PATH), { headers: apiHeaders() })
       .then(function (r) {
@@ -313,8 +313,8 @@ function pnecAdminToken() {
         loadSuggestions();
       })
       .catch(function (e) {
-        toast(e.message || 'Failed to load nav.', true);
-        statusEl.textContent = 'Load failed';
+        toast('Load failed', true);
+        window.PNECLocale.text(statusEl, 'Load failed');
       });
   }
 
@@ -327,7 +327,7 @@ function pnecAdminToken() {
     revBtn.disabled = true;
     statusEl.classList.remove('is-clean', 'is-dirty');
     statusEl.classList.add('is-saving');
-    statusEl.textContent = 'Saving…';
+    window.PNECLocale.text(statusEl, 'Saving…');
 
     var body = {
       path: FILE_PATH,
@@ -350,7 +350,7 @@ function pnecAdminToken() {
             toast('Someone else updated the nav file. Reloading.', true);
             statusEl.classList.remove('is-saving');
             statusEl.classList.add('is-dirty');
-            statusEl.textContent = 'Reloading…';
+            window.PNECLocale.text(statusEl, 'Reloading…');
             setTimeout(loadNav, 600);
             return;
           }
@@ -360,22 +360,22 @@ function pnecAdminToken() {
         fileSha = (res.j && (res.j.file_sha || res.j.sha || res.j.content_sha)) || fileSha;
         initialItems = deepClone(items);
         markClean();
-        toast('Saved. Live on the site after the next Jekyll build.');
+        toast('Saved. Changes will be visible after the next site build.');
       })
       .catch(function (e) {
         saveBtn.disabled = false;
         revBtn.disabled = false;
         statusEl.classList.remove('is-saving', 'is-clean');
         statusEl.classList.add('is-dirty');
-        statusEl.textContent = 'Save failed';
-        toast(e.message || 'Save failed.', true);
+        window.PNECLocale.text(statusEl, 'Save failed');
+        toast('Save failed', true);
       });
   }
 
   saveBtn.addEventListener('click', save);
   revBtn.addEventListener('click', function () {
     if (!isDirty()) return;
-    if (!confirm('Discard your unsaved changes?')) return;
+    if (!confirm(window.PNECLocale.t('Discard your unsaved changes?'))) return;
     items = deepClone(initialItems);
     render();
     markClean();
@@ -457,6 +457,7 @@ function pnecAdminToken() {
     } else {
       items.forEach(function (it, idx) { listEl.appendChild(rowEl(it, idx)); });
     }
+    window.PNECLocale.scanStatic(listEl);
     renderPreview();
   }
 
@@ -503,7 +504,7 @@ function pnecAdminToken() {
     del.type = 'button'; del.className = 'an-btn is-small is-danger'; del.textContent = 'Delete';
     del.setAttribute('aria-label', 'Delete this nav item');
     del.addEventListener('click', function () {
-      if (!confirm('Remove "' + (it.title || it.url) + '" from the nav?')) return;
+      if (!confirm(window.PNECLocale.t('admin.nav.remove', 'Remove “{item}” from navigation?', {item: it.title || it.url}))) return;
       items.splice(idx, 1);
       render(); markDirty(); loadSuggestions();
     });
@@ -566,7 +567,12 @@ function pnecAdminToken() {
     items.forEach(function (it) {
       var li = document.createElement('li');
       var a = document.createElement('a');
-      a.textContent = it.title || '(untitled)';
+      if (it.title) {
+        a.translate = false;
+        a.textContent = it.title;
+      } else {
+        window.PNECLocale.text(a, '(untitled)');
+      }
       a.href = it.external ? (it.url || '#')
                            : ((SITE_PREFIX || '') + (it.url || '/').replace(/^\/+/, '/'));
       if (it.external) { a.target = '_blank'; a.rel = 'noopener'; }
@@ -578,12 +584,9 @@ function pnecAdminToken() {
   // ─── Validation + dirty tracking ───────────────────────────────
   function validate() {
     var errs = [];
-    items.forEach(function (it, i) {
-      var label = it.title ? '"' + it.title + '"' : 'item #' + (i + 1);
-      if (!it.title || !it.title.trim())
-        errs.push('Title is required for ' + label + '.');
-      if (!it.url || !it.url.trim())
-        errs.push('URL is required for ' + label + '.');
+    items.forEach(function (it) {
+      if (!it.title || !it.title.trim()) errs.push('Title is required.');
+      if (!it.url || !it.url.trim()) errs.push('URL is required.');
     });
     return errs;
   }
@@ -592,12 +595,12 @@ function pnecAdminToken() {
   function markDirty() {
     statusEl.classList.remove('is-clean', 'is-saving');
     statusEl.classList.add('is-dirty');
-    statusEl.textContent = 'Unsaved changes';
+    window.PNECLocale.text(statusEl, 'Unsaved changes');
   }
   function markClean() {
     statusEl.classList.remove('is-dirty', 'is-saving');
     statusEl.classList.add('is-clean');
-    statusEl.textContent = items.length ? 'No changes' : 'No nav items';
+    window.PNECLocale.text(statusEl, items.length ? 'No changes' : 'No nav items');
   }
 
   // ─── Helpers ──────────────────────────────────────────────────

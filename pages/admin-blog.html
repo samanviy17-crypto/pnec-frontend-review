@@ -94,20 +94,20 @@ permalink: /pages/admin-blog.html
         </div>
 
         <div class="ab-toolbar" role="toolbar" aria-label="Formatting toolbar">
-          <button type="button" class="ab-tool" data-wrap="<strong>|</strong>" title="Bold (Cmd/Ctrl-B)"><b>B</b></button>
-          <button type="button" class="ab-tool" data-wrap="<em>|</em>" title="Italic (Cmd/Ctrl-I)"><i>I</i></button>
-          <button type="button" class="ab-tool" data-wrap="<u>|</u>" title="Underline">U</button>
+          <button type="button" class="ab-tool" data-wrap="<strong>|</strong>" title="Bold (Cmd/Ctrl-B)" aria-label="Bold (Cmd/Ctrl-B)"><b>B</b></button>
+          <button type="button" class="ab-tool" data-wrap="<em>|</em>" title="Italic (Cmd/Ctrl-I)" aria-label="Italic (Cmd/Ctrl-I)"><i>I</i></button>
+          <button type="button" class="ab-tool" data-wrap="<u>|</u>" title="Underline" aria-label="Underline">U</button>
           <span class="ab-tool" aria-hidden="true" style="cursor:default;padding:6px 4px;color:#d8d4c4;">|</span>
-          <button type="button" class="ab-tool" data-insert='&lt;h2&gt;Heading&lt;/h2&gt;' title="Heading 2">H2</button>
-          <button type="button" class="ab-tool" data-insert='&lt;h3&gt;Subheading&lt;/h3&gt;' title="Heading 3">H3</button>
-          <button type="button" class="ab-tool" data-wrap="<p>|</p>" title="Paragraph">¶</button>
+          <button type="button" class="ab-tool" data-insert='&lt;h2&gt;Heading&lt;/h2&gt;' title="Heading 2" aria-label="Heading 2">H2</button>
+          <button type="button" class="ab-tool" data-insert='&lt;h3&gt;Subheading&lt;/h3&gt;' title="Heading 3" aria-label="Heading 3">H3</button>
+          <button type="button" class="ab-tool" data-wrap="<p>|</p>" title="Paragraph" aria-label="Paragraph">¶</button>
           <span class="ab-tool" aria-hidden="true" style="cursor:default;padding:6px 4px;color:#d8d4c4;">|</span>
-          <button type="button" class="ab-tool" data-action="link" title="Insert link (Cmd/Ctrl-K)">🔗 Link</button>
-          <button type="button" class="ab-tool" data-action="image" title="Upload + insert image">📷 Image</button>
-          <button type="button" class="ab-tool" data-insert='&lt;ul&gt;&#10;  &lt;li&gt;Item&lt;/li&gt;&#10;  &lt;li&gt;Item&lt;/li&gt;&#10;&lt;/ul&gt;' title="Bullet list">• List</button>
-          <button type="button" class="ab-tool" data-insert='&lt;ol&gt;&#10;  &lt;li&gt;Step&lt;/li&gt;&#10;  &lt;li&gt;Step&lt;/li&gt;&#10;&lt;/ol&gt;' title="Numbered list">1. List</button>
-          <button type="button" class="ab-tool" data-insert='&lt;blockquote&gt;Quote&lt;/blockquote&gt;' title="Quote">❝</button>
-          <button type="button" class="ab-tool" data-insert='&lt;hr&gt;' title="Horizontal rule">—</button>
+          <button type="button" class="ab-tool" data-action="link" title="Insert link (Cmd/Ctrl-K)" aria-label="Insert link (Cmd/Ctrl-K)">🔗 Link</button>
+          <button type="button" class="ab-tool" data-action="image" title="Upload + insert image" aria-label="Upload + insert image">📷 Image</button>
+          <button type="button" class="ab-tool" data-insert='&lt;ul&gt;&#10;  &lt;li&gt;Item&lt;/li&gt;&#10;  &lt;li&gt;Item&lt;/li&gt;&#10;&lt;/ul&gt;' title="Bullet list" aria-label="Bullet list">• List</button>
+          <button type="button" class="ab-tool" data-insert='&lt;ol&gt;&#10;  &lt;li&gt;Step&lt;/li&gt;&#10;  &lt;li&gt;Step&lt;/li&gt;&#10;&lt;/ol&gt;' title="Numbered list" aria-label="Numbered list">1. List</button>
+          <button type="button" class="ab-tool" data-insert='&lt;blockquote&gt;Quote&lt;/blockquote&gt;' title="Quote" aria-label="Quote">❝</button>
+          <button type="button" class="ab-tool" data-insert='&lt;hr&gt;' title="Horizontal rule" aria-label="Horizontal rule">—</button>
           <span class="ab-tool" aria-hidden="true" style="cursor:default;padding:6px 4px;color:#d8d4c4;">|</span>
           <button type="button" class="ab-tool" id="ab-delete" title="Delete post" style="margin-left:auto;color:#80261b;">🗑 Delete</button>
         </div>
@@ -158,17 +158,27 @@ function pnecAdminToken() {
 
   function toast(msg, opts) {
     var el = $('ab-toast');
-    el.innerHTML = msg;
+    var message = document.createElement('span');
+    el.replaceChildren(message);
+    window.PNECLocale.text(message, msg);
+    if (opts?.href) {
+      var link = document.createElement('a');
+      link.href = opts.href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      window.PNECLocale.text(link, 'View →');
+      el.append(' ', link);
+    }
     el.classList.toggle('is-error', !!(opts && opts.error));
     el.classList.add('is-visible');
     clearTimeout(el._t);
     el._t = setTimeout(function() { el.classList.remove('is-visible'); }, (opts && opts.ms) || 4500);
   }
 
-  function setStatus(state, label) {
+  function setStatus(state, label, english = label, values = {}) {
     var el = $('ab-status');
     el.className = 'ab-status-pill is-' + state;
-    el.textContent = label;
+    window.PNECLocale.text(el, label, english, values);
   }
 
   function apiHeaders(extra) {
@@ -231,10 +241,14 @@ function pnecAdminToken() {
         if (!res.ok) throw new Error('list failed');
         posts = res.j.posts || [];
         renderList();
-        setStatus('published', posts.length + ' posts');
+        var status = $('ab-status');
+        status.className = 'ab-status-pill is-published';
+        window.PNECLocale.text(status, 'admin.blog.posts', 'Posts: {count}', function() {
+          return {count: posts.length.toLocaleString(document.documentElement.lang)};
+        });
       })
-      .catch(function(err) {
-        toast('Could not load posts: ' + esc(String(err.message || err)), { error: true });
+      .catch(function() {
+        toast('Could not load posts.', { error: true });
         setStatus('draft', 'Load failed');
       });
   }
@@ -243,18 +257,20 @@ function pnecAdminToken() {
     var ul = $('ab-post-list');
     if (!posts.length) {
       ul.innerHTML = '<li class="ab-empty"><div>No posts yet.</div><button type="button" class="ab-btn is-primary" id="ab-empty-new">+ New post</button></li>';
+      window.PNECLocale.scanStatic(ul);
       var ne = document.getElementById('ab-empty-new');
       if (ne) ne.addEventListener('click', newPost);
       return;
     }
     ul.innerHTML = posts.map(function(p) {
       var status = p.published ? '<span class="pill published">Live</span>' : '<span class="pill draft">Draft</span>';
-      var when = p.updated_at ? new Date(p.updated_at).toLocaleDateString() : '';
+      var when = p.updated_at ? new Date(p.updated_at).toLocaleDateString(document.documentElement.lang) : '';
       return '<li class="ab-post-item' + (p.id === currentId ? ' is-active' : '') + '" data-id="' + p.id + '">'
-           +   '<div class="title">' + esc(p.title) + '</div>'
+           +   '<div class="title" translate="no">' + esc(p.title) + '</div>'
            +   '<div class="meta">' + status + '<span>' + esc(when) + '</span></div>'
            + '</li>';
     }).join('');
+    window.PNECLocale.scanStatic(ul);
     ul.querySelectorAll('[data-id]').forEach(function(li) {
       li.addEventListener('click', function() {
         var id = parseInt(li.getAttribute('data-id'), 10);
@@ -320,7 +336,7 @@ function pnecAdminToken() {
       published: $('ab-published').value === '1',
     };
     $('ab-save').disabled = true;
-    $('ab-save').textContent = 'Saving…';
+    window.PNECLocale.text($('ab-save'), 'Saving…');
     setStatus('saving', 'Saving…');
 
     var method = currentId ? 'PATCH' : 'POST';
@@ -339,24 +355,27 @@ function pnecAdminToken() {
         var p = res.j.post;
         currentId = p.id;
         currentData = p;
-        toast('Saved! Post is <strong>' + (p.published ? 'live on the site' : 'a draft') + '</strong>. <a href="{{ "/pages/blog-post.html" | relative_url }}?slug=' + encodeURIComponent(p.slug) + '" target="_blank">View →</a>', { ms: 7000 });
+        toast(p.published ? 'The post is live.' : 'Draft saved.', {
+          ms: 7000, href: '{{ "/pages/blog-post.html" | relative_url }}?slug=' + encodeURIComponent(p.slug)
+        });
         $('ab-preview').disabled = false;
+        $('ab-delete').style.display = '';
         loadPosts();
         setStatus(p.published ? 'published' : 'draft', p.published ? 'Live' : 'Draft');
       })
-      .catch(function(err) {
-        toast('Save failed: ' + esc(String(err.message || err)), { error: true });
+      .catch(function() {
+        toast('Save failed', { error: true });
         setStatus('draft', 'Error');
       })
       .finally(function() {
         $('ab-save').disabled = false;
-        $('ab-save').textContent = 'Save';
+        window.PNECLocale.text($('ab-save'), 'Save');
       });
   }
 
   function deletePost() {
     if (!currentId) return;
-    if (!confirm('Delete "' + ($('ab-title').value || 'this post') + '"? Cannot be undone.')) return;
+    if (!confirm(window.PNECLocale.t('Delete this post? This action cannot be undone.'))) return;
     fetch(API_BASE + '/api/blog/' + currentId, { method: 'DELETE', headers: apiHeaders() })
       .then(function(r) {
         if (!r.ok) throw new Error('delete failed ' + r.status);
@@ -366,7 +385,7 @@ function pnecAdminToken() {
         $('ab-form').hidden = true;
         loadPosts();
       })
-      .catch(function(err) { toast(esc(String(err.message || err)), { error: true }); });
+      .catch(function() { toast('Could not delete post.', { error: true }); });
   }
 
   function preview() {
@@ -377,7 +396,9 @@ function pnecAdminToken() {
   // ─── Live counter ─────────────────────────────────────────────
   $('ab-content').addEventListener('input', updateCounter);
   function updateCounter() {
-    $('ab-counter').textContent = ($('ab-content').value || '').length.toLocaleString() + ' chars';
+    window.PNECLocale.text($('ab-counter'), 'admin.editor.characters', '{count} chars', () => ({
+      count: $('ab-content').value.length.toLocaleString(document.documentElement.lang)
+    }));
   }
 
   // ─── Toolbar ──────────────────────────────────────────────────
@@ -422,9 +443,9 @@ function pnecAdminToken() {
   }
 
   function insertLink() {
-    var url = prompt('Link URL (https://…)');
+    var url = prompt(window.PNECLocale.t('Link URL (https://…)'));
     if (!url) return;
-    var text = prompt('Link text', url) || url;
+    var text = prompt(window.PNECLocale.t('Link text'), url) || url;
     wrap('<a href="' + url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">|</a>');
     // After wrap, if no selection was active, paste text now
     var ta = $('ab-content');
@@ -452,7 +473,7 @@ function pnecAdminToken() {
       var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       var repoPath = 'assets/images/uploads/' + stamp + '_' + safe;
 
-      setStatus('saving', 'Uploading ' + safe + '…');
+      setStatus('saving', 'admin.upload.progress', 'Uploading {file}…', {file: safe});
       fetch(API_BASE + '/api/admin/publish/upload', {
         method: 'POST',
         headers: apiHeaders({ 'Content-Type': 'application/json' }),
@@ -471,12 +492,14 @@ function pnecAdminToken() {
             toast('Cover set. Save the post to commit.', { ms: 6000 });
           } else {
             insertAtCursor('<img src="' + siteUrl + '" alt="" loading="lazy">');
-            toast('Image inserted. <a href="' + (res.j.html_url || '#') + '" target="_blank">commit ' + ((res.j.commit_sha || '').slice(0,7)) + '</a>', { ms: 7000 });
+            var commitUrl = res.j.html_url || '';
+            toast('Image inserted.', { ms: 7000, href: commitUrl.startsWith('https://') ? commitUrl : '' });
           }
           setStatus(currentData && currentData.published ? 'published' : 'draft', currentData && currentData.published ? 'Live' : 'Draft');
         })
-        .catch(function(err) { toast('Upload failed: ' + esc(String(err.message || err)), { error: true }); setStatus('draft', 'Error'); });
+        .catch(function() { toast('Upload failed.', { error: true }); setStatus('draft', 'Error'); });
     };
+    reader.onerror = function() { toast('Could not read file.', {error: true}); };
     reader.readAsDataURL(file);
   });
 
@@ -499,9 +522,14 @@ function pnecAdminToken() {
     var url = $('ab-cover-url').value.trim();
     var prev = $('ab-cover-preview');
     if (url) {
-      prev.innerHTML = '<img src="' + esc(url) + '" alt="cover preview">';
+      var image = document.createElement('img');
+      image.src = url;
+      window.PNECLocale.attribute(image, 'alt', 'Cover preview');
+      prev.replaceChildren(image);
     } else {
-      prev.textContent = 'No cover';
+      var label = document.createElement('span');
+      window.PNECLocale.text(label, 'No cover');
+      prev.replaceChildren(label);
     }
   }
 

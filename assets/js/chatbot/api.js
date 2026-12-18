@@ -362,3 +362,10 @@ export async function submitToStaff({ name, email, question, context }) {
     throw e;
   }
 }
+
+// Shared by substring matching and TF-IDF ranking.
+export function tokenize(s) {
+  return String(s || '').toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .split(/\s+/).filter(t => t.length >= 3);
+}

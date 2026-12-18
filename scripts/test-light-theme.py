@@ -26,7 +26,7 @@ routes = {
 with sync_playwright() as play:
     browser = play.chromium.launch()
     for width in (390, 820, 1440):
-        context = browser.new_context(viewport={'width': width, 'height': 900}, color_scheme='dark', reduced_motion='reduce')
+        context = browser.new_context(viewport={'width': width, 'height': 768 if width == 1440 else 900}, color_scheme='dark', reduced_motion='reduce')
         context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
         page = context.new_page()
         page.goto(base, wait_until='networkidle')
@@ -38,11 +38,18 @@ with sync_playwright() as play:
         expect(page.locator('.pnec-action').first).to_have_css('background-color', 'rgb(255, 255, 255)')
         expect(page.locator('.pnec-hero-copy h1')).to_have_css('color', ink)
         expect(page.locator('.pnec-hero-actions .primary')).to_have_css('background-color', orange)
-        assert page.locator('.pnec-hero-backgrounds img').evaluate_all('(images) => images.every(image => image.naturalWidth > 0)')
+        assert page.locator('.pnec-hero-backgrounds img.is-current').evaluate('image => image.naturalWidth > 0')
+        assert page.locator('.pnec-hero-backgrounds img:not(.is-current)[src]').count() == 0
         assert page.locator('.pnec-hero-pause').is_hidden()
         assert page.locator('.pnec-photo-credit summary').is_visible()
         if width >= 1000:
-            assert page.locator('.pnec-actions').bounding_box()['y'] + page.locator('.pnec-actions').bounding_box()['height'] < 768
+            # A flush bottom edge fits. Check every action inside the actual short viewport.
+            cards = page.locator('.pnec-actions .pnec-action')
+            expect(cards).to_have_count(4)
+            for element in [page.locator('.pnec-actions'), *cards.all()]:
+                expect(element).to_be_visible()
+                expect(element).to_be_in_viewport(ratio=1)
+                assert element.evaluate('el => el.getBoundingClientRect().bottom <= innerHeight')
         close = page.locator('#pnec-bot-close')
         if close.is_visible():
             close.click()

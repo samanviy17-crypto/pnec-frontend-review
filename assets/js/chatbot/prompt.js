@@ -6,7 +6,7 @@
 // embeddings; Phase 3 adds the time/risk awareness; Phase 4 adds
 // language-specific instructions.
 
-import { fetchAllFaq, searchFaq, searchNews, getLiveConditions } from './api.js';
+import { tokenize, fetchAllFaq, searchFaq, searchNews, getLiveConditions } from './api.js';
 
 // v3.11 — read settings prefs lazily so a circular import doesn't break tests.
 let _storeModule = null;
@@ -28,7 +28,7 @@ async function getTfidf() {
   return _tfidfModule;
 }
 
-const PNEC_BASE = `You are Helper Bot — the friendly, plainspoken AI guide for the Poway Neighborhood Emergency Corps (PNEC), a 100% volunteer organization founded in 2003 that helps Poway, California households prepare for emergencies (wildfire, earthquake, extreme heat, power outages, flooding).
+const PNEC_BASE = `You are Helper Bot — the friendly, plainspoken AI guide for the Poway Neighborhood Emergency Corps (PNEC), a 100% volunteer organization established in 2011 that helps Poway, California households prepare for emergencies (wildfire, earthquake, extreme heat, power outages, flooding).
 
 Tone: warm, neighborly, never alarmist. Concrete actions over abstract advice. Cite the FAQ source ID when answering from the FAQ.
 
@@ -135,7 +135,7 @@ The PNEC admin surface has six tools, all reachable from the Admin Hub at /pages
    a) Drag the ⋮⋮ handle to reorder. ↑/↓ buttons work too.
    b) Each row: title (label), URL (site-rooted, like /pages/foo.html), match (optional comma-separated path substrings used to mark the link active).
    c) "Suggestions" panel chips show admin-created pages that aren't in the nav yet — click to add with one click.
-   d) Save commits _data/pnec_nav.yml. Jekyll rebuilds → nav reflects new items site-wide in ~1–2 min. WP-cloned marketing pages (about, programs-and-services, etc.) pick up the new items via assets/js/pnec-nav-patch.js which fetches /assets/data/pnec-nav.json and rewrites the DOM.
+   d) Save commits _data/pnec_nav.yml. Jekyll rebuilds → nav reflects new items site-wide in ~1–2 min.
 
 5. VOLUNTEER DASHBOARD — /pages/admin-volunteer.html. Every submission from /pages/volunteer.html: name, email, neighborhood, interest area, status workflow (new → contacted → onboarded → declined).
 
@@ -229,12 +229,6 @@ async function getFaqIndex() {
   return _faqIndexPromise;
 }
 
-function tokenize(s) {
-  return String(s || '').toLowerCase()
-    .replace(/[^a-z0-9 ]+/g, ' ')
-    .split(/\s+/).filter(t => t.length >= 3);
-}
-
 function scoreFaqItem(tokens, item) {
   const hay = `${item.question || item.title || ''} ${item.answer || item.body || ''}`.toLowerCase();
   let s = 0;
@@ -249,14 +243,7 @@ export async function retrieveFaqContext(query, limit = 6) {
     try {
       const scored = await tools.tfidfRerank(query, limit);
       if (scored.length) {
-        // Augment with API search (synonyms it might know)
-        let extra = [];
-        try { extra = await searchFaq(query); } catch (_e) { extra = []; }
-        const merged = [...scored];
-        (extra || []).slice(0, 4).forEach(e => {
-          if (!merged.find(m => (m.id || m.faq_id) === (e.id || e.faq_id))) merged.push(e);
-        });
-        return merged;
+        return await augmentFaq(query, scored);
       }
     } catch (_e) { /* fall through */ }
   }
@@ -272,6 +259,10 @@ export async function retrieveFaqContext(query, limit = 6) {
     .slice(0, limit)
     .map(x => x.item);
 
+  return augmentFaq(query, scored);
+}
+
+async function augmentFaq(query, scored) {
   let extra = [];
   try { extra = await searchFaq(query); } catch (_e) { extra = []; }
   const merged = [...scored];

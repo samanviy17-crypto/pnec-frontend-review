@@ -73,7 +73,6 @@
   min-width: 240px;
   align-items: flex-start;
 }
-.pnec-nmap-search-label { position: absolute; left: -9999px; }
 .pnec-nmap-search-input-wrap {
   position: relative;
   flex: 1;
@@ -604,9 +603,7 @@
 
 /* ─── Reduced motion ─────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .pnec-nmap-loader-spinner,
-  .pnec-nmap-hotspot.is-search-match { animation: none; }
-  .pnec-nmap-hotspot { transition: none; }
+  .pnec-nmap-loader-spinner { animation: none; }
 }
 
 /* ─── Mobile drawer (≤600px) ─────────────────────────────────── */

@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function() {
       renderProfile(user);
     }).catch(function(error) {
       container.innerHTML = '<section class="ocs-card pnec-profile-welcome"><h1>Your PNEC dashboard</h1><p role="alert" id="profile-load-error"></p><button class="ocs-button" type="button" id="profile-retry-btn">Retry profile</button><a class="ocs-button" href="' + siteBase + '/pages/settings.html">Open Preferences</a><a class="ocs-button" href="' + siteBase + '/pages/register.html#login">Log In / Sign Up</a></section>';
-      document.getElementById('profile-load-error').textContent = 'Unable to load your profile. ' + error.message;
+      window.PNECLocale.text(document.getElementById('profile-load-error'), 'Unable to load your profile.');
       document.getElementById('profile-retry-btn').addEventListener('click', loadProfile);
     });
   }
@@ -251,7 +251,9 @@ document.addEventListener('DOMContentLoaded', function() {
           '<select id="edit-neighborhood" data-current="' + escapeHtml(user.neighborhood_id || '') + '">' +
             '<option value="">Loading neighborhoods...</option>' +
           '</select>' +
-          '<small>Change this if you move or selected the wrong neighborhood during registration.</small>' +
+          '<small>' + (user.role === 'coordinator'
+            ? 'Ask staff to change your assigned coordinator neighborhood.'
+            : 'Change this if you move or selected the wrong neighborhood during registration.') + '</small>' +
         '</div>' +
         '<button class="profile-save-btn" id="profile-save-btn">Save Changes</button>' +
         '<button class="btn btn-outline" id="profile-cancel-btn" type="button">Cancel</button>' +
@@ -283,7 +285,7 @@ document.addEventListener('DOMContentLoaded', function() {
       '</div>';
 
     bindProfileActions(user);
-    populateNeighborhoodSelect(user.neighborhood_id);
+    populateNeighborhoodSelect(user.neighborhood_id, user.role === 'coordinator');
     if (location.hash === '#account-settings') document.getElementById('account-settings').scrollIntoView();
   }
 
@@ -319,7 +321,7 @@ document.addEventListener('DOMContentLoaded', function() {
         renderProfile(updated);
         document.getElementById('profile-success').style.display = 'block';
       } catch (error) {
-        errorEl.textContent = error.status === 401 ? 'Your session expired. Sign in again to save changes.' : error.message;
+        window.PNECLocale.text(errorEl, error.status === 401 ? 'Your session expired. Sign in again to save changes.' : requestErrorKey(error));
         errorEl.style.display = 'block';
       } finally {
         saveBtn.disabled = false; saveBtn.textContent = 'Save Changes';
@@ -412,7 +414,7 @@ document.addEventListener('DOMContentLoaded', function() {
     return '#' + (match.number || match.id) + ' ' + match.name;
   }
 
-  function populateNeighborhoodSelect(currentNeighborhoodId) {
+  function populateNeighborhoodSelect(currentNeighborhoodId, assignmentLocked) {
     var select = document.getElementById('edit-neighborhood');
     if (!select) return;
     select.disabled = true;
@@ -426,7 +428,7 @@ document.addEventListener('DOMContentLoaded', function() {
             '</option>';
         }).join('');
         select.value = currentNeighborhoodId ? String(currentNeighborhoodId) : '';
-        select.disabled = false;
+        select.disabled = assignmentLocked;
 
         var label = document.getElementById('profile-neighborhood-label');
         if (label) label.textContent = '📍 ' + (getNeighborhoodLabel(currentNeighborhoodId) || 'Neighborhood not set');

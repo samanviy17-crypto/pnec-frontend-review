@@ -68,10 +68,12 @@ function relTime(iso) {
   if (!iso) return '';
   const t = new Date(iso).getTime();
   const diff = Date.now() - t;
-  if (diff < 60_000) return 'just now';
-  if (diff < 3_600_000) return Math.floor(diff / 60_000) + 'm ago';
-  if (diff < 86_400_000) return Math.floor(diff / 3_600_000) + 'h ago';
-  return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const locale = document.documentElement.lang;
+  const relative = new Intl.RelativeTimeFormat(locale, {numeric: 'auto'});
+  if (Math.abs(diff) < 60_000) return relative.format(0, 'second');
+  if (Math.abs(diff) < 3_600_000) return relative.format(-Math.trunc(diff / 60_000), 'minute');
+  if (Math.abs(diff) < 86_400_000) return relative.format(-Math.trunc(diff / 3_600_000), 'hour');
+  return new Date(t).toLocaleString(locale, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
 }
 const KIND_LABEL = {
   login_success:  'Sign-in success',
@@ -110,11 +112,13 @@ async function render() {
     if (e.ok) events = (await e.json()).events || [];
     if (l.ok) lockouts = (await l.json()).lockouts || [];
   } catch (_err) {
-    root.innerHTML = `<div class="as-not-admin"><h2>Couldn't load dashboard</h2><p>The security API is unreachable. Check that the Flask backend is running.</p></div>`;
+    root.innerHTML = `<div class="as-not-admin"><h2>Could not load the security dashboard.</h2><p>Try again when the security service is available.</p></div>`;
+    window.PNECLocale.scanStatic(root);
     return;
   }
   if (!summary) {
-    root.innerHTML = `<div class="as-not-admin"><h2>Backend unavailable</h2><p>The /api/security endpoints didn't respond. The backend may not have the security blueprint registered yet.</p></div>`;
+    root.innerHTML = `<div class="as-not-admin"><h2>Could not load the security dashboard.</h2><p>Try again when the security service is available.</p></div>`;
+    window.PNECLocale.scanStatic(root);
     return;
   }
 
@@ -122,6 +126,8 @@ async function render() {
   const s7  = summary.last_7d || {};
   const topKinds = s7.top_kinds || [];
   const maxKind = topKinds.length ? topKinds[0][1] : 1;
+  const minutes = new Intl.NumberFormat(document.documentElement.lang,
+    {style: 'unit', unit: 'minute'});
 
   root.innerHTML = `
     <header class="as-head">
@@ -189,8 +195,8 @@ async function render() {
             <div class="as-lockouts">
               ${lockouts.map(l => `
                 <div class="as-lockout">
-                  <span class="as-lockout-email">${escapeHtml(l.email)}</span>
-                  <span class="as-lockout-time">${Math.ceil(l.unlock_in_sec / 60)} min</span>
+                  <span class="as-lockout-email" translate="no">${escapeHtml(l.email)}</span>
+                  <span class="as-lockout-time">${escapeHtml(minutes.format(Math.ceil(l.unlock_in_sec / 60)))}</span>
                   <button class="as-btn as-btn-primary" data-unlock="${escapeHtml(l.email)}" style="font-size:0.78rem; padding:6px 11px;">Unlock</button>
                 </div>
               `).join('')}
@@ -214,12 +220,15 @@ async function render() {
     </div>
   `;
 
+  window.PNECLocale.scanStatic(root);
   // Wire interactivity
   document.getElementById('as-refresh-btn').addEventListener('click', render);
   document.querySelectorAll('[data-unlock]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const email = btn.dataset.unlock;
-      if (!confirm(`Unlock ${email}?\n\nThis clears the lockout immediately and resets the failed-attempt counter.`)) return;
+      const confirmation = window.PNECLocale.t('admin.security.unlockConfirmation',
+        'Unlock {email}? This clears the lockout immediately and resets the failed-attempt counter.', {email});
+      if (!confirm(confirmation)) return;
       btn.disabled = true; btn.textContent = '…';
       try {
         const r = await fetch(apiBase() + '/api/security/unlock', {
@@ -230,8 +239,8 @@ async function render() {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         render();
       } catch (e) {
-        alert('Unlock failed: ' + (e.message || ''));
-        btn.disabled = false; btn.textContent = 'Unlock';
+        alert(window.PNECLocale.t('Could not unlock the account. Try again.'));
+        btn.disabled = false; window.PNECLocale.text(btn, 'Unlock');
       }
     });
   });
@@ -252,7 +261,9 @@ async function render() {
       }
       return true;
     });
-    document.getElementById('as-events-list').innerHTML = renderEventList(filtered);
+    const list = document.getElementById('as-events-list');
+    list.innerHTML = renderEventList(filtered);
+    window.PNECLocale.scanStatic(list);
   }
   filterSev.addEventListener('change', applyFilters);
   filterKind.addEventListener('change', applyFilters);
@@ -268,10 +279,10 @@ function renderEventList(events) {
       <span class="as-event-dot" aria-hidden="true"></span>
       <div class="as-event-body">
         <div class="as-event-title">
-          <span class="as-kind-pill">${escapeHtml(ev.kind)}</span>
+          <span class="as-kind-pill" translate="no">${escapeHtml(ev.kind)}</span>
           ${escapeHtml(KIND_LABEL[ev.kind] || ev.kind)}
         </div>
-        ${ev.detail ? `<div class="as-event-detail">${escapeHtml(ev.detail)}</div>` : ''}
+        ${ev.detail ? `<div class="as-event-detail" translate="no">${escapeHtml(ev.detail)}</div>` : ''}
         <div class="as-event-meta">
           ${ev.actor_email ? `<span>👤 <code>${escapeHtml(ev.actor_email)}</code></span>` : ''}
           ${ev.ip ? `<span>📍 <code>${escapeHtml(ev.ip)}</code></span>` : ''}

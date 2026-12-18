@@ -1,6 +1,7 @@
 /* Extend existing pages with account-backed community features. */
 (() => {
   const locale = window.PNECLocale;
+  const dateTime = value => new Date(value).toLocaleString(document.documentElement.lang);
   const api = (...args) => window.pnecCommunityRequest(...args);
   const el = (tag, text, parent, translate = true) => {
     const node = document.createElement(tag);
@@ -15,7 +16,7 @@
     const node = el('button', title, parent); node.type = 'button';
     node.addEventListener('click', async () => {
       node.disabled = true;
-      try {await action();} catch(error) {const message = status(parent); message.textContent = error.message; message.className = 'community-error';}
+      try {await action();} catch(error) {const message = status(parent); locale.text(message, requestErrorKey(error)); message.className = 'community-error';}
       finally {node.disabled = false;}
     }); return node;
   };
@@ -46,7 +47,7 @@
     node.addEventListener('submit', async event => {
       event.preventDefault(); send.disabled = true; locale.text(message,'Saving…');
       try {await submit(Object.fromEntries(new FormData(node))); locale.text(message,'Saved.');}
-      catch(error) {message.textContent = error.message; message.className = 'community-error';}
+      catch(error) {locale.text(message, requestErrorKey(error)); message.className = 'community-error';}
       finally {send.disabled = false;}
     });
     // Add fields before the submit button, then call finish().
@@ -128,11 +129,22 @@
       if (!data.tasks.length) el('p', 'No shifts have been posted yet.', list);
       data.tasks.forEach(t => {
         const card = el('article', undefined, list); el('h3', t.title, card, false); el('p', t.description, card, false);
-        el('p', `${new Date(t.starts_at).toLocaleString()} · ${neighborhoodName(t.neighborhood_id)} · ${t.claimed_count}/${t.capacity} slots claimed${t.closed ? ' · Closed' : ''}`, card);
+        const details = el('p', undefined, card);
+        locale.text(details, 'community.shiftDetails', '{date} · {neighborhood} · {slots}{closed}', () => ({
+          date: dateTime(t.starts_at), neighborhood: neighborhoodName(t.neighborhood_id),
+          slots: locale.t('community.slotsClaimed', '{claimed}/{capacity} slots claimed', {claimed: t.claimed_count, capacity: t.capacity}),
+          closed: t.closed ? ' · ' + locale.t('Closed') : '',
+        }));
         if (user && t.signed_up) button(card, 'Cancel my signup', async () => {await api(`/volunteer/tasks/${t.id}/signup`, 'DELETE'); await refresh();});
         else if (user && !t.closed && t.claimed_count < t.capacity && new Date(t.starts_at) > new Date()) button(card, 'Claim a slot', async () => {await api(`/volunteer/tasks/${t.id}/signup`, 'POST', {}); await refresh();});
         if (managing() && (user.role !== 'coordinator' || user.neighborhood_id === t.neighborhood_id)) {
-          el('p', 'Volunteers: ' + (t.volunteers || []).map(v => `${v.name} (${v.email})`).join(', '), card);
+          const roster = el('p', undefined, card);
+          el('span', 'Volunteers', roster);
+          roster.append(': ');
+          (t.volunteers || []).forEach((volunteer, index) => {
+            if (index) roster.append(', ');
+            el('bdi', `${volunteer.name} (${volunteer.email})`, roster, false);
+          });
           button(card, t.closed ? 'Reopen shift' : 'Close shift', async () => {await api(`/volunteer/tasks/${t.id}`, 'PATCH', {closed:!t.closed}); await refresh();});
         }
       });
@@ -162,8 +174,14 @@
       if (!data.check_ins.length) el('p', 'No check-ins to display.', list);
       data.check_ins.forEach(c => {
         const card = el('article', undefined, list);
-        el('h3', `${c.name}: ${c.status === 'safe' ? 'Safe' : 'Need help'}`, card);
-        el('p', `${neighborhoodName(c.neighborhood_id)} · Updated ${new Date(c.updated_at).toLocaleString()}`, card); el('p', c.note, card, false);
+        locale.text(el('h3', undefined, card), 'community.checkin', '{name}: {status}', () => ({
+          name: c.name, status: locale.t(c.status === 'safe' ? 'Safe' : 'Need help'),
+        }));
+        locale.text(el('p', undefined, card), 'community.checkinDetails', '{neighborhood} · {updated}', () => ({
+          neighborhood: neighborhoodName(c.neighborhood_id),
+          updated: locale.t('community.updated', 'Updated {date}', {date: dateTime(c.updated_at)}),
+        }));
+        el('p', c.note, card, false);
       });
     }
     await refresh();
@@ -181,20 +199,29 @@
     el('p', 'Report non-emergency hazards for coordinator review. For immediate danger, call 911.', node);
     if (!user) return loginNote(node);
     const list = el('div', undefined, node);
+    const categories = {tree:'Downed tree', route:'Blocked route', hydrant:'Damaged hydrant', other:'Other'};
+    const actions = {open:'Mark open', reviewing:'Mark reviewing', resolved:'Mark resolved'};
     async function refresh() {
       const data = await api('/hazards'); list.replaceChildren();
       if (!data.hazards.length) el('p', 'No hazard reports to display.', list);
       data.hazards.forEach(h => {
-        const card = el('article', undefined, list); el('h3', `${h.location} · ${h.status}`, card);
-        el('p', `${neighborhoodName(h.neighborhood_id)} · ${h.category} · ${h.name} · ${new Date(h.created_at).toLocaleString()}`, card);
+        const card = el('article', undefined, list);
+        locale.text(el('h3', undefined, card), 'community.hazard', '{location} · {status}', () => ({
+          location: h.location, status: locale.t(`community.hazardStatus.${h.status}`, h.status),
+        }));
+        locale.text(el('p', undefined, card), 'community.hazardDetails',
+          '{neighborhood} · {category} · {name} · {date}', () => ({
+            neighborhood: neighborhoodName(h.neighborhood_id),
+            category: locale.t(categories[h.category] || 'Other'), name: h.name, date: dateTime(h.created_at),
+          }));
         el('p', h.description, card, false);
-        if (managing()) ['open','reviewing','resolved'].filter(s => s !== h.status).forEach(s => button(card, `Mark ${s}`, async () => {await api(`/hazards/${h.id}`, 'PATCH', {status:s}); await refresh();}));
+        if (managing()) Object.keys(actions).filter(s => s !== h.status).forEach(s => button(card, actions[s], async () => {await api(`/hazards/${h.id}`, 'PATCH', {status:s}); await refresh();}));
       });
     }
     await refresh();
     const f = form(node, 'Submit hazard report', async data => {await api('/hazards', 'POST', numberData(data, ['neighborhood_id'])); f.reset(); await refresh();});
     neighborhoodField(f);
-    field(f, 'category', 'Hazard type', 'select', {choices:[['tree','Downed tree'],['route','Blocked route'],['hydrant','Damaged hydrant'],['other','Other']]});
+    field(f, 'category', 'Hazard type', 'select', {choices:Object.entries(categories)});
     field(f, 'location', 'Location', 'text', {max:300}); field(f, 'description', 'Description', 'textarea', {max:2000}); f.finish();
   }
 
@@ -233,20 +260,132 @@
 
   async function weekly(parent) {
     const node = section(parent, 'This week: preparedness and community learning');
-    const data = await api('/preparedness/weekly');
-    el('p', `Week of ${data.week_start} · ${data.risk_available ? `${data.threat} focus${data.risk_is_stale ? ' (cached risk data)' : ''}` : 'Live risk data unavailable; showing general preparedness tips.'}`, node);
-    data.tips.forEach(t => {const card = el('article', undefined, node); el('h3', t.title, card, false); el('p', t.body, card, false);});
+    node.id = 'weekly-preparedness';
+    if (location.hash === '#weekly-preparedness') node.scrollIntoView();
+    const data = await api('/preparedness/weekly?lang=' + encodeURIComponent(locale.language));
+    const week = el('p', undefined, node);
+    locale.text(el('span', undefined, week), 'community.weekOf', 'Week of {date}', {date: data.week_start});
+    if (data.risk_available || data.tips.length) week.append(' · ');
+    if (data.risk_available) {
+      const threats = {general: 'General', fire: 'Wildfire', flood: 'Flood', heat: 'Heat'};
+      locale.text(el('span', undefined, week), 'community.threatFocus', '{threat} focus', () => ({
+        threat: locale.language === 'en' ? data.threat : locale.t(threats[data.threat] || 'General'),
+      }));
+      if (data.risk_is_stale) {
+        week.append(' (');
+        locale.text(el('span', undefined, week), 'Cached risk data', 'cached risk data');
+        week.append(')');
+      }
+    } else if (data.tips.length) {
+      el('span', 'Live risk data unavailable; showing general preparedness tips.', week);
+    }
+    for (const tip of data.tips) {
+      const card = el('article', undefined, node);
+      el('h3', tip.title, card, false).lang = tip.language || 'en';
+      el('p', tip.body, card, false).lang = tip.language || 'en';
+      if (typeof tip.source_url === 'string' && /^https:\/\//i.test(tip.source_url)) {
+        el('a', 'Tip source', card).href = tip.source_url;
+      }
+    }
     if (!data.events.length) el('p', 'No community learning events scheduled for the next seven days.', node);
     data.events.forEach(e => {const card = el('article', undefined, node); el('h3', e.title, card, false); el('p', `${new Date(e.date).toLocaleString()} · ${e.location || ''}`, card); el('p', e.description || '', card, false);});
   }
 
   async function tipsAdmin(parent) {
     if (!staff()) return;
-    const node = section(parent, 'Publish weekly preparedness tips');
-    const f = form(node, 'Publish tip', async data => {await api('/preparedness/weekly', 'POST', data); f.reset();});
-    field(f, 'title', 'Title', 'text', {max:200}); field(f, 'body', 'Tip', 'textarea', {max:3000});
-    field(f, 'week_start', 'Week starting Monday', 'date');
-    field(f, 'threat', 'Show when this threat is active', 'select', {choices:[['general','General'],['fire','Wildfire'],['flood','Flood'],['heat','Heat']]}); f.finish();
+    const endpoint = '/preparedness/weekly/manage';
+    const node = section(parent, 'Manage weekly preparedness tips');
+    const list = el('div', undefined, node);
+    const editor = el('div', undefined, node);
+    const languages = [['es','Español'],['hi','हिन्दी'],['ko','한국어'],['ar','العربية'],['zh','普通话']];
+    const threats = [['general','General'],['fire','Wildfire'],['flood','Flood'],['heat','Heat']];
+
+    function showEditor(tip = {}) {
+      editor.replaceChildren();
+      const f = form(editor, 'Save weekly tip', async data => {
+        const translations = {};
+        for (const [lang] of languages) {
+          const title = data[lang + '-title'].trim();
+          const body = data[lang + '-body'].trim();
+          if (title || body) translations[lang] = {title,body};
+          delete data[lang + '-title'];
+          delete data[lang + '-body'];
+        }
+        data.translations = translations;
+        data.published = data.published === 'published';
+        const saved = await api(tip.id ? endpoint + '/' + tip.id : '/preparedness/weekly',
+          tip.id ? 'PATCH' : 'POST', data);
+        tip = saved;
+        try { await refresh(); }
+        catch { locale.text(status(list), 'Saved. Reload to refresh the weekly tip list.'); }
+      });
+      f.className = 'pnec-preparedness-form';
+      field(f, 'title', 'Title', 'text', {max:200, value:tip.title || ''});
+      field(f, 'body', 'Tip', 'textarea', {max:3000, value:tip.body || ''});
+      field(f, 'week_start', 'Week starting Monday', 'date', {value:tip.week_start || ''});
+      field(f, 'threat', 'Show when this threat is active', 'select', {choices:threats, value:tip.threat || 'general'});
+      field(f, 'published', 'Publishing status', 'select', {
+        choices:[['draft','Draft'],['published','Publish in selected week']], value:tip.published ? 'published' : 'draft'
+      });
+      field(f, 'source_url', 'HTTPS guidance source', 'url', {max:500, required:false, value:tip.source_url || ''});
+      for (const [lang,name] of languages) {
+        const title = field(f, lang + '-title', '', 'text',
+          {max:200, required:false, value:tip.translations?.[lang]?.title || ''});
+        const body = field(f, lang + '-body', '', 'textarea',
+          {max:3000, required:false, value:tip.translations?.[lang]?.body || ''});
+        for (const [input, kind] of [[title, 'Title'], [body, 'Tip']]) {
+          locale.text(input.labels[0], 'weekly.translationField', '{language} · {kind}', () => ({
+            language: name, kind: locale.t(kind),
+          }));
+        }
+        title.lang = body.lang = lang;
+        title.dir = body.dir = 'auto';
+      }
+      f.finish();
+      const preview = el('section', undefined, editor);
+      preview.hidden = true;
+      el('h3', 'Weekly tip preview', preview);
+      const content = el('div', undefined, preview);
+      const show = () => {
+        content.replaceChildren();
+        const data = new FormData(f);
+        for (const [lang, name] of [['en','English'], ...languages]) {
+          const title = data.get(lang === 'en' ? 'title' : lang + '-title').trim();
+          const body = data.get(lang === 'en' ? 'body' : lang + '-body').trim();
+          if (!title && !body) continue;
+          const article = el('article', undefined, content);
+          article.lang = lang;
+          article.dir = 'auto';
+          el('h4', name, article, false);
+          el('p', title, article, false);
+          el('p', body, article, false);
+        }
+        if (!content.childElementCount) el('p', 'Enter tip text to preview.', content);
+      };
+      button(editor, 'Preview weekly tip', () => {
+        preview.hidden = false;
+        show();
+      });
+      f.addEventListener('input', () => { if (!preview.hidden) show(); });
+    }
+
+    async function refresh() {
+      const {tips} = await api(endpoint);
+      list.replaceChildren();
+      button(list, 'Create weekly tip', () => showEditor());
+      for (const tip of tips) {
+        const row = el('article', undefined, list);
+        el('h3', tip.title, row, false);
+        locale.text(el('p', undefined, row), 'weekly.listStatus', '{date} · {status}', () => ({
+          date: tip.week_start, status: locale.t(tip.published ? 'Publish in selected week' : 'Draft'),
+        }));
+        button(row, 'Edit weekly tip', () => {
+          showEditor(tip);
+          editor.querySelector('input').focus();
+        });
+      }
+    }
+    await refresh();
   }
 
   async function feedback(parent) {
@@ -270,31 +409,67 @@
   }
 
   async function language(parent) {
-    const node = section(parent, 'Preparedness information / Información / Impormasyon');
+    const node = section(parent, 'Preparedness information');
     const copy = {
       en: {title:'Emergency preparedness', body:'Review your household kit and evacuation plan. Find your neighborhood for local resources. Risk Watch displays wildfire, flood and heat levels. Follow official local emergency alerts and evacuation instructions.', risk:'Risk Watch', fire:'Wildfire', flood:'Flood', heat:'Heat', unavailable:'Live risk data unavailable.', links:['Household checklist','Neighborhood and evacuation resources','Preparedness resources'], bot:'Helper Bot will respond in English.'},
       es: {title:'Preparación para emergencias', body:'Revise el kit y el plan de evacuación de su hogar. Busque su vecindario para consultar los recursos locales. Risk Watch muestra los niveles de riesgo de incendio, inundación y calor. Siga las alertas oficiales locales y las instrucciones de evacuación.', risk:'Riesgos actuales', fire:'Incendio', flood:'Inundación', heat:'Calor', unavailable:'Los datos de riesgo actuales no están disponibles.', links:['Lista de preparación del hogar','Recursos del vecindario y de evacuación','Recursos de preparación'], bot:'Helper Bot responderá en español.'},
       tl: {title:'Paghahanda sa emerhensiya', body:'Suriin ang emergency kit at plano sa paglikas ng inyong sambahayan. Hanapin ang inyong kapitbahayan para sa lokal na impormasyon. Ipinapakita ng Risk Watch ang panganib ng sunog, baha at init. Sundin ang opisyal na lokal na mga alerto at tagubilin sa paglikas.', risk:'Kasalukuyang panganib', fire:'Sunog', flood:'Baha', heat:'Init', unavailable:'Hindi available ang kasalukuyang datos ng panganib.', links:['Checklist ng sambahayan','Impormasyon ng kapitbahayan at paglikas','Mga sanggunian sa paghahanda'], bot:'Sasagot ang Helper Bot sa Tagalog.'}
     };
     const i18n = await import('../chatbot/i18n.js');
-    const selector = field(node, 'language', 'Language / Idioma / Wika', 'select', {choices:[['en','English'],['es','Español'],['tl','Tagalog']], value:i18n.getLang() === 'tl' ? 'tl' : locale.language});
-    const blockSelect = field(node, 'selected_neighborhood', 'Neighborhood / Vecindario / Kapitbahayan', 'select', {
+    const languageNames = [['en','English'],['es','Español'],['hi','हिन्दी'],['ko','한국어'],['ar','العربية'],['zh','普通话'],['tl','Tagalog']];
+    const selector = field(node, 'language', 'Language', 'select', {
+      choices:languageNames, value:i18n.getLang() === 'tl' ? 'tl' : locale.language
+    });
+    for (const option of selector.options) if (option.value) option.lang = option.value === 'tl' ? 'fil' : option.value;
+    const blockSelect = field(node, 'selected_neighborhood', 'Neighborhood', 'select', {
       required:false, value:user?.neighborhood_id || '', choices:neighborhoods.map(n => [n.id,n.name])
     });
     const content = el('div', undefined, node);
     let risk = null;
     const levels = {en:{LOW:'Low',MODERATE:'Moderate',HIGH:'High',CRITICAL:'Critical'},es:{LOW:'Bajo',MODERATE:'Moderado',HIGH:'Alto',CRITICAL:'Crítico'},tl:{LOW:'Mababa',MODERATE:'Katamtaman',HIGH:'Mataas',CRITICAL:'Kritikal'}};
     const render = () => {
-      const lang = selector.value || 'en', text = copy[lang]; content.replaceChildren(); content.lang = lang;
-      el('h3', text.title, content, false); el('p', text.body, content, false);
+      const lang = selector.value || 'en';
+      const authored = copy[lang];
+      const translate = value => authored ? value : locale.t(value);
+      const text = authored || copy.en;
+      content.replaceChildren();
+      content.lang = lang;
+      for (const [tag, value] of [['h3', text.title], ['p', text.body]]) {
+        const child = el(tag, undefined, content);
+        if (authored) { child.lang = lang; child.textContent = value; }
+        else locale.text(child, value);
+      }
       const block = neighborhoods.find(n => String(n.id) === blockSelect.value);
       if (block) {
-        const labels = {en:['Neighborhood','Evacuation zone','Coordinator','Not listed'],es:['Vecindario','Zona de evacuación','Coordinador','No indicado'],tl:['Kapitbahayan','Sona ng paglikas','Koordinator','Walang nakalista']}[lang];
-        el('p', `${labels[0]}: ${block.name}. ${labels[1]}: ${block.zone || labels[3]}. ${labels[2]}: ${block.coordinator_name || labels[3]} ${block.coordinator_email || ''}`, content);
+        const labels = ({en:['Neighborhood','Evacuation zone','Coordinator','Not listed'],es:['Vecindario','Zona de evacuación','Coordinador','No indicado'],tl:['Kapitbahayan','Sona ng paglikas','Koordinator','Walang nakalista']}[lang] || ['Neighborhood','Evacuation zone','Coordinator','Not listed']).map(translate);
+        const line = el('p', undefined, content);
+        for (const [label, value] of [
+          [labels[0], block.name], [labels[1], block.zone || labels[3]],
+          [labels[2], [block.coordinator_name || labels[3], block.coordinator_email].filter(Boolean).join(' ')],
+        ]) {
+          line.append(label, ': ');
+          el('bdi', value, line, false);
+          line.append(' · ');
+        }
+        line.lastChild.remove();
       }
-      el('p', risk ? `${text.risk}: ${text.fire}: ${levels[lang][risk.fire_level] || '—'}; ${text.flood}: ${levels[lang][risk.flood_level] || '—'}; ${text.heat}: ${levels[lang][risk.heat_level] || '—'}. ${risk.updated_at || ''}${risk.is_stale ? ' (cached)' : ''}` : text.unavailable, content);
+      const riskLevels = levels[lang] || levels.en;
+      const riskLabel = hazard => translate(riskLevels[risk[hazard + '_level']] || '—');
+      const riskLine = risk
+        ? `${translate(text.risk)}: ${translate(text.fire)}: ${riskLabel('fire')}; ${translate(text.flood)}: ${riskLabel('flood')}; ${translate(text.heat)}: ${riskLabel('heat')}. ${risk.updated_at || ''}${risk.is_stale ? ' (' + translate('Cached') + ')' : ''}`
+        : translate(text.unavailable);
+      el('p', riskLine, content, false);
       const paths = ['/pages/checklist.html','/pages/find-your-neighborhood.html','/pages/preparedness-resources.html'];
-      text.links.forEach((label,index) => {const p = el('p', undefined, content); const a = el('a', label, p); a.href = (window.PNEC_SITE_BASE || '') + paths[index];}); el('p', text.bot, content);
+      text.links.forEach((label,index) => {
+        const p = el('p', undefined, content);
+        const link = el('a', undefined, p);
+        if (authored) { link.lang = lang; link.textContent = label; }
+        else locale.text(link, label);
+        link.href = (window.PNEC_SITE_BASE || '') + paths[index];
+      });
+      const bot = el('p', undefined, content);
+      if (authored) { bot.lang = lang; bot.textContent = text.bot; }
+      else locale.text(bot, 'helper.followsLanguage', 'Helper Bot follows the selected language.');
     };
     selector.addEventListener('change', () => {
       const language = selector.value || 'en';
@@ -311,7 +486,13 @@
   async function coordination(parent) {
     if (!managing()) {const node = section(parent, 'Neighborhood coordination'); loginNote(node); return;}
     const node = section(parent, 'Neighborhood coordination');
-    el('p', user.role === 'coordinator' ? `Reports for ${neighborhoodName(user.neighborhood_id)}.` : 'Reports across all neighborhoods.', node);
+    if (user.role === 'coordinator') {
+      locale.text(el('p', undefined, node), 'community.reportsFor', 'Reports for {name}.', {
+        name: neighborhoodName(user.neighborhood_id),
+      });
+    } else {
+      el('p', 'Reports across all neighborhoods.', node);
+    }
     await checkins(node); await hazards(node);
     if (staff()) {
       const feedback = section(node, 'FAQ answers needing review');
@@ -334,7 +515,7 @@
       );
       root.replaceChildren();
       for (const name of root.dataset.communityTools.split(' ')) {
-        try {await builders[name]?.(root, presentations);} catch(error) {const message = status(root); message.textContent = `Could not load ${name}: ${error.message} Use Reload to try again.`; message.className = 'community-error'; message.setAttribute('role','alert'); button(root,'Reload these tools',()=>location.reload());}
+        try {await builders[name]?.(root, presentations);} catch(error) {const message = status(root); locale.text(message, 'Could not load this tool. Reload to try again.'); message.className = 'community-error'; message.setAttribute('role','alert'); button(root,'Reload these tools',()=>location.reload());}
       }
     }
   }

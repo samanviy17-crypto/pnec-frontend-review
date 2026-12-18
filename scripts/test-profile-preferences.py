@@ -112,8 +112,11 @@ with sync_playwright() as play:
         page.locator('[data-speech="test"]').click()
         spanish = page.evaluate('__speech.calls.at(-1)')
         assert spanish['text'].startswith('Los vecinos') and spanish['lang']=='es-MX' and spanish['voice']=='fixture-es'
+        page.select_option('#speech-voice','fixture-es')
         page.locator('#pnec-language-form button[type="reset"]').click()
+        assert page.locator('#speech-voice').input_value()=='fixture-en'
         page.reload(wait_until='networkidle');assert page.evaluate('__speech.calls.length')==0
+        assert page.locator('#speech-voice').input_value()=='fixture-en'
         assert page.locator('#pnec-audio-form [name="enabled"]').is_checked()
         assert page.locator('#speech-rate').input_value()=='1.5'
         # Read explicit selected text, not form inputs or hidden content.

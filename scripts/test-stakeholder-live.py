@@ -28,7 +28,8 @@ with sync_playwright() as p:
  browser=p.chromium.launch()
  probe=browser.new_context();marker=probe.request.get(api+'/api/local-review').json()
  assert marker.get('disposable') is True and marker.get('external_providers') is False and marker.get('synthetic_data_only') is True
- assert 'register-existing-announcements-blueprint' in marker.get('local_compatibility_fixes',[]), 'Enable the explicit disposable announcement compatibility fix'
+ assert not marker['local_compatibility_fixes'], 'Exercise the native backend routes'
+ assert probe.request.get(api+'/api/announcements').status == 200
  report['local_compatibility_fixes']=marker['local_compatibility_fixes']
  probe.close()
  # Role fixtures are explicit test setup, never public registration privileges.

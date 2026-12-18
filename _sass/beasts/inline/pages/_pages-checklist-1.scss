@@ -20,7 +20,9 @@
 .checklist-progress-ring .ring-fill  { fill: none; stroke: var(--pnec-action-fill, var(--pnec-brand)); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
 .checklist-progress-label {
   position: absolute;
-  inset: 0;
+  inset: 12px;
+  background: var(--pnec-tint);
+  border-radius: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;

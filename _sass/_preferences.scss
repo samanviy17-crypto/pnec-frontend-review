@@ -49,15 +49,15 @@ body.pnec-site {
   .ocs__prefs-swatch-bar { width: 55%; height: 5px; border-radius: $radius-xxs; background: var(--sample-accent); }
   .pnec-mini-line { width: 80%; height: 3px; background: var(--sample-text); }
   .ocs__prefs-swatch-name { display: block; overflow-wrap: anywhere; padding: $spacing-xxs $spacing-sm $spacing-xxs 0; font: 700 1em/1.4 var(--pnec-font); }
-  .pnec-theme-selected { display: none; position: absolute; right: $spacing-sm; bottom: $spacing-sm; color: var(--pnec-accent); font-weight: 700; }
-  .ocs__prefs-swatch[aria-pressed="true"] .pnec-theme-selected { display: inline; }
+  .pnec-theme-selected { display: none; position: absolute; right: $spacing-sm; bottom: $spacing-sm; width: .45em; height: .75em; border: solid var(--pnec-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .ocs__prefs-swatch[aria-pressed="true"] .pnec-theme-selected { display: inline-block; }
   .pnec-customize-layout { @include base-grid(2, $spacing-xl); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
   .pnec-preference-fields { @include base-grid(2, $spacing-lg); grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pnec-preference-card label { display: block; font-weight: 600; }
   .pnec-preference-card select, .pnec-preference-card input:not([type="checkbox"]), .pnec-preference-card textarea { display: block; width: 100%; max-width: 100%; min-height: 44px; padding: $spacing-xxs; margin-top: $spacing-xxs; border: 1px solid var(--pnec-line); border-radius: $radius-sm; }
   .pnec-preference-card input[type="color"] { padding: 4px; cursor: pointer; background: var(--pnec-surface); }
   .pnec-preference-card input[type="range"] { padding: 0; accent-color: var(--pnec-accent); }
-  .pnec-preference-card .pnec-check { @include inline-container(flex, $spacing-xs); align-items: center; min-height: 44px; input { width: 20px; height: 20px; flex-shrink: 0; } }
+  .pnec-preference-card .pnec-check { @include inline-container(flex, $spacing-xs); min-height: 44px; input { width: 20px; height: 20px; flex-shrink: 0; } }
   .pnec-live-preview { @include grid-card-cell; background: var(--pnec-bg); color: var(--pnec-text); border-color: var(--pnec-line); h3 { color: inherit; margin: 0 0 $spacing-xs; } &:hover { transform: none; background: var(--pnec-bg); } }
   .pnec-preview-surface { background: var(--pnec-secondary); padding: $spacing-sm; border-radius: $radius-sm; }
   .pnec-preview-primary { background: var(--pnec-brand); color: var(--pnec-brand-ink); padding: $spacing-xs; border-radius: var(--pnec-button-radius); }

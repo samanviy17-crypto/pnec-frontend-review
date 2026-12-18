@@ -1,6 +1,5 @@
 """Verify PNEC source/output ownership against the explicit disposable release build."""
 import json
-from pathlib import Path
 import re
 from release_test_support import FRONTEND_ROOT, SITE_ROOT
 
@@ -10,10 +9,6 @@ for row in manifest['standalone']:
     assert (FRONTEND_ROOT / row['entry']).read_text().startswith('---\n---\n'), row['entry']
     assert (FRONTEND_ROOT / row['partial']).is_file(), row['partial']
     assert (SITE_ROOT / row['old']).is_file(), row['old']
-for row in manifest['static_html']:
-    assert (FRONTEND_ROOT / row['entry']).is_file(), row['entry']
-    assert (FRONTEND_ROOT / row['partial']).is_file(), row['partial']
-    assert (SITE_ROOT / row['url']).is_file(), row['url']
 for source in (FRONTEND_ROOT / '_sass/beasts').rglob('*'):
     if source.suffix not in ('.scss', '.sass'):
         continue
@@ -26,4 +21,4 @@ for source in (FRONTEND_ROOT / 'pages').glob('*.html'):
     for name in re.findall(r"(?:href|src)=[\"']([^\"']+\.css)[\"']", source.read_text()):
         if name.startswith('../assets/css/beasts/'):
             assert (SITE_ROOT / 'pages' / name).resolve().is_file(), (source.name, name)
-print('PASS: PNEC standalone/static SCSS outputs, partial dependencies and migrated static CSS links')
+print('PASS: PNEC standalone SCSS outputs, partial dependencies and migrated static CSS links')

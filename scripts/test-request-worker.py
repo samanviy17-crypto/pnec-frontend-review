@@ -2,7 +2,6 @@
 No application server, credentials, or resident data are used. Mock transport tests
 are separate from real-API browser workflows and must not be called deployment proof.
 """
-from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from release_test_support import FRONTEND_ROOT as ROOT
@@ -63,6 +62,23 @@ with sync_playwright() as play:
         await pnecJsonRequest('/test',{},10);
         await new Promise(resolve => setTimeout(resolve,30));
         assert(!signal.aborted, 'Deadline leaked after success');
+      });
+      await check('Concurrent identity reads respect session changes and caller error policy', async () => {
+        // A real browser storage origin is unnecessary for this transport fixture.
+        let token, calls = 0;
+        _getAuthHeaders = () => ({Authorization:token});
+        window.fetch = async () => { calls++; return response('{}', 502); };
+        const [soft, strict] = await Promise.allSettled([fetchCurrentUser(),fetchCurrentUser({strict:true})]);
+        assert(calls === 1 && soft.value === null && strict.status === 'rejected', 'Wrong request or error sharing');
+        window.fetch = async () => response(JSON.stringify({user:{id:++calls}}));
+        const prior = fetchCurrentUser();
+        token = 'fixture';
+        const changed = fetchCurrentUser();
+        window.PNEC_AUTH_REVISION = 1;
+        const next = fetchCurrentUser();
+        const users = await Promise.all([prior,changed,next,fetchCurrentUser()]);
+        assert(users.map(u => u.id).join() === '2,3,4,4', 'Cross-session request reuse');
+        assert((await fetchCurrentUser()).id === 5, 'Settled result was cached');
       });
       return cases;
     }''')

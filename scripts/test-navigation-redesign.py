@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit, urljoin
 from playwright.sync_api import sync_playwright
+from browser_helpers import close_home_welcome
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--base-url', required=True)
@@ -37,14 +38,6 @@ def mock_api(route):
     elif path.endswith('/theme.css'):
         route.fulfill(status=200,content_type='text/css',body=''); return
     route.fulfill(status=200,content_type='application/json',body=json.dumps(data))
-
-def close_home_welcome(page):
-    # Existing helper auto-opens specifically at / on window.load. Dismiss it
-    # explicitly for hero/navigation checks; helper interactions are tested below.
-    page.wait_for_load_state('load')
-    close = page.locator('#pnec-bot-close')
-    if close.is_visible():
-        close.click()
 
 def open_mobile(page, width):
     if width <= 1050 and page.locator('.nav-trigger').get_attribute('aria-expanded') != 'true':

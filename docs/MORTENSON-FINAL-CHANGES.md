@@ -74,7 +74,7 @@ for the final committed comparison. No main, merge, deployment or production-cre
 - `scripts/local-review-backend.py`
 - `scripts/run-release-tests.py`
 - `scripts/test-account-regression.py`
-- `scripts/test-announcement-backend-patch.py`
+- `scripts/test-announcement-backend.py`
 - `scripts/test-authenticated-accessibility.py`
 - `scripts/test-browser-review.py`
 - `scripts/test-mortenson-redesign.py`

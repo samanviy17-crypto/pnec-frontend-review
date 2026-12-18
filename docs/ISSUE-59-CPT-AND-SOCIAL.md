@@ -1,0 +1,26 @@
+# Issue #59 CPT evidence and social publishing research
+
+## CPT data and implementation
+
+| Model | Storage and operations | Verification |
+| --- | --- | --- |
+| `Event` | `events` stores calendar identity, times, category, status and featured state. `GET /api/events`, `/api/events/calendar` and `/api/events/{id}` read public data. Administrators create with `POST /api/events`, patch and delete by ID. | Backend `tests/test_events.py` and `tests/test_events_weekly_content.py` cover CRUD, time transitions and promoted event filtering. |
+| `SavedTheme` | `saved_themes` uses the composite key `(user_id, id)` and stores a name and JSON color palette. `GET /api/preferences/themes`, `PUT /api/preferences/themes/{uuid}` and `DELETE /api/preferences/themes/{uuid}` operate on the authenticated owner's rows. | `tests/test_personalization.py` checks cross-session persistence and ownership. |
+| `HouseholdPreparedness` | `household_preparedness` has one private row per user and stores checklist booleans, household size, meeting point, evacuation plan and quiz data. `GET` and `PATCH /api/preparedness` read or update the account record. Guest state stays in browser storage. | SQLite restore evidence from Phase 5 includes a real account checklist round trip with synthetic data. |
+| `WeeklyTip` | `weekly_tips` stores week, threat, source, publication state and translated titles and bodies. Public `GET /api/preparedness/weekly` selects the current tip or fallback. Staff list with `GET /api/preparedness/weekly/manage`, create with `POST /api/preparedness/weekly` and update by ID under `/manage/{id}`. | Tip scheduling, locale selection, source and authorization are exercised in the backend suite. |
+
+`cpt_stats()` in `app/routes/personalization.py` returns aggregate counts through staff-gated `GET /api/cpt/stats`. It reads the Pacific clock, selects the cancelled, upcoming, ongoing or completed bucket for each event, groups rows by category and bucket, iterates over grouped results, counts saved-theme rows, and returns the counts with an as-of timestamp. Inputs come from the database and clock. The output has category and bucket collections and a saved-theme total. Names, theme values, dates tied to households and account identifiers stay outside the output. Synthetic test counts demonstrate the calculation. They do not estimate production usage.
+
+`event_changes(data)` in `app/services/events_service.py` accepts a request object, selects known fields, validates supplied values and normalizes dates. The create and update routes use the same procedure before writing. `get_events_for_month(year, month, category, status)` composes the month and optional filters and returns an ordered event collection; the frontend renders day and event lists. An individual's demo can trace a synthetic event from form input to persisted row and after reload, then compare the CPT totals before and after cancellation.
+
+Git records `samanviy17-crypto` on backend `7c6b304` (Events validation), `5b6e1ef` (theme storage and CPT counts), and `4069dab` (Events promotion and weekly publishing), and on frontend `614d564` (themes and checklist) and `6d97275` (featured Events and weekly editor). The portfolio commit `0bcd785` includes the Events database-model write-up and captured screenshots. These records establish commit attribution and artifacts. Individual contribution issues and Joan's authorship require separate evidence. Phase 6 changes are AI-assisted and provide no new evidence of solo CPT authorship.
+
+## Social API research
+
+The local Contact page links Facebook, LinkedIn and X. Current account control and publishing policies require confirmation from PNEC.
+
+- Facebook Page publishing uses a Page access token and approved Page tasks. Meta lists `pages_manage_posts` and related engagement permissions in the guide, with additional permission for video. The feed API accepts a link and supports scheduling within a documented window. [Meta Pages Posts](https://developers.facebook.com/documentation/pages-api/posts)
+- LinkedIn's versioned Posts API supports organization posts through `w_organization_social` and an eligible organization Page role. Image or video publishing requires a separate media-upload step. [LinkedIn Posts API](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api?view=li-lms-2026-08)
+- X authenticates the publishing account. The public pricing page lists separate per-request rates for creating posts with and without URLs and directs operators to the Developer Console for current charges. At review, the published rates were $0.200 with a URL and $0.015 without. [X create post](https://docs.x.com/x-api/posts/create-post) · [X pricing](https://docs.x.com/x-api/getting-started/pricing)
+
+An approval packet can use a copy-only preview with a canonical PNEC permalink, publication status, source version and per-channel preview before anyone requests credentials or a provider adapter. A stakeholder needs to choose the channels, account owners, permission scope, operating budget and review policy for emergency guidance. Provider approval and any fees specific to Meta or LinkedIn were outside this read-only documentation check.

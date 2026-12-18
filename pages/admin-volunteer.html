@@ -52,6 +52,8 @@ permalink: /pages/admin-volunteer.html
       </select>
     </div>
 
+    <p id="av-load-error" role="status" hidden></p>
+
     <!-- List -->
     <div class="av-list" id="av-list"></div>
   </div>
@@ -70,6 +72,8 @@ function pnecAdminToken() {
   ));
 
   var POLL_MS = 20000;
+  var locale = window.PNECLocale;
+  var statusLabels = {new: 'New', contacted: 'Contacted', onboarding: 'Onboarding', active: 'Active', declined: 'Declined', archived: 'Archived'};
 
   // State
   var adminKey = pnecAdminToken();
@@ -78,6 +82,7 @@ function pnecAdminToken() {
   var searchTerm   = '';
   var lastData     = null;
   var pollHandle   = null;
+  var latestLoad = 0;
 
   // Elements
   var gate       = document.getElementById('av-auth-gate');
@@ -85,6 +90,7 @@ function pnecAdminToken() {
   var authInput  = document.getElementById('av-auth-input');
   var authSubmit = document.getElementById('av-auth-submit');
   var authError  = document.getElementById('av-auth-error');
+  var loadError  = document.getElementById('av-load-error');
   var subtitle   = document.getElementById('av-subtitle');
   var summaryEl  = document.getElementById('av-summary');
   var listEl     = document.getElementById('av-list');
@@ -100,7 +106,6 @@ function pnecAdminToken() {
   }
   function showApp() {
     gate.hidden = true; app.hidden = false;
-    load();
     if (!pollHandle) pollHandle = setInterval(load, POLL_MS);
   }
   authSubmit.addEventListener('click', tryAuth);
@@ -118,6 +123,7 @@ function pnecAdminToken() {
 
   // ─── Data load ─────────────────────────────────────────────
   function load() {
+    var loadId = ++latestLoad;
     var params = new URLSearchParams();
     if (statusFilter) params.set('status', statusFilter);
     if (roleFilter)   params.set('role', roleFilter);
@@ -127,33 +133,36 @@ function pnecAdminToken() {
       headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + adminKey },
       credentials: 'include'
     }).then(function(res) {
+      if (loadId !== latestLoad) return;
+      if (res.status === 403) { showGate(); throw new Error('forbidden'); }
       if (res.status === 401) { showGate(); throw new Error('unauth'); }
       if (res.status === 404) { showGate(); throw new Error('notdeployed'); }
       if (!res.ok)            { throw new Error('http_' + res.status); }
       return res.json();
     }).then(function(data) {
-      lastData = data;
-      render(data);
+      if (loadId !== latestLoad) return;
+      authError.classList.remove('is-visible');
+      loadError.hidden = true;
+      if (JSON.stringify(lastData) !== JSON.stringify(data)) {
+        lastData = data;
+        render(data);
+      }
       if (app.hidden) showApp();
     }).catch(function(err) {
+      if (loadId !== latestLoad) return;
       var msg = String(err.message || '');
-      if (msg === 'unauth') {
-        authError.innerHTML = 'Administrator login required. Sign in with your account and retry.';
-        authError.classList.add('is-visible');
+      if (msg === 'unauth' || msg === 'forbidden') {
+        locale.text(authError, 'Administrator login required. Sign in with your account and retry.');
       } else if (msg === 'notdeployed') {
-        authError.innerHTML = 'Backend doesn\'t have <code>/api/volunteer/interests</code> yet. The Flask server needs to be <strong>rebuilt + redeployed</strong> with the latest code.';
-        authError.classList.add('is-visible');
-      } else if (msg.indexOf('http_') === 0) {
-        // Non-2xx, not 401/404 — show status but stay in app if it was opened
-        console.warn('volunteer dashboard:', msg);
-        // Fallthrough silently — periodic poll will retry
+        locale.text(authError, 'Volunteer submissions are unavailable.');
+      } else if (gate.hidden) {
+        locale.text(loadError, 'Could not load volunteer submissions. Try again.');
+        loadError.hidden = false;
+        return;
       } else {
-        // Network / CORS / unreachable — show a banner once
-        if (gate && gate.hidden === false) {
-          authError.innerHTML = 'Could not reach the Flask API. Check the server is up.';
-          authError.classList.add('is-visible');
-        }
+        locale.text(authError, 'Could not load volunteer submissions. Try again.');
       }
+      authError.classList.add('is-visible');
     });
   }
   refreshBtn.addEventListener('click', load);
@@ -178,7 +187,11 @@ function pnecAdminToken() {
     var items = (data && data.items) || [];
     var summary = (data && data.summary) || {};
 
-    subtitle.textContent = items.length + ' shown · ' + (summary.total || 0) + ' total submissions · auto-refreshing every 20s';
+    locale.text(subtitle, 'volunteer.overview',
+      '{shown} shown · {total} total submissions · refreshes every 20 seconds', function() {
+        var format = new Intl.NumberFormat(document.documentElement.lang);
+        return {shown: format.format(items.length), total: format.format(summary.total || 0)};
+      });
 
     // Tiles — clickable filters
     var tilesHtml = ''
@@ -190,6 +203,7 @@ function pnecAdminToken() {
       + tile('declined',   'declined',    summary.declined    || 0, 'Declined')
       + tile('archived',   'archived',    summary.archived    || 0, 'Archived');
     summaryEl.innerHTML = tilesHtml;
+    locale.scanStatic(summaryEl);
     summaryEl.querySelectorAll('.av-tile').forEach(function(t) {
       t.addEventListener('click', function() {
         var s = t.getAttribute('data-status');
@@ -201,10 +215,12 @@ function pnecAdminToken() {
 
     if (!items.length) {
       listEl.innerHTML = '<div class="av-empty"><h3>No matching submissions</h3><p>Adjust filters or check back later — auto-refresh every 20 s.</p></div>';
+      locale.scanStatic(listEl);
       return;
     }
 
     listEl.innerHTML = items.map(rowHtml).join('');
+    locale.scanStatic(listEl);
     // wire toggles + actions
     listEl.querySelectorAll('[data-action]').forEach(function(btn) {
       btn.addEventListener('click', function(ev) {
@@ -217,7 +233,8 @@ function pnecAdminToken() {
       });
     });
     listEl.querySelectorAll('.av-row').forEach(function(row) {
-      row.addEventListener('click', function() {
+      row.addEventListener('click', function(event) {
+        if (event.target.closest('.av-detail, a')) return;
         toggleRow(row.getAttribute('data-id'));
       });
     });
@@ -232,21 +249,21 @@ function pnecAdminToken() {
 
   function rowHtml(it) {
     var statusClass = 'av-status-' + (it.status || 'new');
-    var when = it.created_at ? new Date(it.created_at).toLocaleString() : '';
+    var when = it.created_at ? new Date(it.created_at).toLocaleString(document.documentElement.lang) : '';
     var roleLabel = it.role_label || it.role || '';
     return '<div class="av-row" data-id="' + it.id + '">'
       +   '<div class="av-cell-who">'
-      +     '<strong>' + esc(it.name) + '</strong>'
-      +     '<span><a href="mailto:' + esc(it.email) + '">' + esc(it.email) + '</a>'
+      +     '<strong translate="no">' + esc(it.name) + '</strong>'
+      +     '<span translate="no"><a href="mailto:' + esc(it.email) + '">' + esc(it.email) + '</a>'
       +     (it.phone ? ' · ' + esc(it.phone) : '')
       +     '</span>'
       +   '</div>'
       +   '<div class="av-cell-meta">'
       +     '<span class="av-role-pill">' + esc(roleLabel) + '</span>'
-      +     (it.neighborhood ? '<div style="margin-top:4px;">' + esc(it.neighborhood) + '</div>' : '')
+      +     (it.neighborhood ? '<div translate="no" style="margin-top:4px;">' + esc(it.neighborhood) + '</div>' : '')
       +   '</div>'
-      +   '<div class="av-cell-meta"><span class="av-status-pill ' + statusClass + '">' + esc(it.status) + '</span></div>'
-      +   '<div class="av-cell-date">' + esc(when) + '</div>'
+      +   '<div class="av-cell-meta"><span class="av-status-pill ' + statusClass + '">' + esc(statusLabels[it.status] || 'Unknown status') + '</span></div>'
+      +   '<time class="av-cell-date" datetime="' + esc(it.created_at) + '">' + esc(when) + '</time>'
       +   '<button type="button" class="av-row-toggle" data-action="toggle">Open ▾</button>'
       + '</div>';
   }
@@ -263,17 +280,17 @@ function pnecAdminToken() {
     d.className = 'av-detail';
     d.innerHTML = ''
       + '<dl class="av-detail-grid">'
-      +   '<div><dt>Name</dt><dd>' + esc(it.name) + '</dd></div>'
-      +   '<div><dt>Email</dt><dd><a href="mailto:' + esc(it.email) + '">' + esc(it.email) + '</a></dd></div>'
-      +   '<div><dt>Phone</dt><dd>' + esc(it.phone || '—') + '</dd></div>'
-      +   '<div><dt>Neighborhood</dt><dd>' + esc(it.neighborhood || '—') + '</dd></div>'
+      +   '<div><dt>Name</dt><dd translate="no">' + esc(it.name) + '</dd></div>'
+      +   '<div><dt>Email</dt><dd translate="no"><a href="mailto:' + esc(it.email) + '">' + esc(it.email) + '</a></dd></div>'
+      +   '<div><dt>Phone</dt><dd translate="no">' + esc(it.phone || '—') + '</dd></div>'
+      +   '<div><dt>Neighborhood</dt><dd translate="no">' + esc(it.neighborhood || '—') + '</dd></div>'
       +   '<div><dt>Role</dt><dd>' + esc(it.role_label || it.role) + '</dd></div>'
-      +   '<div><dt>Status</dt><dd>' + esc(it.status) + '</dd></div>'
-      +   '<div><dt>Submitted</dt><dd>' + (it.created_at ? new Date(it.created_at).toLocaleString() : '—') + '</dd></div>'
-      +   '<div><dt>Contacted</dt><dd>' + (it.contacted_at ? new Date(it.contacted_at).toLocaleString() : '—') + '</dd></div>'
+      +   '<div><dt>Status</dt><dd>' + esc(statusLabels[it.status] || 'Unknown status') + '</dd></div>'
+      +   '<div><dt>Submitted</dt><dd>' + (it.created_at ? '<time datetime="' + esc(it.created_at) + '">' + esc(new Date(it.created_at).toLocaleString(document.documentElement.lang)) + '</time>' : '—') + '</dd></div>'
+      +   '<div><dt>Contacted</dt><dd>' + (it.contacted_at ? '<time datetime="' + esc(it.contacted_at) + '">' + esc(new Date(it.contacted_at).toLocaleString(document.documentElement.lang)) + '</time>' : '—') + '</dd></div>'
       + '</dl>'
-      + (it.message ? '<div class="av-message-box">' + esc(it.message) + '</div>' : '')
-      + (it.admin_notes ? '<div><dt style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#5a6470;margin-bottom:4px;">Admin notes</dt><div class="av-notes-box">' + esc(it.admin_notes) + '</div></div>' : '')
+      + (it.message ? '<div class="av-message-box" translate="no">' + esc(it.message) + '</div>' : '')
+      + (it.admin_notes ? '<div><dt style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#5a6470;margin-bottom:4px;">Admin notes</dt><div class="av-notes-box" translate="no">' + esc(it.admin_notes) + '</div></div>' : '')
       + '<div class="av-actions">'
       +   '<button type="button" class="av-action is-primary" data-action="set-status" data-value="contacted">Mark contacted</button>'
       +   '<button type="button" class="av-action" data-action="set-status" data-value="onboarding">Onboarding</button>'
@@ -282,11 +299,13 @@ function pnecAdminToken() {
       +   '<button type="button" class="av-action" data-action="set-status" data-value="archived">Archive</button>'
       + '</div>'
       + '<div class="av-note-input">'
-      +   '<textarea placeholder="Add an admin note (e.g. emailed 2026-05-12, follow up after Memorial Day…)"></textarea>'
+      +   '<textarea placeholder="Add an admin note"></textarea>'
       +   '<button type="button" class="av-action is-primary" data-action="add-note" style="align-self:flex-end;">Add note</button>'
       + '</div>';
     row.appendChild(d);
+    locale.scanStatic(d);
     // re-wire after innerHTML
+    locale.attribute(d.querySelector('textarea'), 'placeholder', 'Add an admin note');
     d.querySelectorAll('[data-action]').forEach(function(btn) {
       btn.addEventListener('click', function(ev) {
         ev.stopPropagation();
@@ -317,7 +336,7 @@ function pnecAdminToken() {
       // Non-blocking toast via brief alert. (The dashboard auto-refreshes
       // every 20s so the failed update will retry naturally on next poll
       // if the admin re-clicks.)
-      alert('Couldn\'t update status — ' + (err.message || 'try again') + '.');
+      alert(locale.t('Could not update status. Try again.'));
     });
   }
 
@@ -326,7 +345,7 @@ function pnecAdminToken() {
     var ta = row && row.querySelector('.av-note-input textarea');
     var note = (noteFromArg !== undefined) ? noteFromArg : (ta && ta.value || '');
     note = String(note || '').trim();
-    if (!note) { alert('Type a note first.'); return; }
+    if (!note) { alert(locale.t('Type a note first.')); return; }
     fetch(API_BASE + '/api/volunteer/interests/' + id, {
       method: 'PATCH',
       headers: {
@@ -336,9 +355,12 @@ function pnecAdminToken() {
       },
       body: JSON.stringify({ note: note }),
       credentials: 'include'
-    }).then(function(res) { return res.json(); })
+    }).then(function(res) {
+      if (!res.ok) throw new Error('Request failed');
+      return res.json();
+    })
       .then(function() { if (ta) ta.value = ''; load(); })
-      .catch(function() { alert('Failed to add note — try again.'); });
+      .catch(function() { alert(locale.t('Failed to add note. Try again.')); });
   }
 
   function esc(s) {
@@ -349,6 +371,15 @@ function pnecAdminToken() {
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
+
+  window.addEventListener('pnec:language-changed', function() {
+    if (lastData && !app.hidden) {
+      listEl.querySelectorAll('.av-cell-date, .av-detail time').forEach(function(time) {
+        if (!time.dateTime) return;
+        time.textContent = new Date(time.dateTime).toLocaleString(document.documentElement.lang);
+      });
+    }
+  });
 
   // Boot
   if (adminKey) load();

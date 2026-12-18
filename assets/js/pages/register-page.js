@@ -4,7 +4,6 @@
 
 document.addEventListener('DOMContentLoaded', initAccountPage);
 
-const SITE_BASE = window.PNEC_SITE_BASE || '';
 const neighborhoodState = {
   neighborhoods: [],
   loadPromise: null,
@@ -66,9 +65,9 @@ function handleLoginSuccess(user) {
 }
 
 function handleLoginError(error, submitBtn) {
-  const message = error.type === ERROR_TYPES.AUTH_REQUIRED
+  const message = error.type === ERROR_TYPES.AUTH_REQUIRED && error.code !== 'CSRF_REJECTED'
     ? 'Incorrect email or password. Please try again.'
-    : (error.message || getErrorMessage(error.type));
+    : requestErrorKey(error);
   showLoginError(message);
   enableAuthButton(submitBtn, 'Sign In');
 }
@@ -228,6 +227,17 @@ function geolocateUser(button) {
     focusAddressSearch();
   }, 6000);
 
+  function useGpsFix(gpsFix) {
+    if (resolved) return;
+    resolved = true;
+    clearTimeout(overallTimer);
+    resolveNeighborhoodFromLocation({
+      coords: { latitude: gpsFix.lat, longitude: gpsFix.lng, accuracy: gpsFix.accuracy },
+      _source: 'gps',
+      _approximate: false,
+    }, button);
+  }
+
   // Phase 1: IP geolocation (fast, doesn't need permission)
   tryIpGeolocation()
     .then(ipFix => {
@@ -248,16 +258,7 @@ function geolocateUser(button) {
       // doesn't respond within 3s.
       updateNeighborhoodHelp("Got your general area (near Poway). Trying for a precise GPS fix…");
       tryGpsFix(3500)
-        .then(gpsFix => {
-          if (resolved) return;
-          resolved = true;
-          clearTimeout(overallTimer);
-          resolveNeighborhoodFromLocation({
-            coords: { latitude: gpsFix.lat, longitude: gpsFix.lng, accuracy: gpsFix.accuracy },
-            _source: 'gps',
-            _approximate: false,
-          }, button);
-        })
+        .then(useGpsFix)
         .catch(() => {
           if (resolved) return;
           resolved = true;
@@ -275,16 +276,7 @@ function geolocateUser(button) {
       if (resolved) return;
       updateNeighborhoodHelp("IP location failed — trying browser GPS as a backup (up to 4s)…");
       tryGpsFix(4000)
-        .then(gpsFix => {
-          if (resolved) return;
-          resolved = true;
-          clearTimeout(overallTimer);
-          resolveNeighborhoodFromLocation({
-            coords: { latitude: gpsFix.lat, longitude: gpsFix.lng, accuracy: gpsFix.accuracy },
-            _source: 'gps',
-            _approximate: false,
-          }, button);
-        })
+        .then(useGpsFix)
         .catch(() => {
           if (resolved) return;
           resolved = true;
@@ -449,42 +441,6 @@ function resolveNeighborhoodFromLocation(position, button) {
     .finally(() => setFindNeighborhoodLoading(button, false));
 }
 
-function handleNeighborhoodLocationError(error, button) {
-  setFindNeighborhoodLoading(button, false);
-  showAddressFallback();
-
-  if (error && error.code === error.PERMISSION_DENIED) {
-    updateNeighborhoodHelp(
-      "Location access was blocked by your browser. Click the location/lock icon in your address bar to allow it, or just type an address below.",
-      true
-    );
-    focusAddressSearch();
-    return;
-  }
-  if (error && error.code === error.POSITION_UNAVAILABLE) {
-    updateNeighborhoodHelp(
-      "Your device couldn't get a location fix (no GPS / WiFi positioning available). Type an address below instead — it works the same way.",
-      true
-    );
-    focusAddressSearch();
-    return;
-  }
-  if (error && error.code === error.TIMEOUT) {
-    updateNeighborhoodHelp(
-      "Both the fast and the slow location lookups timed out — likely a weak GPS / WiFi signal. Type an address below (street name is enough) or pick your neighborhood from the dropdown.",
-      true
-    );
-    focusAddressSearch();
-    return;
-  }
-
-  updateNeighborhoodHelp(
-    "We couldn't determine your location. Type an address below — or pick your neighborhood from the dropdown.",
-    true
-  );
-  focusAddressSearch();
-}
-
 function setFindNeighborhoodLoading(button, isLoading) {
   if (!button) return;
   button.disabled = isLoading;
@@ -567,6 +523,11 @@ function setAddressSearchLoading(button, isLoading) {
   button.textContent = isLoading ? 'Searching...' : 'Search';
 }
 
+function readNeighborhoodResult(response) {
+  if (response.status === 404) return null;
+  return validateResponse(response).then(r => r.json());
+}
+
 function lookupNeighborhoodForRegister(query) {
   const localMatch = findNeighborhoodByNumberOrName(query, neighborhoodState.neighborhoods || []);
   if (localMatch) return Promise.resolve(localMatch);
@@ -574,10 +535,7 @@ function lookupNeighborhoodForRegister(query) {
   return fetch(`${API_BASE}/api/neighborhoods/lookup?address=${encodeURIComponent(query)}`, {
     credentials: 'include',
   })
-    .then(response => {
-      if (response.status === 404) return null;
-      return validateResponse(response).then(r => r.json());
-    })
+    .then(readNeighborhoodResult)
     .then(data => {
       if (!data) return null;
       if (data.id) return data;
@@ -592,10 +550,7 @@ function lookupNeighborhoodFromCoordinates(latitude, longitude) {
   return fetch(`${API_BASE}/api/neighborhoods/lookup?${query}`, {
     credentials: 'include',
   })
-    .then(response => {
-      if (response.status === 404) return null;
-      return validateResponse(response).then(r => r.json());
-    })
+    .then(readNeighborhoodResult)
     .then(data => {
       if (!data) return null;
       if (data.neighborhood) return data.neighborhood;
@@ -695,7 +650,7 @@ function handleRegisterSubmit(event) {
     return;
   }
 
-  disableRegisterButton(submitBtn, 'Creating account…');
+  disableAuthButton(submitBtn, 'Creating account…');
 
   registerUser({ display_name: displayName, email, password, neighborhood_id })
     .then(data => handleRegisterSuccess(data.user))
@@ -743,11 +698,9 @@ function handleRegisterSuccess(user) {
  * @returns {void}
  */
 function handleRegisterError(error, submitBtn) {
-  const message = error.status === 409
-    ? 'An account with that email already exists.'
-    : (error.message || getErrorMessage(error.type));
+  const message = requestErrorKey(error);
   showRegisterError(message);
-  enableRegisterButton(submitBtn, 'Create Account');
+  enableAuthButton(submitBtn, 'Create Account');
 }
 
 // ─── Local DOM helpers ────────────────────────────────────────────────────────
@@ -755,14 +708,14 @@ function handleRegisterError(error, submitBtn) {
 function showRegisterError(message) {
   const el = document.getElementById('register-error');
   if (!el) return;
-  el.textContent = message;
+  window.PNECLocale.text(el, message);
   el.style.display = 'block';
 }
 
 function showLoginError(message) {
   const el = document.getElementById('login-error');
   if (!el) return;
-  el.textContent = message;
+  window.PNECLocale.text(el, message);
   el.style.display = 'block';
 }
 
@@ -776,33 +729,16 @@ function hideRegisterError() {
   if (el) el.style.display = 'none';
 }
 
-function disableRegisterButton(btn, label) {
-  disableAuthButton(btn, label);
-}
-
-function enableRegisterButton(btn, label) {
-  enableAuthButton(btn, label);
-}
-
 function disableAuthButton(btn, label) {
   if (!btn) return;
   btn.disabled = true;
-  btn.textContent = label;
+  window.PNECLocale.text(btn, label);
 }
 
 function enableAuthButton(btn, label) {
   if (!btn) return;
   btn.disabled = false;
-  btn.textContent = label;
-}
-
-function _readSessionUser() {
-  try {
-    const cachedUser = localStorage.getItem('pnec_user') || sessionStorage.getItem('pnec_user');
-    return cachedUser ? JSON.parse(cachedUser) : null;
-  } catch (_) {
-    return null;
-  }
+  window.PNECLocale.text(btn, label);
 }
 
 function cacheRegisteredAccount(user) {

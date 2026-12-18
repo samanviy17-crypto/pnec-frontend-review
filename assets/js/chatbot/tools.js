@@ -22,10 +22,10 @@
 // card just shows a friendly "I couldn't reach the server" line.
 
 import {
-  searchNews, getRiskNow, submitToStaff, fetchAllFaq, getLiveConditions,
-  findNeighborhoodByQuery, getPowayNeighborhoods
+  tokenize as tokens, searchNews, getRiskNow, submitToStaff, fetchAllFaq, getLiveConditions,
+  findNeighborhoodByQuery
 } from './api.js';
-import { renderMarkdown, _escape } from './render.js';
+import { _escape } from './render.js';
 import { updateMessage, getCachedUser, getActiveConversation } from './store.js';
 
 const TOOL_DEFS = {
@@ -565,12 +565,6 @@ export function classifyIntent(text) {
 // available.
 
 let _idfCache = null;
-
-function tokens(s) {
-  return String(s || '').toLowerCase()
-    .replace(/[^a-z0-9 ]+/g, ' ')
-    .split(/\s+/).filter(t => t.length >= 3);
-}
 
 async function ensureIdf() {
   if (_idfCache) return _idfCache;

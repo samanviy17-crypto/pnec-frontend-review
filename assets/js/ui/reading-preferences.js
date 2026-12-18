@@ -6,6 +6,7 @@
   const synth = supported ? window.speechSynthesis : null;
   const locale = window.PNECLocale;
   let selectedRange = null, chunks = [], active = false, generation = 0;
+  window.PNECPageReader = { get active() { return active; } };
   function status(message) {const nodes=[...document.querySelectorAll('.pnec-speech-status')]; const target=document.querySelector('#pnec-audio-form .pnec-speech-status') || nodes[0]; nodes.forEach(node=>{locale.text(node,node===target?message:'');});}
   function settings() {return preferences.get().audio;}
   function pauseState(paused) {document.querySelectorAll('[data-speech="pause"]').forEach(button=>button.setAttribute('aria-pressed',String(paused)));}
@@ -19,19 +20,29 @@
   }
   function availableVoices() {
     const select=document.getElementById('speech-voice');if(!select || !supported)return;
-    const value=select.value || settings().voice;
+    const value=settings().voices[locale.language] || '';
     select.replaceChildren(new Option(locale.t('Automatic compatible voice'),''));
     const matching = compatibleVoices(locale.language);
     matching.forEach(voice=>{select.add(new Option(`${voice.name} (${voice.lang})`,voice.voiceURI));});
     if ([...select.options].some(option=>option.value===value))select.value=value;
     if (!active) status(matching.length ? '' : 'No compatible voice is available.');
   }
-  function formSettings() {
-    const form=document.getElementById('pnec-audio-form');
-    return form?{enabled:form.elements.enabled.checked,voice:form.elements.voice.value || (!compatibleVoices(locale.language).some(voice => voice.voiceURI === settings().voice) ? settings().voice : ''),rate:+form.elements.rate.value,pitch:+form.elements.pitch.value,volume:+form.elements.volume.value}:settings();
+  function formSettings(voiceChanged = false) {
+    const form = document.getElementById('pnec-audio-form');
+    const previous = settings();
+    if (!form) return previous;
+    const voices = {...previous.voices};
+    if (voiceChanged || form.elements.voice.value) voices[locale.language] = form.elements.voice.value;
+    return {
+      enabled:form.elements.enabled.checked, voice:form.elements.voice.value, voices,
+      rate:+form.elements.rate.value, pitch:+form.elements.pitch.value, volume:+form.elements.volume.value,
+    };
   }
   const languageOf = element => element?.closest('[lang]')?.lang || document.documentElement.lang || 'en';
-  const baseLanguage = language => language.toLowerCase().split('-')[0];
+  const baseLanguage = language => {
+    const code = language.toLowerCase().split(/[-_]/)[0];
+    return code === 'cmn' ? 'zh' : code;
+  };
   function compatibleVoices(lang) {
     return synth?.getVoices().filter(voice => baseLanguage(voice.lang) === baseLanguage(lang)) || [];
   }
@@ -45,6 +56,7 @@
     if(!supported) {status('Text-to-speech is unavailable in this browser.');return;}
     if(!audio.enabled) {status('Enable text-to-speech in Preferences first.');return;}
     if (!parts.length) {status('Select text or open a page with readable content.');return;}
+    window.dispatchEvent(new Event('pnec:reader-start'));
     stop(false);active=true;
     for (const {text, lang} of parts) {
       const segments = text.trim().match(/[\s\S]{1,200}(?:\s|$)|[\s\S]{1,200}/g) || [];
@@ -63,7 +75,7 @@
       const utterance = new SpeechSynthesisUtterance(chunk.text);
       const voices = compatibleVoices(chunk.lang);
       if (!voices.length) { stop(false); noVoice(chunk.lang); return; }
-      const voice = voices.find(voice => voice.voiceURI === audio.voice)
+      const voice = voices.find(voice => voice.voiceURI === audio.voices[baseLanguage(chunk.lang)])
         || voices.find(voice => /^(es-(mx|us)|en-us)$/i.test(voice.lang))
         || voices.find(voice => voice.default) || voices[0];
       utterance.voice = voice;
@@ -108,20 +120,32 @@
   }
   const samples = {
     en: 'Neighbors helping neighbors through preparedness, response, and recovery.',
-    es: 'Los vecinos se ayudan a prepararse, responder y recuperarse ante emergencias.'
+    es: 'Los vecinos se ayudan a prepararse, responder y recuperarse ante emergencias.',
+    hi: 'पड़ोसी आपात स्थिति की तैयारी, प्रतिक्रिया और उससे उबरने में एक-दूसरे की मदद करते हैं।',
+    ko: '이웃은 비상사태에 대비하고 대응하며 회복할 때 서로 돕습니다.',
+    ar: 'يساعد الجيران بعضهم بعضًا في الاستعداد للطوارئ والاستجابة لها والتعافي منها.',
+    zh: '邻里互助，共同做好应急准备、响应和恢复。'
   };
   function syncSample() {
     const sample = document.getElementById('speech-test-text');
     if (!sample) return;
     if (Object.values(samples).includes(sample.value)) sample.value = samples[preferences.get().language];
-    sample.lang = preferences.get().language;
+    sample.lang = document.documentElement.lang;
+  }
+  function syncReadouts(form) {
+    for (const name of ['rate', 'pitch', 'volume']) {
+      const input = form.elements[name];
+      const output = document.getElementById(`speech-${name}-value`);
+      const label = name === 'volume' ? Math.round(input.value * 100) + '%' : input.value + (name === 'rate' ? '×' : '');
+      if (output.textContent !== label) output.textContent = label;
+    }
   }
   function syncForm() {
     const form=document.getElementById('pnec-audio-form');if(!form)return;
     const audio=settings();
     form.elements.enabled.checked=audio.enabled;
     ['voice','rate','pitch','volume'].forEach(name=>{form.elements[name].value=audio[name];});
-    ['rate','pitch','volume'].forEach(name=>{const input=form.elements[name];document.getElementById(`speech-${name}-value`).textContent=name==='volume'?Math.round(input.value*100)+'%':input.value+(name==='rate'?'×':'');});
+    syncReadouts(form);
   }
   document.addEventListener('selectionchange',()=>{
     const selection=window.getSelection();
@@ -155,11 +179,11 @@
     });
     const form=document.getElementById('pnec-audio-form');if(!form)return;
     form.addEventListener('input',()=>{
-      ['rate','pitch','volume'].forEach(name=>{const input=form.elements[name];document.getElementById(`speech-${name}-value`).textContent=name==='volume'?Math.round(input.value*100)+'%':input.value+(name==='rate'?'×':'');});
+      syncReadouts(form);
     });
-    form.addEventListener('change',()=>{preferences.update({audio:formSettings()},'audio-status');});
+    form.addEventListener('change',event=>{preferences.update({audio:formSettings(event.target.name === 'voice')},'audio-status');});
     form.addEventListener('submit',event=>{event.preventDefault();preferences.update({audio:formSettings()},'audio-status');});
-    form.addEventListener('reset',event=>{event.preventDefault();stop();preferences.update({audio:{enabled:false,voice:'',rate:1,pitch:1,volume:1}},'audio-status');syncForm();});
+    form.addEventListener('reset',event=>{event.preventDefault();stop();preferences.update({audio:{enabled:false,voice:'',voices:{},rate:1,pitch:1,volume:1}},'audio-status');syncForm();});
   });
   window.addEventListener('pnec:appearance-changed',()=>{updateButtons();syncSample();});
   window.addEventListener('pnec:language-changed',()=>{selectedRange=null;if(active)stop(false);availableVoices();});

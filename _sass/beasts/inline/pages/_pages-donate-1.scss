@@ -112,15 +112,7 @@
       0 12px 28px rgba(0, 0, 0, 0.10),
       0 30px 56px rgba(0, 0, 0, 0.14);
   }
-  .donate-cta-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 5px;
-    background: linear-gradient(90deg, var(--pnec-green-deep) 0%, var(--pnec-green) 50%, #27ae60 100%);
-    border-radius: 22px 22px 0 0;
-    box-shadow: 0 1px 6px rgba(20, 90, 50, 0.30);
-  }
+
   .donate-cta-icon {
     width: 64px; height: 64px;
     margin: 0 auto 16px;
@@ -190,16 +182,7 @@
     position: relative;
     overflow: hidden;
   }
-  .donate-cta-btn::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -120%;
-    width: 60%; height: 100%;
-    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.20), transparent);
-    transform: skewX(-20deg);
-    transition: left 720ms cubic-bezier(.4,0,.2,1);
-    pointer-events: none;
-  }
+
   .donate-cta-btn:hover {
     transform: translateY(-2px);
     filter: brightness(1.06);
@@ -209,7 +192,7 @@
       0 2px 4px rgba(20, 90, 50, 0.32),
       0 12px 28px rgba(20, 90, 50, 0.40);
   }
-  .donate-cta-btn:hover::before { left: 220%; }
+
   .donate-cta-btn svg { width: 18px; height: 18px; }
   .donate-cta-foot {
     margin: 22px 0 0;

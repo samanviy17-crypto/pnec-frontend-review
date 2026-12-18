@@ -3,18 +3,15 @@
 Run through scripts/run-release-tests.py with explicit frontend/backend roots.
 Uses only the disposable build and isolated backend state selected by the runner.
 """
-import functools
-import os
 import json
 from pathlib import Path
-import sys
 import threading
 import tempfile
 import secrets
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from datetime import datetime, timedelta, timezone
+from http.server import SimpleHTTPRequestHandler
+from datetime import datetime, timedelta
 
-from release_test_support import FRONTEND_ROOT, BACKEND_ROOT, SITE_ROOT, PREVIEW_URL
+from release_test_support import FRONTEND_ROOT, SITE_ROOT, PREVIEW_URL
 from app.config import Config
 test_state = tempfile.TemporaryDirectory(prefix='pnec-release-community-')
 Config.SQLALCHEMY_DATABASE_URI = 'sqlite:///' + str(Path(test_state.name) / 'community.db')
@@ -157,7 +154,8 @@ try:
                 box.checked = value; box.dispatchEvent(new Event('change'));
             }
         }""")
-        expect(resident.locator('#kit-sync-status')).to_contain_text('queued save unavailable')
+        expect(resident.locator('#kit-sync-status')).to_contain_text('Browser changes are pending. Use Retry account save.')
+        expect(resident.locator('#kit-sync-status')).not_to_contain_text('queued save unavailable')
         resident.wait_for_function("JSON.parse(localStorage.getItem('pnec_kit_' + JSON.parse(localStorage.getItem('pnec_user')).id + '_pending')).water === false")
         resident.evaluate('window.pnecCommunityRequest = window.originalChecklistRequest; pnecRetryKit()')
         expect(resident.locator('#kit-sync-status')).to_have_text('Saved to your account.')
@@ -213,25 +211,27 @@ try:
         expect(staff.locator('.community-tools')).to_contain_text('4 / 10 bottles received (40%)')
 
         visit(resident,'/pages/preparedness-resources.html')
-        language = area(resident,'Preparedness information / Información / Impormasyon')
-        language.get_by_label('Language / Idioma / Wika').select_option('es')
+        language = resident.locator('.community-tools section').filter(has=resident.locator('select[name=language]'))
+        language.locator('select[name=language]').select_option('es')
         expect(language).to_contain_text('Inundación: Alto')
-        language.get_by_label('Neighborhood / Vecindario / Kapitbahayan').select_option(str(nid))
+        language.locator('select[name=selected_neighborhood]').select_option(str(nid))
         expect(language).to_contain_text('Zona de evacuación:')
         resident.reload(wait_until='domcontentloaded')
-        expect(area(resident,'Preparedness information / Información / Impormasyon').get_by_label('Language / Idioma / Wika')).to_have_value('es')
-        language = area(resident,'Preparedness information / Información / Impormasyon')
-        language.get_by_label('Language / Idioma / Wika').select_option('tl')
+        expect(language.locator('select[name=language]')).to_have_value('es')
+        language = resident.locator('.community-tools section').filter(has=resident.locator('select[name=language]'))
+        language.locator('select[name=language]').select_option('tl')
         expect(language).to_contain_text('Baha: Mataas')
         expect(resident.locator('.community-tools')).to_contain_text('Flood preparedness this week')
-        feedback = area(resident,'Community FAQ feedback')
-        feedback.get_by_label('Search question').fill('water')
-        feedback.get_by_role('button',name='Search FAQs',exact=True).click()
-        expect(feedback.get_by_role('button',name='Not helpful',exact=True).first).to_be_visible()
-        feedback.get_by_role('button',name='Not helpful',exact=True).first.click()
+        feedback = area(resident,'Comentarios sobre las preguntas frecuentes de la comunidad')
+        feedback.get_by_label('Pregunta para buscar').fill('water')
+        feedback.get_by_role('button',name='Buscar en las preguntas frecuentes',exact=True).click()
+        spanish = json.loads((FRONTEND_ROOT / '_data' / 'pnec_es.json').read_text())
+        not_helpful = spanish.get('Not helpful', 'Not helpful')
+        expect(feedback.get_by_role('button',name=not_helpful,exact=True).first).to_be_visible()
+        feedback.get_by_role('button',name=not_helpful,exact=True).first.click()
         expect(feedback).to_contain_text('Thank you for your feedback.')
-        feedback.get_by_label('Your unanswered question (at least 10 characters)').fill('Where can my household join the next local training?')
-        feedback.get_by_role('button',name='Send question to staff',exact=True).click()
+        feedback.get_by_label('Su pregunta sin responder (al menos 10 caracteres)').fill('Where can my household join the next local training?')
+        feedback.get_by_role('button',name='Enviar pregunta al personal',exact=True).click()
         expect(feedback.get_by_role('status').last).to_have_text('Se guardaron los cambios.')
         resident.evaluate('''async () => {
             const helper = await import('/assets/js/chatbot/api.js');
@@ -246,7 +246,7 @@ try:
         expect(staff.locator('#questions-table')).to_contain_text('Where can my household join the next local training?')
         expect(staff.locator('.community-tools')).to_contain_text('1 not helpful out of 1 votes')
         resident.set_viewport_size({'width':390,'height':844})
-        expect(area(resident,'Community FAQ feedback').get_by_role('button',name='Search FAQs',exact=True)).to_be_visible()
+        expect(area(resident,'Comentarios sobre las preguntas frecuentes de la comunidad').get_by_role('button',name='Buscar en las preguntas frecuentes',exact=True)).to_be_visible()
         assert not resident.locator('.community-error').count(), 'Community tools reported an error'
         visit(resident,'/pages/checklist.html')
         spanish_plan = area(resident, 'El plan de su hogar')

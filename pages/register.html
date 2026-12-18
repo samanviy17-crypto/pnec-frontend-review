@@ -97,8 +97,7 @@ body_class: inner-page auth-page-body
      
 
       <!-- Tabs -->
-      <div class="auth-tabs" role="tablist" aria-label="Choose action" data-active="login">
-        <span class="auth-tab-pill" aria-hidden="true"></span>
+      <div class="auth-tabs" role="tablist" aria-label="Choose action">
         <button id="auth-tab-login"    class="auth-tab is-active" role="tab" aria-selected="true"  aria-controls="pane-login"    data-pane="login">Login</button>
         <button id="auth-tab-register" class="auth-tab"           role="tab" aria-selected="false" aria-controls="pane-register" data-pane="register">Create account</button>
       </div>
@@ -217,7 +216,7 @@ body_class: inner-page auth-page-body
 
       <p class="auth-help-foot">
         Need a hand? <a href="{{ '/pages/contact.html' | relative_url }}">Reach out to a PNEC volunteer</a>
-        <span class="auth-divider-dot">·</span>
+        <span class="auth-divider-dot" aria-hidden="true"></span>
         <a href="{{ '/pages/about.html' | relative_url }}">About PNEC</a>
       </p>
 
@@ -229,13 +228,11 @@ body_class: inner-page auth-page-body
 (function () {
   'use strict';
 
-  const tabsEl  = document.querySelector('.auth-tabs');
   const tabBtns = document.querySelectorAll('.auth-tab');
   const panes   = document.querySelectorAll('.auth-pane');
 
   function switchPane(name) {
     if (name !== 'login' && name !== 'register') name = 'login';
-    tabsEl.setAttribute('data-active', name);
     tabBtns.forEach(b => {
       const active = b.dataset.pane === name;
       b.classList.toggle('is-active', active);
@@ -271,7 +268,7 @@ body_class: inner-page auth-page-body
       if (!target) return;
       const next = target.type === 'password' ? 'text' : 'password';
       target.type = next;
-      btn.setAttribute('aria-label', next === 'text' ? 'Hide password' : 'Show password');
+      window.PNECLocale.attribute(btn, 'aria-label', next === 'text' ? 'Hide password' : 'Show password');
     });
   });
 
@@ -336,10 +333,9 @@ body_class: inner-page auth-page-body
     const greetEl = document.getElementById('auth-greeting');
     if (!greetEl) return;
     const cached = getCachedUser();
-    const audience = cached && cached.display_name
-      ? firstName(cached.display_name)
-      : 'neighbor';
-    greetEl.textContent = timeOfDay() + ', ' + audience;
+    const name = firstName(cached?.display_name);
+    const greeting = timeOfDay() + (name ? ', {name}' : ', neighbor');
+    window.PNECLocale.text(greetEl, greeting, greeting, {name});
   }
 
   function hydrateReturningBubble() {
@@ -354,10 +350,12 @@ body_class: inner-page auth-page-body
 
     const display = cached.display_name || cached.email.split('@')[0];
     avatar.textContent = initialsOf(display);
-    nameEl.textContent = 'Welcome back, ' + firstName(display);
-    detailEl.textContent = cached.neighborhood
-      ? "Your block (" + cached.neighborhood + ") is keeping the porch light on."
-      : "Login to pick up where you left off in your neighborhood.";
+    const welcome = 'Welcome back, {name}';
+    window.PNECLocale.text(nameEl, welcome, welcome, {name: firstName(display)});
+    const detail = cached.neighborhood
+      ? 'Your block ({neighborhood}) is keeping the porch light on.'
+      : 'Login to pick up where you left off in your neighborhood.';
+    window.PNECLocale.text(detailEl, detail, detail, {neighborhood: cached.neighborhood});
     bubble.classList.add('is-visible');
 
     const emailField = document.getElementById('login-email');

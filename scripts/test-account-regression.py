@@ -5,11 +5,8 @@ Uses only the disposable build and isolated backend state selected by the runner
 """
 from pathlib import Path
 import base64
-import json
-import os
 import re
 import secrets
-import sys
 import tempfile
 import threading
 
@@ -17,7 +14,7 @@ from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server, WSGIRequestHandler
 import requests
 
-from release_test_support import FRONTEND_ROOT, BACKEND_ROOT, SITE_ROOT, PREVIEW_URL
+from release_test_support import PREVIEW_URL
 from app.config import Config
 from app import create_app, db
 from app.models.user import User
@@ -76,10 +73,12 @@ with tempfile.TemporaryDirectory(prefix='pnec-account-regression-') as temp:
 
             email = 'account-' + secrets.token_hex(6) + '@example.test'
             password = secrets.token_urlsafe(24)
-            page.goto(base + '/pages/register.html#register', wait_until='domcontentloaded')
+            page.goto(base + '/pages/register.html#register', wait_until='networkidle')
             for field, value in [('name', 'Account Resident'), ('email', email), ('password', password), ('confirm-password', password)]:
                 page.locator('#register-' + field).fill(value)
-            page.locator('#register-form button[type=submit]').click()
+            with page.expect_response(lambda response: response.url.endswith('/api/auth/register')) as registration:
+                page.locator('#register-form button[type=submit]').click()
+            assert registration.value.ok, (registration.value.status, registration.value.json().get('error'))
             page.wait_for_url('**/pages/profile.html')
             expect(page.locator('#edit-neighborhood')).to_be_enabled()
             page.locator('#edit-neighborhood').select_option(index=1)

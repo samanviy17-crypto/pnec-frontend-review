@@ -36,7 +36,7 @@ body.pnec-site {
   p { font-size: 1em; }
   :focus-visible { outline-color: var(--pnec-accent); }
   .ocs-card, .card, .community-tools > section, .kit-category-card, .pnec-footer,
-  .pnec-about-preview, .vol-role-card, .vol-why-card {
+  .pnec-about-preview {
     background: var(--pnec-surface); color: var(--pnec-text); border-color: var(--pnec-line);
     &:hover { background: var(--pnec-surface); }
   }
@@ -54,8 +54,7 @@ body.pnec-site {
 html[data-appearance-background="grid"] body.pnec-site { background-image: linear-gradient(rgba(100,140,160,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(100,140,160,.12) 1px,transparent 1px); background-size: 36px 36px; }
 // Hero presentation lives in its own partial; only photo classes change at runtime.
 @import "redesign-hero";
-.pnec-settings-form { display: grid !important; gap: $spacing-sm; max-width: 680px; padding: 24px; select { width: 100%; min-height: 44px; } }
-.pnec-task-panel { @include grid-card-cell; padding: $spacing-lg; margin-bottom: $spacing-lg; background: var(--pnec-surface); color: var(--pnec-text); border-color: var(--pnec-line); summary { cursor: pointer; min-height: 44px; font-weight: 700; } }
+.pnec-task-panel { @include grid-card-cell; margin-bottom: $spacing-lg; background: var(--pnec-surface); color: var(--pnec-text); border-color: var(--pnec-line); summary { cursor: pointer; min-height: 44px; font-weight: 700; } }
 .pnec-task-links { @include inline-container(flex, $spacing-sm); flex-wrap: wrap; }
 .pnec-resource-group > summary { align-content: center; }
 .pnec-resource-search { display: block; max-width: 680px; margin-bottom: $spacing-lg; input { display: block; width: 100%; min-height: 44px; padding: $spacing-xs; } }
@@ -68,7 +67,7 @@ body.pnec-site .pnec-alert-dismiss { position: static; background: transparent; 
 .pnec-alert-meta { display: block; font-size: .85em; }
 html[data-appearance-motion="true"] *, html[data-appearance-motion="true"] *::before, html[data-appearance-motion="true"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
-@media print { #pnec-site-header, .pnec-drawer-backdrop { display: none !important; } body.pnec-site { padding: 0; } }
+
 body.pnec-site .ama-topbar { flex-wrap: wrap; }
 body.pnec-site .ama-topbar > div { min-width: 0; }
 body.pnec-site .ama-actions { max-width: 100%; }
@@ -91,14 +90,14 @@ html[data-appearance-resolved="dark"] body.pnec-site {
   .checklist-item-label, .checklist-item-qty, .form-field label, .auth-field label,
   .auth-tagline, .auth-switch-row, .auth-help-foot, .vol-form label,
   .vol-section-head p, .vol-role ul.role-meta li strong, .pnec-nmap-sub,
-  .pnec-nmap-search-label, .pnec-nmap-panel-tips, .profile-name,
+  .pnec-nmap-panel-tips, .profile-name,
   .profile-bio-display { color: var(--pnec-text); }
   .kit-item.checked .kit-item-name, .checklist-cat-count, .checklist-cat-chevron,
   .checklist-item-note, .checklist-item-label.checked, .form-field small,
   .vol-form label .opt, .profile-email { color: var(--pnec-muted); }
   .kit-item:hover, .checklist-item:hover, .checklist-cat-header:hover { background: var(--pnec-bg); }
   .auth-tab { color: var(--pnec-text); }
-  .auth-tab.is-active { background: #087c82; color: #fff; }
+  .auth-tab.is-active { background: var(--pnec-brand); color: var(--pnec-brand-ink); }
   .btn-outline, .btn-ghost, .vol-role-pick { color: var(--pnec-accent); border-color: var(--pnec-line); }
   .vol-eyebrow { color: var(--pnec-accent); background: var(--pnec-bg); }
   .vol-section-head p[style], .raven-heading-title[style*="color"] { color: var(--pnec-text) !important; }

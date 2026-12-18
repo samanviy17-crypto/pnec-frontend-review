@@ -68,7 +68,7 @@ permalink: /pages/admin-map-hotspots.html
       <ul id="amh-list" class="amh-list" role="listbox"></ul>
 
       <div id="amh-card" class="amh-card" hidden>
-        <h3 id="amh-card-title">—</h3>
+        <h3 id="amh-card-title" translate="no">—</h3>
         <div class="coords"><span id="amh-card-coords">—</span></div>
         <div class="actions">
           <button id="amh-card-center"  class="amh-btn" type="button">Center on map</button>
@@ -138,7 +138,7 @@ function pnecAdminToken() {
   // ─── Toast ─────────────────────────────────────────────────────
   var toastTimer;
   function toast(msg, isErr) {
-    toastEl.textContent = msg;
+    window.PNECLocale.text(toastEl, msg);
     toastEl.classList.toggle('is-err', !!isErr);
     toastEl.classList.add('is-shown');
     clearTimeout(toastTimer);
@@ -156,7 +156,7 @@ function pnecAdminToken() {
   function tryUnlock(key) {
     key = pnecAdminToken();
     if (!key) { showGate('Please sign in with an administrator account first.'); return; }
-    adminKey = key; keyErr.textContent = 'Checking…'; keyBtn.disabled = true;
+    adminKey = key; window.PNECLocale.text(keyErr, 'Checking…'); keyBtn.disabled = true;
     fetch(API_BASE + '/api/admin/publish/health', { headers: apiHeaders() })
       .then(function(r){
         if (r.status === 401 || r.status === 403) throw new Error('Administrator login required.');
@@ -177,7 +177,7 @@ function pnecAdminToken() {
 
   // ─── Load + save ───────────────────────────────────────────────
   function loadData() {
-    statusEl.textContent = 'Loading…';
+    window.PNECLocale.text(statusEl, 'Loading…');
     fetch(API_BASE + '/api/admin/publish/file?path=' + encodeURIComponent(FILE_PATH), { headers: apiHeaders() })
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(j){
@@ -186,13 +186,13 @@ function pnecAdminToken() {
         initialData = JSON.parse(j.content);
         render(); markClean();
       })
-      .catch(function(e){ toast('Load failed: ' + e.message, true); statusEl.textContent = 'Load failed'; });
+      .catch(function(e){ toast('Load failed', true); window.PNECLocale.text(statusEl, 'Load failed'); });
   }
 
   function save() {
     if (!dirty) { toast('Nothing to save.'); return; }
     saveBtn.disabled = true; revBtn.disabled = true;
-    statusEl.className = 'amh-status-pill is-saving'; statusEl.textContent = 'Saving…';
+    statusEl.className = 'amh-status-pill is-saving'; window.PNECLocale.text(statusEl, 'Saving…');
 
     var body = {
       path: FILE_PATH,
@@ -215,18 +215,18 @@ function pnecAdminToken() {
         fileSha = (res.j && (res.j.file_sha || res.j.sha || res.j.content_sha)) || fileSha;
         initialData = JSON.parse(JSON.stringify(data));
         markClean();
-        toast('Saved. Live after next build (~1–2 min).');
+        toast('Saved. Changes will be visible after the next site build.');
       })
       .catch(function(e){
         saveBtn.disabled = false; revBtn.disabled = false;
-        statusEl.className = 'amh-status-pill is-dirty'; statusEl.textContent = 'Save failed';
-        toast(e.message || 'Save failed.', true);
+        statusEl.className = 'amh-status-pill is-dirty'; window.PNECLocale.text(statusEl, 'Save failed');
+        toast('Save failed', true);
       });
   }
   saveBtn.addEventListener('click', save);
   revBtn.addEventListener('click', function(){
     if (!dirty) return;
-    if (!confirm('Discard your unsaved hotspot changes?')) return;
+    if (!confirm(window.PNECLocale.t('Discard your unsaved hotspot changes?'))) return;
     data = JSON.parse(JSON.stringify(initialData));
     render(); markClean();
   });
@@ -320,7 +320,7 @@ function pnecAdminToken() {
   function updateWarningCount() {
     var nbhs = (data && data.neighborhoods) || [];
     var warn = nbhs.filter(function(n){ return !(n.y > MAP_Y_TOP && n.y < MAP_Y_BOT); }).length;
-    warnEl.textContent = warn ? (' · ' + warn + ' marker' + (warn===1?'':'s') + ' need fixing') : '';
+    warnEl.textContent = warn ? ' · ' + window.PNECLocale.t('admin.hotspots.outside', 'Markers outside the map: {count}', {count: new Intl.NumberFormat(document.documentElement.lang).format(warn)}) : '';
   }
 
   function selectNeighborhood(id) {
@@ -445,12 +445,12 @@ function pnecAdminToken() {
   function markDirty() {
     dirty = true;
     statusEl.className = 'amh-status-pill is-dirty';
-    statusEl.textContent = 'Unsaved changes';
+    window.PNECLocale.text(statusEl, 'Unsaved changes');
   }
   function markClean() {
     dirty = false;
     statusEl.className = 'amh-status-pill is-clean';
-    statusEl.textContent = 'No changes';
+    window.PNECLocale.text(statusEl, 'No changes');
   }
 
   function escapeHtml(s) {

@@ -12,15 +12,21 @@
       text-align: center;
       padding: 60px 24px;
     }
+    .blog-hero > div {
+      background: var(--pnec-surface);
+      color: var(--pnec-text);
+      padding: 24px;
+      border-radius: 12px;
+    }
     .blog-hero h1 {
-      color: $beasts-white;
+      color: var(--pnec-text);
       font-size: clamp(2.4rem, 6vw, 4.2rem);
       font-weight: 300;
       margin: 0 0 14px;
       line-height: 1.1;
     }
     .blog-hero p {
-      color: rgba(255,255,255,.82);
+      color: var(--pnec-muted);
       font-size: 18px;
       max-width: 600px;
       margin: 0 auto;

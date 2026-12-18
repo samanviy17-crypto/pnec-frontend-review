@@ -22,39 +22,45 @@ use_poway_live_styles: false
   <div class="adm-layout">
 
     <!-- Sidebar -->
-    <nav class="adm-sidebar">
+    <nav class="adm-sidebar" aria-label="Administration">
       <div class="adm-sidebar-logo">
         <div class="adm-logo-title">PNEC Admin</div>
         <div class="adm-logo-sub">Poway NEC Control Panel</div>
       </div>
-      <div class="adm-nav-item active" data-tab="overview">
-        <span class="adm-nav-icon">📊</span> Overview
+      <button type="button" class="adm-nav-item active" data-tab="overview" aria-controls="tab-overview" aria-current="page">
+        <span class="adm-nav-icon" aria-hidden="true">📊</span> Overview
+      </button>
+      <div class="adm-nav-group" role="group" aria-label="Community">
+        <p class="adm-nav-heading" aria-hidden="true">Community</p>
+        <button type="button" class="adm-nav-item" data-tab="alerts" aria-controls="tab-alerts">
+          <span class="adm-nav-icon" aria-hidden="true">🚨</span> Alerts &amp; Banners
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="events" aria-controls="tab-events">
+          <span class="adm-nav-icon" aria-hidden="true">📅</span> Events
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="users" aria-controls="tab-users">
+          <span class="adm-nav-icon" aria-hidden="true">👥</span> Users
+        </button>
       </div>
-      <div class="adm-nav-item" data-tab="alerts">
-        <span class="adm-nav-icon">🚨</span> Alerts &amp; Banners
-      </div>
-      <div class="adm-nav-item" data-tab="events">
-        <span class="adm-nav-icon">📅</span> Events
-      </div>
-      <div class="adm-nav-item" data-tab="users">
-        <span class="adm-nav-icon">👥</span> Users
-      </div>
-      <div class="adm-nav-item" data-tab="faq">
-        <span class="adm-nav-icon">❓</span> FAQ
-      </div>
-      <div class="adm-nav-item" data-tab="media">
-        <span class="adm-nav-icon">🖼️</span> Media / Gallery
-      </div>
-      <div class="adm-nav-item" data-tab="blog">
-        <span class="adm-nav-icon">📝</span> Blog
-      </div>
-      <div class="adm-nav-item" data-tab="settings">
-        <span class="adm-nav-icon">⚙️</span> Site Settings
+      <div class="adm-nav-group" role="group" aria-label="Site Settings">
+        <p class="adm-nav-heading" aria-hidden="true">Site Settings</p>
+        <button type="button" class="adm-nav-item" data-tab="faq" aria-controls="tab-faq">
+          <span class="adm-nav-icon" aria-hidden="true">❓</span> FAQ
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="media" aria-controls="tab-media">
+          <span class="adm-nav-icon" aria-hidden="true">🖼️</span> Media / Gallery
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="blog" aria-controls="tab-blog">
+          <span class="adm-nav-icon" aria-hidden="true">📝</span> Blog
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="settings" aria-controls="tab-settings">
+          <span class="adm-nav-icon" aria-hidden="true">⚙️</span> Site Settings
+        </button>
       </div>
       <div class="adm-sidebar-footer">
         <div class="adm-sidebar-user">
           Signed in as<br>
-          <strong id="adm-user-name">—</strong>
+          <strong id="adm-user-name" translate="no">—</strong>
         </div>
       </div>
     </nav>
@@ -70,6 +76,8 @@ use_poway_live_styles: false
             <p>Your command center for the PNEC website.</p>
           </div>
         </div>
+        <p id="adm-overview-status" role="status"></p>
+        <button class="btn btn-ghost" id="adm-overview-retry" type="button" hidden>Reload these tools</button>
         <div class="adm-stats" id="adm-stats-grid">
           <div class="adm-stat"><div class="adm-stat-val" id="stat-users">—</div><div class="adm-stat-lbl">Total Users</div></div>
           <div class="adm-stat"><div class="adm-stat-val" id="stat-events">—</div><div class="adm-stat-lbl">Events</div></div>
@@ -85,6 +93,9 @@ use_poway_live_styles: false
             <button class="btn btn-primary" onclick="admSwitchTab('events');document.getElementById('adm-new-event-btn').click()">➕ New Event</button>
             <button class="btn btn-primary" onclick="admSwitchTab('alerts');document.getElementById('adm-new-alert-btn').click()">🚨 Post Alert</button>
             <button class="btn btn-ghost" onclick="admSwitchTab('users')">👥 Manage Users</button>
+            <a class="btn btn-ghost" href="{{ '/pages/dashboard.html' | relative_url }}">Neighborhood coordination</a>
+            <a class="btn btn-ghost" href="{{ '/pages/volunteer.html' | relative_url }}">Volunteer shifts</a>
+            <a class="btn btn-ghost" href="{{ '/pages/manage-events.html' | relative_url }}">Manage events</a>
             <button class="btn btn-ghost" onclick="admSwitchTab('settings')">⚙️ Edit Site Info</button>
             <button class="btn btn-primary" onclick="admSwitchTab('blog');document.getElementById('adm-new-post-btn').click()">📝 New Blog Post</button>
             <a href="{{ '/' | relative_url }}" target="_blank" class="btn btn-ghost" style="text-decoration:none;">🌐 View Site</a>
@@ -126,7 +137,7 @@ use_poway_live_styles: false
                target="_blank" rel="noopener"
                class="btn btn-ghost"
                style="text-decoration:none;"
-               title="Drag each neighborhood's hotspot to its correct position. Saves directly to GitHub (requires admin key + Flask backend).">
+               title="Move each neighborhood hotspot and save its coordinates.">
                🗺️ Map hotspot editor (saves to backend) ↗
             </a>
             <a href="{{ '/pages/admin-chatbot-analytics.html' | relative_url }}"
@@ -306,25 +317,25 @@ use_poway_live_styles: false
     <h3 id="event-modal-title">New Event</h3>
     <input type="hidden" id="event-modal-id">
     <div class="adm-form-group">
-      <label>Title *</label>
+      <label for="event-title">Title *</label>
       <input id="event-title" class="adm-input" placeholder="e.g. Community Preparedness Drill">
     </div>
     <div class="adm-form-row">
       <div class="adm-form-group">
-        <label>Date &amp; Time *</label>
+        <label for="event-date">Date &amp; Time *</label>
         <input id="event-date" class="adm-input" type="datetime-local">
       </div>
       <div class="adm-form-group">
-        <label>Location</label>
+        <label for="event-location">Location</label>
         <input id="event-location" class="adm-input" placeholder="e.g. Poway Community Park">
       </div>
     </div>
     <div class="adm-form-group">
-      <label>Description</label>
+      <label for="event-description">Description</label>
       <textarea id="event-description" class="adm-textarea" placeholder="What is this event about?"></textarea>
     </div>
     <div class="adm-form-group">
-      <label>Image URL (optional)</label>
+      <label for="event-image">Image URL (optional)</label>
       <input id="event-image" class="adm-input" placeholder="https://…">
     </div>
     <div class="adm-modal-footer">
@@ -340,12 +351,12 @@ use_poway_live_styles: false
     <h3 id="alert-modal-title">New Alert</h3>
     <input type="hidden" id="alert-modal-id">
     <div class="adm-form-group">
-      <label>Message *</label>
-      <textarea id="alert-message" class="adm-textarea" placeholder="e.g. ⚠️ Fire evacuation Zone A is in effect. Residents should evacuate immediately."></textarea>
+      <label for="alert-message">Message *</label>
+      <textarea id="alert-message" class="adm-textarea" placeholder="e.g. The community meeting has moved to the library."></textarea>
     </div>
     <div class="adm-form-row">
       <div class="adm-form-group">
-        <label>Alert Level</label>
+        <label for="alert-level">Alert Level</label>
         <select id="alert-level" class="adm-select">
           <option value="info">ℹ️ Info — General notice</option>
           <option value="warning">⚠️ Warning — Elevated concern</option>
@@ -353,7 +364,7 @@ use_poway_live_styles: false
         </select>
       </div>
       <div class="adm-form-group">
-        <label>Expires At (optional)</label>
+        <label for="alert-expires">Expires At (optional)</label>
         <input id="alert-expires" class="adm-input" type="datetime-local">
       </div>
     </div>
@@ -375,7 +386,7 @@ use_poway_live_styles: false
     <input type="hidden" id="role-modal-user-id">
     <p id="role-modal-desc" style="color:var(--adm-muted);font-size:.9rem;margin:0 0 16px;"></p>
     <div class="adm-form-group">
-      <label>New Role</label>
+      <label for="role-modal-select">New Role</label>
       <select id="role-modal-select" class="adm-select">
         <option value="resident">Resident — standard community member</option>
         <option value="coordinator">Coordinator — can create events &amp; upload media</option>
@@ -396,25 +407,26 @@ use_poway_live_styles: false
     <h3 id="blog-modal-title">New Post</h3>
     <input type="hidden" id="blog-modal-id">
     <div class="adm-form-group">
-      <label>Title *</label>
+      <label for="blog-title">Title *</label>
       <input id="blog-title" class="adm-input" placeholder="e.g. Preparing for Wildfire Season">
     </div>
     <div class="adm-form-row">
       <div class="adm-form-group">
-        <label>Slug (URL path) — auto-generated if blank</label>
+        <label for="blog-slug">Slug (URL path) — auto-generated if blank</label>
         <input id="blog-slug" class="adm-input" placeholder="preparing-for-wildfire-season">
       </div>
       <div class="adm-form-group">
-        <label>Cover Image URL (optional)</label>
+        <label for="blog-cover">Cover Image URL (optional)</label>
         <input id="blog-cover" class="adm-input" placeholder="https://…">
       </div>
     </div>
     <div class="adm-form-group">
-      <label>Excerpt (short summary shown in listings)</label>
+      <label for="blog-excerpt">Excerpt (short summary shown in listings)</label>
       <input id="blog-excerpt" class="adm-input" placeholder="A brief summary displayed on the blog listing page…">
     </div>
     <div class="adm-form-group">
-      <label>Content (HTML supported)</label>
+      <label for="blog-content">Content (HTML supported)</label>
+      <div id="blog-content-status" aria-live="polite"></div>
       <textarea id="blog-content" class="adm-textarea" style="min-height:240px;" placeholder="Write your post content here. You can use HTML tags like &lt;p&gt;, &lt;h2&gt;, &lt;strong&gt;, &lt;ul&gt;, &lt;img&gt;, etc."></textarea>
     </div>
     <div class="adm-form-group" style="flex-direction:row;align-items:center;gap:8px;">
@@ -445,8 +457,8 @@ let admConfigEntries = [];
 
 // ── Boot ─────────────────────────────────────────────────────────────────────
 
-(function boot() {
-  const u = JSON.parse(localStorage.getItem('pnec_user') || 'null');
+document.addEventListener('DOMContentLoaded', async () => {
+  const u = await fetchCurrentUser();
   if (!u || u.role !== 'admin') {
     document.getElementById('adm-gate').classList.add('visible');
     return;
@@ -455,9 +467,10 @@ let admConfigEntries = [];
   document.getElementById('adm-shell').classList.add('visible');
   document.getElementById('adm-user-name').textContent = u.display_name || u.email;
 
+  document.getElementById('adm-overview-retry').addEventListener('click', admLoadOverview);
   admLoadOverview();
   admBindNav();
-})();
+});
 
 // ── Navigation ────────────────────────────────────────────────────────────────
 
@@ -469,9 +482,14 @@ function admBindNav() {
 
 function admSwitchTab(name) {
   document.querySelectorAll('.adm-tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.adm-nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.adm-nav-item').forEach(n => {
+    n.classList.remove('active');
+    n.removeAttribute('aria-current');
+  });
   document.getElementById(`tab-${name}`)?.classList.add('active');
-  document.querySelector(`.adm-nav-item[data-tab="${name}"]`)?.classList.add('active');
+  const current = document.querySelector(`.adm-nav-item[data-tab="${name}"]`);
+  current?.classList.add('active');
+  current?.setAttribute('aria-current', 'page');
 
   const loaders = {
     overview: admLoadOverview,
@@ -489,7 +507,12 @@ function admSwitchTab(name) {
 // ── Overview ─────────────────────────────────────────────────────────────────
 
 function admLoadOverview() {
+  const status = document.getElementById('adm-overview-status');
+  const retry = document.getElementById('adm-overview-retry');
+  retry.hidden = true;
+  window.PNECLocale.text(status, 'Loading…');
   adminFetchStats().then(stats => {
+    window.PNECLocale.text(status, '');
     document.getElementById('stat-users').textContent  = stats.totalUsers;
     document.getElementById('stat-events').textContent = stats.totalEvents;
     document.getElementById('stat-faqs').textContent   = stats.totalFaqs;
@@ -501,33 +524,65 @@ function admLoadOverview() {
     rb.innerHTML = '';
     Object.entries(stats.usersByRole).sort().forEach(([role, count]) => {
       const chip = document.createElement('span');
-      chip.className = `chip chip-${role}`;
-      chip.textContent = `${role}: ${count}`;
+      chip.className = admRoleLabels.has(role) ? `chip chip-${role}` : 'chip';
+      chip.textContent = `${admRoleText(role)}: ${new Intl.NumberFormat(document.documentElement.lang).format(count)}`;
       rb.appendChild(chip);
     });
-  }).catch(() => {});
+  }).catch(() => {
+    window.PNECLocale.text(status, 'Could not load this tool. Reload to try again.');
+    retry.hidden = false;
+  });
 }
 
 // ── Alerts ────────────────────────────────────────────────────────────────────
 
+function admLoadNotice(target, message, retry, columns) {
+  target.replaceChildren();
+  const container = columns ? target.insertRow().insertCell() : target;
+  if (columns) container.colSpan = columns;
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  window.PNECLocale.text(status, message);
+  container.append(status);
+  if (retry) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-ghost btn-sm';
+    window.PNECLocale.text(button, 'Reload these tools');
+    button.addEventListener('click', retry);
+    container.append(button);
+  }
+}
+
+const admRoleLabels = new Map([
+  ['admin', 'admin.role.admin'], ['staff', 'admin.role.staff'],
+  ['coordinator', 'admin.role.coordinator'], ['resident', 'admin.role.resident'],
+]);
+const admRoleText = role => window.PNECLocale.t(admRoleLabels.get(role) || 'admin.role.unknown', role);
+const admAlertLevels = new Map([['info', 'Info'], ['warning', 'Warning'], ['danger', 'Danger']]);
+
 function admLoadAlerts() {
   const tbody = document.getElementById('alerts-tbody');
-  tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 5);
   adminFetchAnnouncements().then(alerts => {
     admAlertsCache = alerts;
     admRenderAlerts(alerts);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:#e57373;">Failed to load alerts.</td></tr>'; });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadAlerts, 5));
 }
 
 function admRenderAlerts(alerts) {
   const tbody = document.getElementById('alerts-tbody');
-  if (!alerts.length) { tbody.innerHTML = `<tr><td colspan="5"><div class="adm-empty"><div class="adm-empty-icon">📢</div>No announcements yet. Post your first alert!</div></td></tr>`; return; }
+  if (!alerts.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="adm-empty"><div class="adm-empty-icon">📢</div><span></span></div></td></tr>`;
+    window.PNECLocale.text(tbody.querySelector('span'), 'No announcements yet. Post your first alert!');
+    return;
+  }
   tbody.innerHTML = alerts.map(a => `
     <tr>
-      <td style="max-width:320px;">${escHtml(a.message)}</td>
-      <td><span class="chip chip-${a.level}">${a.level.toUpperCase()}</span></td>
+      <td style="max-width:320px;" translate="no">${escHtml(a.message)}</td>
+      <td><span class="chip chip-${admAlertLevels.has(a.level) ? a.level : 'unknown'}" data-i18n="${admAlertLevels.get(a.level) || 'Unknown'}">${admAlertLevels.get(a.level) || 'Unknown'}</span></td>
       <td><span class="chip ${a.is_active ? 'chip-active' : 'chip-inactive'}">${a.is_active ? 'Active' : 'Off'}</span></td>
-      <td style="color:var(--adm-muted);font-size:.82rem;">${a.expires_at ? new Date(a.expires_at).toLocaleDateString() : '—'}</td>
+      <td style="color:var(--adm-muted);font-size:.82rem;">${a.expires_at ? formatDate(a.expires_at) : '—'}</td>
       <td style="white-space:nowrap;">
         <button class="btn btn-ghost btn-sm" onclick="admEditAlert(${a.id})">Edit</button>
         <button class="btn btn-ghost btn-sm" onclick="admToggleAlert(${a.id},${!a.is_active})">${a.is_active ? 'Deactivate' : 'Activate'}</button>
@@ -535,10 +590,11 @@ function admRenderAlerts(alerts) {
       </td>
     </tr>
   `).join('');
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admOpenAlertModal(existingId) {
-  document.getElementById('alert-modal-title').textContent = existingId ? 'Edit Alert' : 'New Alert';
+  window.PNECLocale.text(document.getElementById('alert-modal-title'), existingId ? 'Edit Alert' : 'New Alert');
   document.getElementById('alert-modal-id').value   = existingId || '';
   document.getElementById('alert-message').value    = '';
   document.getElementById('alert-level').value      = 'info';
@@ -569,7 +625,7 @@ function admSaveAlert() {
   if (!message) { admToast('Message is required.', 'error'); return; }
 
   const btn = document.getElementById('alert-save-btn');
-  btn.disabled = true; btn.textContent = 'Saving…';
+  btn.disabled = true; window.PNECLocale.text(btn, 'Saving…');
 
   const payload = { message, level, is_active: active, expires_at: expires ? new Date(expires).toISOString() : null };
   const call = id ? adminUpdateAnnouncement(parseInt(id), payload) : adminCreateAnnouncement(payload);
@@ -578,51 +634,52 @@ function admSaveAlert() {
     admCloseModal('alert-modal');
     admToast(id ? 'Alert updated.' : 'Alert posted!', 'success');
     admLoadAlerts();
-  }).catch(e => admToast(e.message || 'Failed to save alert.', 'error'))
-    .finally(() => { btn.disabled = false; btn.textContent = 'Post Alert'; });
+  }).catch(e => admToast(requestErrorKey(e, 'Failed to save alert.'), 'error'))
+    .finally(() => { btn.disabled = false; window.PNECLocale.text(btn, 'Post Alert'); });
 }
 
 function admToggleAlert(id, newActive) {
   adminUpdateAnnouncement(id, { is_active: newActive })
     .then(() => { admToast(newActive ? 'Alert activated.' : 'Alert deactivated.', 'success'); admLoadAlerts(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 function admConfirmDeleteAlert(id) {
-  if (!confirm('Delete this alert? It will disappear from the site immediately.')) return;
+  if (!confirm(window.PNECLocale.t('Delete this alert? It will disappear from the site immediately.'))) return;
   adminDeleteAnnouncement(id).then(() => { admToast('Alert deleted.', 'success'); admLoadAlerts(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 // ── Events ────────────────────────────────────────────────────────────────────
 
 function admLoadEvents() {
   const tbody = document.getElementById('events-tbody');
-  tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 4);
   adminFetchEvents().then(events => {
     admEventsCache = events;
     admRenderEvents(events);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:#e57373;">Failed to load events.</td></tr>'; });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadEvents, 4));
 }
 
 function admRenderEvents(events) {
   const tbody = document.getElementById('events-tbody');
-  if (!events.length) { tbody.innerHTML = `<tr><td colspan="4"><div class="adm-empty"><div class="adm-empty-icon">📅</div>No events yet. Create your first one!</div></td></tr>`; return; }
+  if (!events.length) { tbody.innerHTML = `<tr><td colspan="4"><div class="adm-empty"><div class="adm-empty-icon">📅</div>No events yet. Create your first one!</div></td></tr>`; window.PNECLocale.scanStatic(tbody); return; }
   tbody.innerHTML = events.map(e => `
     <tr>
-      <td><strong>${escHtml(e.title)}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);">${escHtml(e.description || '').slice(0,80)}${(e.description||'').length>80?'…':''}</span></td>
-      <td style="white-space:nowrap;color:var(--adm-muted);font-size:.85rem;">${formatDate(e.date)}</td>
-      <td style="color:var(--adm-muted);font-size:.85rem;">${escHtml(e.location || '—')}</td>
+      <td><strong translate="no">${escHtml(e.title)}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);" translate="no">${escHtml(e.description || '').slice(0,80)}${(e.description||'').length>80?'…':''}</span></td>
+      <td style="white-space:nowrap;color:var(--adm-muted);font-size:.85rem;">${formatDate(e.start_datetime || e.date, true)}</td>
+      <td style="color:var(--adm-muted);font-size:.85rem;" translate="no">${escHtml(e.location || '—')}</td>
       <td style="white-space:nowrap;">
         <button class="btn btn-ghost btn-sm" onclick="admEditEvent(${e.id})">Edit</button>
         <button class="btn btn-danger btn-sm" onclick="admConfirmDeleteEvent(${e.id})">Delete</button>
       </td>
     </tr>
   `).join('');
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admOpenEventModal(existingId) {
-  document.getElementById('event-modal-title').textContent = existingId ? 'Edit Event' : 'New Event';
+  window.PNECLocale.text(document.getElementById('event-modal-title'), existingId ? 'Edit Event' : 'New Event');
   document.getElementById('event-modal-id').value      = existingId || '';
   document.getElementById('event-title').value         = '';
   document.getElementById('event-date').value          = '';
@@ -654,7 +711,7 @@ function admSaveEvent() {
   if (!date)  { admToast('Date is required.', 'error'); return; }
 
   const btn = document.getElementById('event-save-btn');
-  btn.disabled = true; btn.textContent = 'Saving…';
+  btn.disabled = true; window.PNECLocale.text(btn, 'Saving…');
 
   const payload = {
     title,
@@ -669,43 +726,50 @@ function admSaveEvent() {
     admCloseModal('event-modal');
     admToast(id ? 'Event updated.' : 'Event created!', 'success');
     admLoadEvents();
-  }).catch(e => admToast(e.message || 'Failed to save event.', 'error'))
-    .finally(() => { btn.disabled = false; btn.textContent = 'Save Event'; });
+  }).catch(e => admToast(requestErrorKey(e, 'Failed to save event.'), 'error'))
+    .finally(() => { btn.disabled = false; window.PNECLocale.text(btn, 'Save Event'); });
 }
 
 function admConfirmDeleteEvent(id) {
-  if (!confirm('Delete this event? This cannot be undone.')) return;
+  if (!confirm(window.PNECLocale.t('Delete this event? This cannot be undone.'))) return;
   adminDeleteEvent(id).then(() => { admToast('Event deleted.', 'success'); admLoadEvents(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 // ── Users ─────────────────────────────────────────────────────────────────────
 
 function admLoadUsers() {
   const tbody = document.getElementById('users-tbody');
-  tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 6);
   adminFetchUsers().then(users => {
     admUsersCache = users;
     admRenderUsers(users);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;color:#e57373;">Failed to load users.</td></tr>'; });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadUsers, 6));
 }
 
 function admRenderUsers(users) {
   const tbody = document.getElementById('users-tbody');
-  if (!users.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="adm-empty"><div class="adm-empty-icon">👥</div>No users found.</div></td></tr>`; return; }
+  if (!users.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="adm-empty"><div class="adm-empty-icon">👥</div>No users found.</div></td></tr>`; window.PNECLocale.scanStatic(tbody); return; }
   tbody.innerHTML = users.map(u => `
     <tr>
-      <td><strong>${escHtml(u.display_name)}</strong></td>
-      <td style="color:var(--adm-muted);font-size:.85rem;">${escHtml(u.email)}</td>
-      <td><span class="chip chip-${u.role}">${u.role}</span></td>
+      <td><strong translate="no">${escHtml(u.display_name)}</strong></td>
+      <td translate="no" style="color:var(--adm-muted);font-size:.85rem;">${escHtml(u.email)}</td>
+      <td><span class="chip chip-${admRoleLabels.has(u.role) ? u.role : 'unknown'}" translate="no">${escHtml(admRoleText(u.role))}</span></td>
       <td><span class="chip ${u.is_active ? 'chip-active' : 'chip-inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
-      <td style="color:var(--adm-muted);font-size:.82rem;">${u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}</td>
+      <td style="color:var(--adm-muted);font-size:.82rem;">${u.created_at ? new Date(u.created_at).toLocaleDateString(document.documentElement.lang) : '—'}</td>
       <td style="white-space:nowrap;">
-        <button class="btn btn-ghost btn-sm" onclick="admOpenRoleModal(${u.id},'${escHtml(u.display_name)}','${u.role}')">Change Role</button>
+        <button class="btn btn-ghost btn-sm" data-role-target="${u.id}">Change Role</button>
         ${!u.is_active ? '' : `<button class="btn btn-danger btn-sm" onclick="admConfirmDeactivate(${u.id})">Deactivate</button>`}
       </td>
     </tr>
   `).join('');
+  for (const button of tbody.querySelectorAll('[data-role-target]')) {
+    button.addEventListener('click', () => {
+      const user = users.find(item => String(item.id) === button.dataset.roleTarget);
+      if (user) admOpenRoleModal(user.id, user.display_name, user.role);
+    });
+  }
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admFilterUsers(query) {
@@ -718,7 +782,8 @@ function admFilterUsers(query) {
 
 function admOpenRoleModal(userId, name, currentRole) {
   document.getElementById('role-modal-user-id').value = userId;
-  document.getElementById('role-modal-desc').textContent = `Updating role for: ${name}`;
+  window.PNECLocale.text(document.getElementById('role-modal-desc'), 'admin.users.roleTarget',
+    'Updating role for {name}', {name});
   document.getElementById('role-modal-select').value = currentRole;
   document.getElementById('user-role-modal').classList.add('open');
 }
@@ -728,115 +793,148 @@ function admSaveRole() {
   const role   = document.getElementById('role-modal-select').value;
   adminUpdateUserRole(parseInt(userId), role)
     .then(() => { admCloseModal('user-role-modal'); admToast('Role updated.', 'success'); admLoadUsers(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 function admConfirmDeactivate(userId) {
-  if (!confirm('Deactivate this user? They will no longer be able to log in.')) return;
+  if (!confirm(window.PNECLocale.t('Deactivate this user? They will no longer be able to log in.'))) return;
   adminDeactivateUser(userId).then(() => { admToast('User deactivated.', 'success'); admLoadUsers(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 // ── FAQ ───────────────────────────────────────────────────────────────────────
 
 function admLoadFaq() {
   const tbody = document.getElementById('faq-tbody');
-  tbody.innerHTML = '<tr><td colspan="3" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 3);
   adminFetchFaqs().then(faqs => {
     admFaqCache = faqs;
     admRenderFaq(faqs);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="3" style="padding:20px;color:#e57373;">Failed to load FAQ.</td></tr>'; });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadFaq, 3));
 }
 
 function admRenderFaq(faqs) {
   const tbody = document.getElementById('faq-tbody');
-  if (!faqs.length) { tbody.innerHTML = `<tr><td colspan="3"><div class="adm-empty"><div class="adm-empty-icon">❓</div>No FAQ entries yet.</div></td></tr>`; return; }
+  if (!faqs.length) { tbody.innerHTML = `<tr><td colspan="3"><div class="adm-empty"><div class="adm-empty-icon">❓</div>No FAQ entries yet.</div></td></tr>`; window.PNECLocale.scanStatic(tbody); return; }
   tbody.innerHTML = faqs.map(f => `
     <tr>
-      <td style="max-width:240px;"><strong>${escHtml(f.question || f.query || '')}</strong></td>
-      <td style="max-width:320px;color:var(--adm-muted);font-size:.85rem;">${escHtml((f.answer || '').slice(0,120))}${(f.answer||'').length>120?'…':''}</td>
+      <td style="max-width:240px;"><strong translate="no">${escHtml(f.question || f.query || '')}</strong></td>
+      <td style="max-width:320px;color:var(--adm-muted);font-size:.85rem;" translate="no">${escHtml((f.answer || '').slice(0,120))}${(f.answer||'').length>120?'…':''}</td>
       <td>
         <button class="btn btn-danger btn-sm" onclick="admConfirmDeleteFaq(${f.id})">Delete</button>
       </td>
     </tr>
   `).join('');
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admConfirmDeleteFaq(id) {
-  if (!confirm('Delete this FAQ entry?')) return;
+  if (!confirm(window.PNECLocale.t('Delete this FAQ entry?'))) return;
   adminDeleteFaq(id).then(() => { admToast('FAQ entry deleted.', 'success'); admLoadFaq(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Could not delete the FAQ entry.'), 'error'));
 }
 
 // ── Media ─────────────────────────────────────────────────────────────────────
 
 function admLoadMedia() {
   const tbody = document.getElementById('media-tbody');
-  tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 4);
   adminFetchMedia().then(data => {
-    admMediaCache = data.items || data.media || [];
+    admMediaCache = data.posts || data.items || data.media || [];
     admRenderMedia(admMediaCache);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;color:#e57373;">Failed to load media.</td></tr>'; });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadMedia, 4));
 }
 
 function admRenderMedia(items) {
   const tbody = document.getElementById('media-tbody');
-  if (!items.length) { tbody.innerHTML = `<tr><td colspan="4"><div class="adm-empty"><div class="adm-empty-icon">🖼️</div>No media uploaded yet.</div></td></tr>`; return; }
-  tbody.innerHTML = items.map(m => `
+  if (!items.length) { tbody.innerHTML = `<tr><td colspan="4"><div class="adm-empty"><div class="adm-empty-icon">🖼️</div>No media uploaded yet.</div></td></tr>`; window.PNECLocale.scanStatic(tbody); return; }
+  tbody.innerHTML = items.map(m => {
+    const source = m.media_url || m.url;
+    const url = source?.startsWith('/static/uploads/') ? API_BASE + source : source;
+    return `
     <tr>
-      <td>${m.url ? `<img src="${escHtml(m.url)}" style="width:64px;height:48px;object-fit:cover;border-radius:6px;">` : '—'}</td>
-      <td><strong>${escHtml(m.title || '—')}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);">${escHtml(m.caption || '')}</span></td>
-      <td style="color:var(--adm-muted);font-size:.82rem;">${m.created_at ? new Date(m.created_at).toLocaleDateString() : '—'}</td>
+      <td>${url ? `<img src="${escHtml(url)}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:6px;">` : '—'}</td>
+      <td><strong translate="no">${escHtml(m.title || '—')}</strong><br><span style="font-size:.8rem;color:var(--adm-muted);" translate="no">${escHtml(m.caption || '')}</span></td>
+      <td style="color:var(--adm-muted);font-size:.82rem;">${m.created_at ? formatDate(m.created_at) : '—'}</td>
       <td>
         <button class="btn btn-danger btn-sm" onclick="admConfirmDeleteMedia(${m.id})">Delete</button>
       </td>
     </tr>
-  `).join('');
+  `; }).join('');
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admConfirmDeleteMedia(id) {
-  if (!confirm('Delete this media post? This cannot be undone.')) return;
+  if (!confirm(window.PNECLocale.t('Delete this media post? This cannot be undone.'))) return;
   adminDeleteMedia(id).then(() => { admToast('Media deleted.', 'success'); admLoadMedia(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Could not delete the media post.'), 'error'));
 }
 
 // ── Settings ──────────────────────────────────────────────────────────────────
 
 function admLoadSettings() {
+  const panels = document.getElementById('adm-settings-panels');
+  admLoadNotice(panels, 'Loading…');
   adminFetchSiteConfig().then(data => {
     admConfigEntries = data.entries || [];
     admRenderSettings(admConfigEntries);
-  }).catch(() => { document.getElementById('adm-settings-panels').innerHTML = '<p style="color:#e57373;">Failed to load settings.</p>'; });
+  }).catch(() => admLoadNotice(panels, 'Could not load this tool. Reload to try again.', admLoadSettings));
 }
 
 function admRenderSettings(entries) {
   const container = document.getElementById('adm-settings-panels');
-  const byGroup = {};
+  if (!entries.length) {
+    admLoadNotice(container, 'No site settings found.');
+    return;
+  }
+  const byGroup = Object.create(null);
   entries.forEach(e => { (byGroup[e.group] = byGroup[e.group] || []).push(e); });
 
-  const groupLabels = { contact: 'Contact Information', social: 'Social Media Links', content: 'Site Text & Content', org: 'Organization Details' };
+  const groupLabels = {
+    navbar: 'Navigation Bar', footer: 'Site Footer', contact: 'Contact Information',
+    social: 'Social Media Links', content: 'Site Text & Content', org: 'Organization Details',
+    page_home: 'Homepage', page_about: 'About Page', page_programs: 'Programs Page',
+    images: 'Banner Images', theme: 'Theme',
+  };
+  const locale = window.PNECLocale;
+  container.replaceChildren();
 
-  container.innerHTML = Object.entries(byGroup).map(([group, items]) => `
-    <div class="adm-panel" style="margin-bottom:20px;">
-      <div class="adm-panel-head"><h3>${groupLabels[group] || group}</h3></div>
-      <div class="adm-panel-body">
-        ${items.map(e => `
-          <div class="adm-config-row" id="cfg-row-${e.key}">
-            <div class="adm-config-label">
-              <strong>${escHtml(e.label)}</strong>
-              ${e.description ? `<span>${escHtml(e.description)}</span>` : ''}
-            </div>
-            <div class="adm-config-input">
-              <input class="adm-input" id="cfg-${e.key}" value="${escHtml(e.value)}" placeholder="—">
-            </div>
-            <div class="adm-config-save">
-              <button class="btn btn-primary btn-sm" onclick="admSaveConfigEntry('${e.key}')">Save</button>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
+  Object.entries(byGroup).forEach(([group, items]) => {
+    const panel = document.createElement('div');
+    panel.className = 'adm-panel';
+    panel.style.marginBottom = '20px';
+    panel.innerHTML = '<div class="adm-panel-head"><h3></h3></div><div class="adm-panel-body"></div>';
+    locale.text(panel.querySelector('h3'), Object.hasOwn(groupLabels, group) ? groupLabels[group] : group);
+    const body = panel.querySelector('.adm-panel-body');
+
+    items.forEach(entry => {
+      const row = document.createElement('div');
+      row.className = 'adm-config-row';
+      row.id = `cfg-row-${entry.key}`;
+      row.innerHTML = `
+        <div class="adm-config-label"><label><strong></strong></label></div>
+        <div class="adm-config-input"><input class="adm-input" placeholder="—"></div>
+        <div class="adm-config-save"><button type="button" class="btn btn-primary btn-sm"></button></div>`;
+      const key = `admin.config.${entry.key}`;
+      const input = row.querySelector('input');
+      input.id = `cfg-${entry.key}`;
+      input.value = entry.value ?? '';
+      row.querySelector('label').htmlFor = input.id;
+      locale.text(row.querySelector('strong'), `${key}.label`, entry.label || entry.key);
+      if (entry.description) {
+        const description = document.createElement('span');
+        description.id = `${input.id}-description`;
+        row.querySelector('.adm-config-label').append(description);
+        input.setAttribute('aria-describedby', description.id);
+        locale.text(description, `${key}.description`, entry.description);
+      }
+      const button = row.querySelector('button');
+      locale.text(button, 'Save');
+      button.addEventListener('click', () => admSaveConfigEntry(entry.key));
+      body.append(row);
+    });
+    container.append(panel);
+  });
 }
 
 function admSaveConfigEntry(key) {
@@ -845,36 +943,38 @@ function admSaveConfigEntry(key) {
   const value = input.value;
   adminUpdateConfigEntry(key, value)
     .then(() => admToast('Setting saved.', 'success'))
-    .catch(e => admToast(e.message || 'Failed to save.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed to save.'), 'error'));
 }
 
 // ── Blog ──────────────────────────────────────────────────────────────────────
 
 let admBlogCache = [];
+let admBlogLoadVersion = 0;
 
 function admLoadBlog() {
   const tbody = document.getElementById('blog-tbody');
-  tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:var(--adm-muted);">Loading…</td></tr>';
+  admLoadNotice(tbody, 'Loading…', null, 5);
   adminFetchBlogPosts().then(posts => {
     admBlogCache = posts;
     admRenderBlog(posts);
-  }).catch(() => { tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:#e57373;">Failed to load posts.</td></tr>'; });
+  }).catch(() => admLoadNotice(tbody, 'Could not load this tool. Reload to try again.', admLoadBlog, 5));
 }
 
 function admRenderBlog(posts) {
   const tbody = document.getElementById('blog-tbody');
   if (!posts.length) {
     tbody.innerHTML = `<tr><td colspan="5"><div class="adm-empty"><div class="adm-empty-icon">📝</div>No posts yet. Write your first one!</div></td></tr>`;
+    window.PNECLocale.scanStatic(tbody);
     return;
   }
   tbody.innerHTML = posts.map(p => `
     <tr>
       <td>
-        <strong>${escHtml(p.title)}</strong>
-        ${p.excerpt ? `<br><span style="font-size:.8rem;color:var(--adm-muted);">${escHtml(p.excerpt.slice(0,90))}${p.excerpt.length>90?'…':''}</span>` : ''}
+        <strong translate="no">${escHtml(p.title)}</strong>
+        ${p.excerpt ? `<br><span style="font-size:.8rem;color:var(--adm-muted);" translate="no">${escHtml(p.excerpt.slice(0,90))}${p.excerpt.length>90?'…':''}</span>` : ''}
       </td>
       <td><span class="chip ${p.published ? 'chip-active' : 'chip-inactive'}">${p.published ? 'Published' : 'Draft'}</span></td>
-      <td style="color:var(--adm-muted);font-size:.85rem;">${escHtml(p.author_name || '—')}</td>
+      <td style="color:var(--adm-muted);font-size:.85rem;" translate="no">${escHtml(p.author_name || '—')}</td>
       <td style="color:var(--adm-muted);font-size:.82rem;">${formatDate(p.created_at)}</td>
       <td style="white-space:nowrap;">
         <button class="btn btn-ghost btn-sm" onclick="admEditBlogPost(${p.id})">Edit</button>
@@ -883,10 +983,16 @@ function admRenderBlog(posts) {
       </td>
     </tr>
   `).join('');
+  window.PNECLocale.scanStatic(tbody);
 }
 
 function admOpenBlogModal(existingId) {
-  document.getElementById('blog-modal-title').textContent = existingId ? 'Edit Post' : 'New Post';
+  const version = ++admBlogLoadVersion;
+  const modal = document.getElementById('blog-modal');
+  const content = document.getElementById('blog-content');
+  const save = document.getElementById('blog-save-btn');
+  save.disabled = content.disabled = Boolean(existingId);
+  window.PNECLocale.text(document.getElementById('blog-modal-title'), existingId ? 'Edit Post' : 'New Post');
   document.getElementById('blog-modal-id').value    = existingId || '';
   document.getElementById('blog-title').value       = '';
   document.getElementById('blog-slug').value        = '';
@@ -894,7 +1000,7 @@ function admOpenBlogModal(existingId) {
   document.getElementById('blog-excerpt').value     = '';
   document.getElementById('blog-content').value     = '';
   document.getElementById('blog-published').checked = false;
-  document.getElementById('blog-save-btn').textContent = existingId ? 'Update Post' : 'Save Post';
+  window.PNECLocale.text(document.getElementById('blog-save-btn'), existingId ? 'Update Post' : 'Save Post');
 
   if (existingId) {
     const p = admBlogCache.find(x => x.id === existingId);
@@ -904,14 +1010,25 @@ function admOpenBlogModal(existingId) {
       document.getElementById('blog-cover').value       = p.cover_image_url || '';
       document.getElementById('blog-excerpt').value     = p.excerpt || '';
       document.getElementById('blog-published').checked = p.published;
-      // fetch full content for edit
-      fetch(`${API_BASE}/api/blog/${p.slug}`, { credentials: 'include' })
-        .then(r => r.ok ? r.json() : null)
-        .then(d => { if (d?.post) document.getElementById('blog-content').value = d.post.content || ''; })
-        .catch(() => {});
+      const load = () => {
+        admLoadNotice(document.getElementById('blog-content-status'), 'Loading…');
+        adminFetchBlogPost(p.slug).then(post => {
+          if (version !== admBlogLoadVersion || !modal.classList.contains('open')) return;
+          content.value = post.content || '';
+          save.disabled = content.disabled = false;
+          document.getElementById('blog-content-status').replaceChildren();
+        }).catch(() => {
+          if (version !== admBlogLoadVersion || !modal.classList.contains('open')) return;
+          admLoadNotice(document.getElementById('blog-content-status'),
+            'Could not load this tool. Reload to try again.', load);
+        });
+      };
+      load();
     }
+  } else {
+    document.getElementById('blog-content-status').replaceChildren();
   }
-  document.getElementById('blog-modal').classList.add('open');
+  modal.classList.add('open');
 }
 
 function admEditBlogPost(id) { admOpenBlogModal(id); }
@@ -925,7 +1042,7 @@ function admSaveBlogPost() {
   if (!content) { admToast('Content is required.', 'error'); return; }
 
   const btn = document.getElementById('blog-save-btn');
-  btn.disabled = true; btn.textContent = 'Saving…';
+  btn.disabled = true; window.PNECLocale.text(btn, 'Saving…');
 
   const payload = {
     title,
@@ -936,26 +1053,33 @@ function admSaveBlogPost() {
     published:       document.getElementById('blog-published').checked,
   };
 
+  const version = admBlogLoadVersion;
   const call = id ? adminUpdateBlogPost(parseInt(id), payload) : adminCreateBlogPost(payload);
   call.then(() => {
-    admCloseModal('blog-modal');
+    if (version === admBlogLoadVersion) admCloseModal('blog-modal');
     admToast(id ? 'Post updated.' : 'Post created!', 'success');
     admLoadBlog();
-  }).catch(e => admToast(e.message || 'Failed to save post.', 'error'))
-    .finally(() => { btn.disabled = false; btn.textContent = id ? 'Update Post' : 'Save Post'; });
+  }).catch(e => admToast(requestErrorKey(e, 'Failed to save post.'), 'error'))
+    .finally(() => {
+      if (version !== admBlogLoadVersion) return;
+      btn.disabled = false;
+      window.PNECLocale.text(btn, id ? 'Update Post' : 'Save Post');
+    });
 }
 
 function admToggleBlogPublish(id, publish) {
   adminUpdateBlogPost(id, { published: publish })
     .then(() => { admToast(publish ? 'Post published.' : 'Post unpublished.', 'success'); admLoadBlog(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 function admConfirmDeleteBlogPost(id) {
   const p = admBlogCache.find(x => x.id === id);
-  if (!confirm(`Delete "${p ? p.title : 'this post'}"? This cannot be undone.`)) return;
+  const question = p ? window.PNECLocale.t('admin.blog.deleteNamed', 'Delete “{title}”? This cannot be undone.', {title: p.title})
+    : window.PNECLocale.t('Delete this post? This action cannot be undone.');
+  if (!confirm(question)) return;
   adminDeleteBlogPost(id).then(() => { admToast('Post deleted.', 'success'); admLoadBlog(); })
-    .catch(e => admToast(e.message || 'Failed.', 'error'));
+    .catch(e => admToast(requestErrorKey(e, 'Failed.'), 'error'));
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -964,7 +1088,7 @@ function admCloseModal(id) { document.getElementById(id)?.classList.remove('open
 
 function admToast(msg, type) {
   const t = document.getElementById('adm-toast');
-  t.textContent = msg;
+  window.PNECLocale.text(t, msg);
   t.className = `adm-toast show ${type || ''}`;
   setTimeout(() => t.classList.remove('show'), 3000);
 }
@@ -973,10 +1097,14 @@ function escHtml(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-function formatDate(iso) {
+function formatDate(iso, wallDate = false) {
   if (!iso) return '—';
-  try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
-  catch { return iso; }
+  // Event date strings describe Pacific wall time. Keep their calendar day.
+  const date = new Date(wallDate ? String(iso).slice(0, 10) : iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  const options = {month: 'short', day: 'numeric', year: 'numeric'};
+  if (wallDate) options.timeZone = 'UTC';
+  return date.toLocaleDateString(document.documentElement.lang, options);
 }
 
 // Close modals on backdrop click

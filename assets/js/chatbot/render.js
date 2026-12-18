@@ -120,13 +120,6 @@ export function renderMarkdown(input) {
 
 // ─── Message DOM building ─────────────────────────────────────────
 
-function svg(html) {
-  // Trusted small inline SVG snippets — coming from this module only.
-  const span = document.createElement('span');
-  span.innerHTML = html;
-  return span.firstChild;
-}
-
 function avatarFor(role, opts = {}) {
   const div = document.createElement('div');
   div.className = 'pnec-bot-msg-avatar';

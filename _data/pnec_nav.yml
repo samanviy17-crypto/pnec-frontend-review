@@ -1,11 +1,7 @@
 # Main PNEC site navigation
 #
-# Rendered by _includes/poway-header.html. Each entry produces one <li><a>
-# in the main nav bar. The "Home" icon and the auth-gated "Login / My
-# Profile" entry are rendered separately from this file because they have
-# special markup; everything else lives here so the Admin > Site nav
-# manager (pages/admin-nav.html) can add / reorder / delete items
-# without touching code.
+# The OCS header adds links outside the standard navigation to Resources.
+# Site administrators manage these entries through pages/admin-nav.html.
 #
 # Field reference
 #   - title      Required. Label shown in the nav.

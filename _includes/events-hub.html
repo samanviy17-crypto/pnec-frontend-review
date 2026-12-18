@@ -51,11 +51,17 @@
         {% include events-calendar-panel.html heading=month_heading.settings %}
       {% endif %}
       {% if list_heading %}
-      <section class="ocs__card" aria-labelledby="events-upcoming-title">
-        <h2 class="ocs__section-title" id="events-upcoming-title">{{ list_heading.settings.text | escape }}</h2>
-        <p id="events-upcoming-status" role="status">Loading events…</p>
-        <div id="events-list-container"></div>
-      </section>
+      <div class="ocs__stack">
+        <section class="ocs__card" aria-labelledby="events-day-title" id="events-selected-day" hidden>
+          <h3 class="ocs__section-title" id="events-day-title" aria-live="polite"></h3>
+          <div id="calendar-event-sidebar"></div>
+        </section>
+        <section class="ocs__card" aria-labelledby="events-upcoming-title">
+          <h2 class="ocs__section-title" id="events-upcoming-title">{{ list_heading.settings.text | escape }}</h2>
+          <p id="events-upcoming-status" role="status">Loading events…</p>
+          <div id="events-list-container"></div>
+        </section>
+      </div>
       {% endif %}
       {% if card %}
       {% assign card_fields = cell.blocks | where: 'id', 'b-cardfields' | first %}
@@ -71,5 +77,6 @@
   </div>
   <button class="ocs__btn" id="events-retry" type="button" hidden>Retry loading events</button>
 </div>
+<section id="linked-event" class="ocs__card" aria-label="Linked event" data-event-page="{{ '/pages/community-events-and-activities.html' | relative_url }}" hidden><p role="status"></p><div></div></section>
 <script src="{{ '/assets/js/api/events-api.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/pages/events-page.js' | relative_url }}"></script>

@@ -33,6 +33,7 @@
   // editor (pages/admin-editor.html), which has been retired. The Flask
   // /api/cms/manifest/<slug> route was unregistered in the same cleanup.
 
+  window.cmsApiBase = _apiBase;
   window.cmsFetchSiteConfig = cmsFetchSiteConfig;
   window.cmsFetchOverrides  = cmsFetchOverrides;
 })();

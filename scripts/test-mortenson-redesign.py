@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
+from browser_helpers import close_home_welcome
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--base-url', required=True)
@@ -34,14 +35,6 @@ def api(route):
     if '/neighborhood' in path: data = {'neighborhoods':[]}
     if path.endswith('/preparedness/quiz'): data = {'questions':[]}
     route.fulfill(status=200, content_type='application/json', body=json.dumps(data))
-
-def close_home_welcome(page):
-    # Existing helper auto-opens specifically at / on window.load. Dismiss it
-    # explicitly for hero/navigation checks; helper interactions are tested below.
-    page.wait_for_load_state('load')
-    close = page.locator('#pnec-bot-close')
-    if close.is_visible():
-        close.click()
 
 with sync_playwright() as play:
     browser = play.chromium.launch()
@@ -80,8 +73,8 @@ with sync_playwright() as play:
         assert page.locator('#weekly-tip-content').is_visible()
         assert page.locator('.pnec-carousel-controls, .pnec-slide, [data-slide]').count()==0
         assert page.locator('.pnec-hero-backgrounds img').count()==3
-        assert page.locator('.pnec-hero-backgrounds img').evaluate_all('(els)=>els.every(e=>e.complete && e.naturalWidth>0)')
-        assert len(set(page.locator('.pnec-hero-backgrounds img').evaluate_all('(els)=>els.map(e=>e.src)')))==3
+        assert page.locator('.pnec-hero-backgrounds img.is-current').evaluate('e=>e.complete && e.naturalWidth>0')
+        assert page.locator('.pnec-hero-backgrounds img[data-src]:not([src])').count()==2
         assert page.locator('[data-slide], [data-carousel], .pnec-slide').count()==0
         assert page.locator('.pnec-hero-pause').is_hidden()
         page.screenshot(path=str(args.output_dir/f'home-{width}.png'), full_page=True)
@@ -163,6 +156,8 @@ with sync_playwright() as play:
     copy = page.locator('.pnec-hero-copy')
     before = copy.inner_html()
     box = copy.bounding_box()
+    assert page.locator('.pnec-hero-backgrounds img').evaluate_all('(els)=>els.every(e=>e.complete && e.naturalWidth>0)')
+    assert len(set(page.locator('.pnec-hero-backgrounds img').evaluate_all('(els)=>els.map(e=>e.src)')))==3
     seen = []
     for _ in range(4):
         seen.append(page.locator('.pnec-hero-backgrounds .is-current').get_attribute('src'))
@@ -175,6 +170,7 @@ with sync_playwright() as play:
     prepared.click()
     assert page.url == base + 'pages/preparedness-resources.html#preparedness-journey'
     cards = page.locator('.pnec-preparedness .ocs__nav-card')
+    cards.nth(2).wait_for()
     assert cards.count() == 3
     assert cards.evaluate_all('(links) => links.map(link => new URL(link.href).hash)') == [
         '#preparedness-quiz', '#household-plan', '#kit-checklist']
@@ -211,8 +207,8 @@ with sync_playwright() as play:
         context.route('**/*',missing)
         page=context.new_page(); page.goto(base,wait_until='networkidle')
         close_home_welcome(page)
-        assert page.locator('#weekly-tip-content h3').inner_text()=='Set aside water for your household'
-        assert 'General preparedness guidance' in page.locator('#weekly-tip-source').inner_text()
+        assert page.locator('#weekly-tip-content h3').count()==0
+        assert page.locator('#weekly-tip-content a').get_attribute('href').endswith('/pages/preparedness-resources.html')
         assert page.get_by_role('link',name='Review your emergency kit →').is_visible()
         assert page.get_by_role('link',name='FEMA emergency kit guide').is_visible()
         assert page.locator('#pnec-bot-fab').evaluate("(button) => getComputedStyle(button).position !== 'fixed'")
@@ -257,7 +253,7 @@ with sync_playwright() as play:
         page.goto(base,wait_until='networkidle')
         close_home_welcome(page)
         assert page.locator('#pnec-alert-banner').is_hidden()
-        assert 'Set aside water' in page.locator('#weekly-tip-content').inner_text()
+        assert page.locator('#weekly-tip-content a').is_visible()
         page.goto(base+'pages/settings.html',wait_until='networkidle')
         close_home_welcome(page)
         page.select_option('[name="theme"]','dark')

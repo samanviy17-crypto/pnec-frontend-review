@@ -1,5 +1,4 @@
 """Actual upload worker/gallery with isolated Flask and synthetic image content."""
-import base64
 import mimetypes
 from pathlib import Path
 import secrets
@@ -7,7 +6,7 @@ import tempfile
 from urllib.parse import urlsplit, unquote
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.security import generate_password_hash
-from release_test_support import FRONTEND_ROOT, BACKEND_ROOT, SITE_ROOT
+from release_test_support import SITE_ROOT
 from app import create_app, db
 from app.config import Config
 from app.models.user import User
