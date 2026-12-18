@@ -91,8 +91,8 @@
   font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: var(--pb-fg-on-green);
-  background: var(--pb-bg-fab);
+  color: var(--pnec-brand-ink, var(--pb-fg-on-green));
+  background: var(--pnec-brand, var(--pb-bg-fab));
   border: 0;
   border-radius: 999px;
   cursor: pointer;
@@ -117,8 +117,8 @@
 .pnec-bot-fab-pulse {
   position: absolute; top: -4px; right: -4px;
   width: 12px; height: 12px;
-  background: #b9f6ca;
-  border: 2px solid #fff;
+  background: var(--pnec-action-fill, #b9f6ca);
+  border: 2px solid var(--pnec-surface, #fff);
   border-radius: 50%;
   animation: pb-fab-pulse 2.4s ease-out infinite;
 }
@@ -1716,21 +1716,21 @@ html.pb-text-large .pnec-bot-transcript {
    Override the --pb-green chain.
    ═══════════════════════════════════════════════════════════════════ */
 html.pb-accent-sky .pnec-bot-panel,
-html.pb-accent-sky .pnec-bot-fab {
+html.pb-accent-sky:not([data-appearance-preset]) .pnec-bot-fab {
   --pb-bg-fab:     #93c5fd;
   --pb-green:       #3b82f6;
   --pb-green-deep:  #1e40af;
   --pb-green-soft:  #dbeafe;
 }
 html.pb-accent-sunset .pnec-bot-panel,
-html.pb-accent-sunset .pnec-bot-fab {
+html.pb-accent-sunset:not([data-appearance-preset]) .pnec-bot-fab {
   --pb-bg-fab:     #fdba74;
   --pb-green:       #e07a3f;
   --pb-green-deep:  #b8531d;
   --pb-green-soft:  #fdebd3;
 }
 html.pb-accent-lavender .pnec-bot-panel,
-html.pb-accent-lavender .pnec-bot-fab {
+html.pb-accent-lavender:not([data-appearance-preset]) .pnec-bot-fab {
   --pb-bg-fab:     #c4b5fd;
   --pb-green:       #8b5cf6;
   --pb-green-deep:  #6d28d9;

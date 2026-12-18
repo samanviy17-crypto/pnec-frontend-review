@@ -1,23 +1,25 @@
 // Extends the existing OCS dashboard-like card/grid shell, no parallel framework.
 $pnec-default-surface: #FFFFFF;
-$pnec-default-bg: #F4FAF6;
-$pnec-default-text: #173E2A;
-$pnec-default-accent: #247347;
+$pnec-default-bg: #eef8ef;
+$pnec-default-text: #123624;
+$pnec-default-accent: #17603a;
 
 html {
   color-scheme: light;
-  --pnec-brand: #61CF70; --pnec-brand-ink: #{$pnec-default-text};
+  --pnec-brand: #197847; --pnec-brand-ink: #fff;
+  --pnec-secondary: #d8f3df; --pnec-highlight: #ffad63; --pnec-highlight-ink: #351b0d;
+  --pnec-action-fill: var(--pnec-highlight); --pnec-action-ink: var(--pnec-highlight-ink);
   --pnec-surface: #{$pnec-default-surface}; --pnec-bg: #{$pnec-default-bg}; --pnec-text: #{$pnec-default-text};
-  --pnec-tint: #DDF2FA;
-  --pnec-muted: #1B4332; --pnec-line: #b7ccbf; --pnec-accent: #{$pnec-default-accent};
+  --pnec-tint: var(--pnec-secondary);
+  --pnec-muted: #1B4332; --pnec-line: #719981; --pnec-accent: #{$pnec-default-accent};
   --pnec-font: Arial, sans-serif; --pnec-size: 16px; --pnec-leading: 1.6;
 }
 html[data-appearance-resolved="dark"] {
   color-scheme: dark;
-  --pnec-tint: #142e40; --pnec-surface: #172638; --pnec-bg: #0d1928; --pnec-text: #edf5fb;
-  --pnec-muted: #bdccdc; --pnec-line: #52677d; --pnec-accent: var(--pnec-brand);
+  --pnec-secondary: #142e40; --pnec-surface: #172638; --pnec-bg: #0d1928; --pnec-text: #edf5fb;
+  --pnec-muted: #bdccdc; --pnec-line: #52677d; --pnec-accent: #91dfa5; --pnec-brand: #91dfa5; --pnec-brand-ink: #123624;
 }
-html[data-appearance-background="soft"] { --pnec-bg: #eaf4f3; }
+html[data-appearance-background="soft"] { --pnec-bg: #e1f3e5; }
 html[data-appearance-resolved="dark"][data-appearance-background="soft"] { --pnec-bg: #102b30; }
 html[data-appearance-font="serif"] { --pnec-font: Georgia, serif; }
 html[data-appearance-font="mono"] { --pnec-font: ui-monospace, monospace; }
@@ -42,10 +44,10 @@ body.pnec-site {
   .pnec-actions { --panel: var(--pnec-surface); --panel-mid: var(--pnec-bg); --ui-border: var(--pnec-line); --pref-text-color: var(--pnec-text); --pref-accent-color: var(--pnec-accent); font-family: inherit; }
 
   .pnec-footer strong, .pnec-eyebrow { color: var(--pnec-accent); }
-  .page-hero, .vol-hero { padding: 24px $spacing-lg; margin: 0 0 $spacing-lg; background: var(--pnec-surface); color: var(--pnec-text); }
+  .page-hero, .vol-hero { padding: $spacing-lg; margin: 0 0 $spacing-md; background: var(--pnec-surface); color: var(--pnec-text); }
   .page-hero p, .vol-hero p, .vol-hero h1 { color: var(--pnec-text); }
   .pnec-page-shell { min-height: calc(100vh - 140px); }
-  .pnec-page-heading { padding: 0 0 $spacing-lg; margin-bottom: $spacing-lg; }
+  .pnec-page-heading { padding: 0 0 $spacing-sm; margin-bottom: $spacing-md; }
   input:not([type="checkbox"]):not([type="radio"]), textarea, select { background: var(--pnec-surface); color: var(--pnec-text); border: 1px solid var(--pnec-line); font-family: inherit; font-size: 1em; }
   .pnec-legacy-content .elementor-heading-title { color: var(--pnec-text); }
 }
@@ -54,7 +56,8 @@ html[data-appearance-background="grid"] body.pnec-site { background-image: linea
 @import "redesign-hero";
 .pnec-settings-form { display: grid !important; gap: $spacing-sm; max-width: 680px; padding: 24px; select { width: 100%; min-height: 44px; } }
 .pnec-task-panel { @include grid-card-cell; padding: $spacing-lg; margin-bottom: $spacing-lg; background: var(--pnec-surface); color: var(--pnec-text); border-color: var(--pnec-line); summary { cursor: pointer; min-height: 44px; font-weight: 700; } }
-.pnec-task-links { display: flex; gap: $spacing-sm; flex-wrap: wrap; }
+.pnec-task-links { @include inline-container(flex, $spacing-sm); flex-wrap: wrap; }
+.pnec-resource-group > summary { align-content: center; }
 .pnec-resource-search { display: block; max-width: 680px; margin-bottom: $spacing-lg; input { display: block; width: 100%; min-height: 44px; padding: $spacing-xs; } }
 body.pnec-site #pnec-alert-banner { position: static; margin: 0; }
 body.pnec-site .pnec-alert { display: flex; align-items: start; gap: 16px; padding: 16px 24px; color: var(--pnec-text); background: var(--pnec-surface); border-bottom: 2px solid var(--pnec-accent); }

@@ -1,17 +1,18 @@
 // Keep the photograph in its own column so the copy uses normal theme contrast.
 body.pnec-home { background: var(--pnec-surface); }
 .ocs__band--photo {
-  @include base-grid(2, $spacing-xl);
-  @include responsive-padding($spacing-xl, $spacing-lg);
+  @include base-grid(2, $spacing-lg);
+  @include responsive-padding($spacing-lg, $spacing-md);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   max-width: 1440px;
   margin: 0 auto;
-  background: var(--pnec-bg);
+  background: var(--pnec-tint);
+  border-radius: $radius-xl;
 }
 .pnec-hero-backgrounds {
   position: relative;
-  min-height: 250px;
+  min-height: 215px;
   height: 100%;
   overflow: hidden;
   border-radius: $radius-xl;
@@ -34,7 +35,7 @@ body.pnec-site .ocs__band-panel {
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   h1, p { margin: 0; }
-  h1 { font-size: clamp(2rem, 3.8vw, 3.3rem); max-width: 18ch; line-height: 1.13; }
+  h1 { font-size: clamp(1.85rem, 3.4vw, 3.1rem); max-width: 23ch; line-height: 1.13; }
   > p:not(.pnec-eyebrow) { max-width: 48ch; color: var(--pnec-muted); }
   .pnec-hero-actions, .pnec-hero-tools { @include inline-container(flex, $spacing-sm); flex-wrap: wrap; }
 }
@@ -42,12 +43,12 @@ body.pnec-site .ocs__band-panel {
   @include base-grid(1, $spacing-xxs);
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  h2, p { margin: 0; }
+  h2, h3, p { margin: 0; }
   align-content: start;
   .pnec-hero-source { margin-block: $spacing-sm; }
   #weekly-tip-content { display: grid; gap: $spacing-xxs; overflow-wrap: anywhere; }
 }
-body.pnec-site .pnec-hero-source { font-size: $text-md; }
+body.pnec-site .pnec-hero-tip .pnec-hero-source { font-size: $text-md; margin-block: $spacing-xs; }
 body.pnec-site .pnec-hero-tools {
   .pnec-hero-pause {
     color: var(--pnec-accent);
@@ -66,16 +67,15 @@ body.pnec-site .pnec-hero-tools {
     min-height: 44px;
     padding: $spacing-xxs $spacing-sm;
     gap: $spacing-xs;
-    color: var(--pnec-accent);
-    background: var(--pnec-surface);
+    color: var(--pnec-brand-ink);
+    background: var(--pnec-brand);
     border-color: var(--pnec-line);
     box-shadow: none;
     font-size: $text-md;
 
-    &:hover { background: var(--pnec-tint); transform: none; }
+    &:hover { transform: none; filter: brightness(.94); }
     .pnec-bot-fab-label { display: inline; }
     .pnec-bot-fab-pulse { display: none; }
-    .pnec-bot-fab-icon { background: var(--pnec-bg); }
   }
 }
 .pnec-photo-credit {

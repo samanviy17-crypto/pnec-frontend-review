@@ -8,6 +8,7 @@
       const items = [...document.querySelectorAll(selector)];
       let count = 0;
       items.forEach(item => {const match = item.textContent.toLocaleLowerCase().includes(query); item.hidden = !match; if (match) count++;});
+      if (query && inputId === 'pnec-resource-filter') document.getElementById('preparedness-guides').open = true;
       document.getElementById(statusId).textContent = query ? `${count} matching ${count === 1 ? 'result' : 'results'}. Clear the search to see everything.` : '';
     }
     input.addEventListener('input',update);
@@ -20,6 +21,7 @@
     if (!input) return;
     input.value = button.dataset.resourceQuery;
     input.dispatchEvent(new Event('input'));
+    document.getElementById('preparedness-guides').open = true;
     input.focus();
   }));
   filter('pnec-kit-filter','.kit-category-card .kit-item','kit-filter-status');
