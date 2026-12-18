@@ -358,6 +358,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!byId('events-access')) {
     import('../cpt/picks.js').then(({mountPicks})=>{
       picks=mountPicks(hub);
+      import('../cpt/export.js').then(({mountExport})=>
+        mountExport(picks,fetchEvent,new URL(linked.dataset.eventPage,location.origin).href)
+      ).catch(()=>console.warn('Event export unavailable'));
       render();
     }).catch(()=>console.warn('Event picks unavailable'));
   }
