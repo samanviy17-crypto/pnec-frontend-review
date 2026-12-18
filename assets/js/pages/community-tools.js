@@ -123,11 +123,13 @@
 
   async function tasks(parent) {
     const node = section(parent, 'Volunteer shifts and tasks');
+    const shifts = await import('../cpt/shifts.js').catch(()=>null);
     const list = el('div', undefined, node);
     async function refresh() {
       const data = await api('/volunteer/tasks'); list.replaceChildren();
       if (!data.tasks.length) el('p', 'No shifts have been posted yet.', list);
-      data.tasks.forEach(t => {
+      const options=shifts?.optionsFor(data.tasks);
+      data.tasks.forEach((t,index) => {
         const card = el('article', undefined, list); el('h3', t.title, card, false); el('p', t.description, card, false);
         const details = el('p', undefined, card);
         locale.text(details, 'community.shiftDetails', '{date} · {neighborhood} · {slots}{closed}', () => ({
@@ -135,6 +137,12 @@
           slots: locale.t('community.slotsClaimed', '{claimed}/{capacity} slots claimed', {claimed: t.claimed_count, capacity: t.capacity}),
           closed: t.closed ? ' · ' + locale.t('Closed') : '',
         }));
+        if(options) {
+          const line=el('p',undefined,card);
+          line.className='shift-eligibility';
+          const {spots,reason}=options[index];
+          locale.text(line,'cpt.Spots remaining: {n} · {state}','Spots remaining: {n} · {state}',()=>({n:spots,state:locale.t("cpt."+reason,reason)}));
+        }
         if (user && t.signed_up) button(card, 'Cancel my signup', async () => {await api(`/volunteer/tasks/${t.id}/signup`, 'DELETE'); await refresh();});
         else if (user && !t.closed && t.claimed_count < t.capacity && new Date(t.starts_at) > new Date()) button(card, 'Claim a slot', async () => {await api(`/volunteer/tasks/${t.id}/signup`, 'POST', {}); await refresh();});
         if (managing() && (user.role !== 'coordinator' || user.neighborhood_id === t.neighborhood_id)) {
@@ -201,6 +209,9 @@
     const list = el('div', undefined, node);
     const categories = {tree:'Downed tree', route:'Blocked route', hydrant:'Damaged hydrant', other:'Other'};
     const actions = {open:'Mark open', reviewing:'Mark reviewing', resolved:'Mark resolved'};
+    const filters = await import('../cpt/hazards.js').catch(()=>null);
+    const applyFilters=filters?.controls(node,categories,actions,locale);
+    node.append(list);
     async function refresh() {
       const data = await api('/hazards'); list.replaceChildren();
       if (!data.hazards.length) el('p', 'No hazard reports to display.', list);
@@ -217,6 +228,7 @@
         el('p', h.description, card, false);
         if (managing()) Object.keys(actions).filter(s => s !== h.status).forEach(s => button(card, actions[s], async () => {await api(`/hazards/${h.id}`, 'PATCH', {status:s}); await refresh();}));
       });
+      applyFilters?.(data.hazards,list);
     }
     await refresh();
     const f = form(node, 'Submit hazard report', async data => {await api('/hazards', 'POST', numberData(data, ['neighborhood_id'])); f.reset(); await refresh();});

@@ -38,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const month = asDate(pacificToday);
   month.setUTCDate(1);
   let selectedDay = null;
+  let picks;
   let monthEvents = [];
   let upcomingEvents = [];
   let monthMessage = 'Loading events…';
@@ -206,6 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }));
         body.append(controls);
       }
+      picks?.attach(body,event);
       return details;
     });
     container.replaceChildren(...entries);
@@ -226,7 +228,9 @@ document.addEventListener('DOMContentLoaded', () => {
     byId('events-day-title').textContent = format(date, dayOptions);
     const list = byId('calendar-event-sidebar');
     const day = isoDay(date);
-    const events = monthEvents.filter(event => occursOn(event, day));
+    const events = picks
+      ? picks.buildDaySelection(monthEvents,day,filter.value,picks.getIds(),occursOn).rows.map(row=>row.event)
+      : monthEvents.filter(event => occursOn(event, day));
     if (events.length) eventList(list, events);
     else if (monthMessage === 'Loading events…' || monthMessage === 'Unable to load the calendar.') list.replaceChildren();
     else list.replaceChildren(element('p', locale.t('No events on this day.')));
@@ -351,6 +355,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   window.addEventListener('pnec:language-changed', render);
+  if (!byId('events-access')) {
+    import('../cpt/picks.js').then(({mountPicks})=>{
+      picks=mountPicks(hub);
+      import('../cpt/export.js').then(({mountExport})=>
+        mountExport(picks,fetchEvent,new URL(linked.dataset.eventPage,location.origin).href)
+      ).catch(()=>console.warn('Event export unavailable'));
+      render();
+    }).catch(()=>console.warn('Event picks unavailable'));
+  }
   if (/^[1-9]\d*$/.test(linkedId || '')) {
     linked.hidden = false;
     hub.before(linked);
