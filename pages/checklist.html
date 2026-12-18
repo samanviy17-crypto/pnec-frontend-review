@@ -38,6 +38,7 @@ body_class: inner-page
   <div class="kit-tip" id="kit-tip"></div>
 
   <p id="kit-sync-status" role="status">Loading checklist…</p>
+<section class="pnec-ref" id="household-actions" hidden></section>
 <div id="checklist-categories"></div>
 
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:12px;">
@@ -163,8 +164,9 @@ body_class: inner-page
     syncQueue = syncQueue.catch(function() {}).then(function() {
       syncMessage('Saving…');
       return window.pnecCommunityRequest('/preparedness', 'PATCH', {items: sent});
-    }).then(function() {
+    }).then(function(saved) {
       if (KEY !== accountKey) return;
+      window.dispatchEvent(new CustomEvent('pnec-checklist-confirmed',{detail:saved}));
       Object.keys(sent).forEach(function(id) {
         if (pending[id] === sent[id] && pendingVersions[id] === sentVersions[id]) {
           delete pending[id]; delete pendingVersions[id];
@@ -176,7 +178,11 @@ body_class: inner-page
       syncMessage('checklist.saveError', 'Account save failed: {detail} Browser changes are pending. Use Retry account save.', () => ({detail: localizeRequestError(error)}));
     });
   }
+  // AI reference #60 only receives confirmed server state.
+  var clearPlanner, plannerGeneration = 0;
   async function loadAccountChecklist() {
+    var generation = ++plannerGeneration;
+    if (clearPlanner) clearPlanner();
     syncReady = false;
     try {
       var account = await fetchCurrentUser();
@@ -192,7 +198,13 @@ body_class: inner-page
         pendingVersions = {};
       }
       var record = await window.pnecCommunityRequest('/preparedness');
+      if (generation !== plannerGeneration) return;
       householdSize = record.household_size;
+      import("{{ '/assets/js/cpt/planner.js' | relative_url }}").then(function(ref) {
+        if (generation === plannerGeneration) {
+          clearPlanner = ref.mountPlanner(document.getElementById('household-actions'), record);
+        }
+      }).catch(function(){ console.warn('Planner unavailable'); });
       // Import legacy browser-only data only when the account has no checklist.
       if (!Object.keys(record.items).length) {
         pending = Object.assign({}, state, pending); needsReview = false;
